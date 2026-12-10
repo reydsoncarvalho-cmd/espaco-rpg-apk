@@ -50,7 +50,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      # setup-android removido: ele falha pedindo o pacote obsoleto 'tools' ao sdkmanager; o runner ubuntu-latest já traz o Android SDK (ANDROID_HOME) instalado.
       - name: Build APK
         working-directory: android
         run: |
