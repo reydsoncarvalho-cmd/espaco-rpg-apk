@@ -20,7 +20,7 @@ jobs:
           echo "index.html OK: $(wc -c < www/index.html) bytes"
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Instalar dependências
         run: |
           node --version
