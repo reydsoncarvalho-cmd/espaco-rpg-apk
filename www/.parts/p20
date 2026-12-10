@@ -1,0 +1,884 @@
+el="Deslocamento" onchange="updCharNum(\'speed\', this.value)" /><div class="tiny muted">metros</div></div>'
+        + '</div>';
+
+      /* PV */
+      var pct = Math.max(0, Math.min(100, c.hpMax > 0 ? (c.hp / c.hpMax) * 100 : 0));
+      var hpColor = c.hp <= 0 ? '#5a1610' : (c.hp / c.hpMax < 0.10 ? '#c22f1f' : (c.hp / c.hpMax <= 0.30 ? '#e8893a' : '#5da244'));
+      var ticks = ''; for(var t = 0; t < Math.min(c.hpTemp, 120); t++) ticks += '<i></i>';
+      h += '<h3 style="margin-top:16px">Pontos de Vida</h3>'
+        + '<div class="hpbar-outer"><div class="hpbar-fill" style="width:' + pct + '%;background:' + hpColor + '"></div>'
+        + '<div class="hpbar-text">' + c.hp + ' / ' + c.hpMax + (c.hpTemp > 0 ? ' &nbsp;·&nbsp; +' + c.hpTemp + ' temp.' : '') + '</div></div>'
+        + '<div class="temp-ticks" aria-hidden="true">' + ticks + '</div>'
+        + '<div class="hpbtns" style="margin-top:10px">'
+        + '<button class="btn danger" id="btnDmg">− Dano</button>'
+        + '<button class="btn" id="btnHeal" style="border-color:#3f6128;color:#b9e29a">+ Cura</button>'
+        + '</div>'
+        + '<div class="rowflex" style="margin-top:8px"><span class="small muted">PV temporário:</span>'
+        + '<button class="btn sm" onclick="updTemp(-1)">−1</button><strong>' + c.hpTemp + '</strong><button class="btn sm" onclick="updTemp(1)">+1</button>'
+        + '<span class="spacer"></span><button class="btn sm" onclick="longRest()">Descanso longo</button></div>';
+
+      /* salvaguardas contra morte */
+      if(c.hp <= 0){
+        h += '<div id="deathSaves" style="margin-top:14px; border:1px solid #7c2d20; border-radius:12px; padding:12px; background:#200d08">'
+          + '<div class="cz" style="color:#ffb4a6; letter-spacing:.06em; margin-bottom:8px">SALVAGUARDA CONTRA MORTE</div>'
+          + '<div class="dsdots"><span class="small">Sucessos</span><span class="dotgrp">'
+          + [0,1,2].map(function(i){ return '<button class="dot' + (c.dsS > i ? ' ok' : '') + '" aria-label="Sucesso ' + (i+1) + '" onclick="setDS(\'S\',' + i + ')"></button>'; }).join('')
+          + '</span><span class="small">Falhas</span><span class="dotgrp">'
+          + [0,1,2].map(function(i){ return '<button class="dot' + (c.dsF > i ? ' bad' : '') + '" aria-label="Falha ' + (i+1) + '" onclick="setDS(\'F\',' + i + ')"></button>'; }).join('')
+          + '</span></div>'
+          + (c.dsF >= 3 ? '<p class="red" style="margin:8px 0 0"><strong>' + esc(c.name || 'O personagem') + ' morreu.</strong> Você pode registrá-lo no Cemitério, na aba Som.</p>' : '')
+          + (c.dsS >= 3 ? '<p class="green" style="margin:8px 0 0"><strong>Estabilizado!</strong> O personagem para de rolar salvaguardas e fica inconsciente.</p>' : '')
+          + '</div>';
+      }
+      h += '</div>'; /* fecha panel stats */
+
+      /* perícias + salvaguardas + proficiências */
+      var sp = saveProfs(c);
+      h += '<div class="panel"><h2>Perícias</h2>'
+        + '<div class="rowflex" style="margin-bottom:6px"><span class="small muted">BÔNUS DE PROFICIÊNCIA</span><strong class="gold" style="font-size:1.15rem">' + fmtMod(pb) + '</strong>'
+        + '<span class="spacer"></span><span class="small muted">INSPIRAÇÃO</span>'
+        + '<button class="pdot' + (c.inspiration ? ' on' : '') + '" style="width:26px;height:26px;min-height:26px" aria-label="Inspiração" onclick="toggleInsp()"></button></div>'
+        + '<div class="skill-cols"><div>';
+      ATTRS.forEach(function(a, ai){
+        if(ai === 3) h += '</div><div>';
+        h += '<div class="attr-group-t"><span>' + ATTR_NAMES[a].toUpperCase() + '</span><span>' + fmtMod(mod(c.attrs[a])) + '</span></div>';
+        SKILLS.forEach(function(sk){
+          if(sk[1] !== a) return;
+          var st = c.skillExp.indexOf(sk[0]) >= 0 ? 2 : (c.skillProf.indexOf(sk[0]) >= 0 ? 1 : 0);
+          var val = mod(c.attrs[a]) + st * pb;
+          h += '<div class="skill-row"><button class="pdot' + (st === 1 ? ' on' : '') + (st === 2 ? ' exp' : '') + '" aria-label="Proficiência em ' + esc(sk[0]) + '" onclick="cycleSkill(\'' + esc(sk[0]) + '\')"></button>'
+            + '<span class="sv2">' + fmtMod(val) + '</span><span class="sn">' + esc(sk[0]) + '</span></div>';
+        });
+      });
+      h += '</div></div><p class="tiny muted" style="margin:8px 0 0">Toque na bolinha para alternar: sem proficiência → proficiente → especialização.</p></div>';
+
+      h += '<div class="grid2">'
+        + '<div class="panel"><h2>Salvaguardas</h2>'
+        + ATTRS.map(function(a){
+            var isP = sp.indexOf(a) >= 0;
+            var val = mod(c.attrs[a]) + (isP ? pb : 0);
+            return '<div class="skill-row"><span class="pdot' + (isP ? ' on' : '') + '" style="cursor:default"></span><span class="sv2">' + fmtMod(val) + '</span><span class="sn">' + ATTR_NAMES[a] + '</span></div>';
+          }).join('')
+        + '<p class="tiny muted" style="margin:8px 0 0">Proficiências definidas pela classe.</p></div>'
+        + '<div class="panel"><h2>Proficiências</h2>'
+        + '<textarea id="profText" onchange="updProfText(this.value)">' + esc(c.profText || '') + '</textarea>'
+        + (cd ? '<button class="btn sm" style="margin-top:8px" onclick="resetProf()">Reaplicar padrão da classe</button>' : '')
+        + '</div></div>';
+
+      /* habilidades da classe */
+      if(cd){
+        h += '<div class="panel"><h2>Habilidades de ' + esc(c.cls) + '</h2>';
+        if(cd.resource) h += resourceHtml(c, cd);
+        h += '<div id="pathBox">' + pathHtml(c, cd) + '</div>';
+        h += '<div style="margin-top:12px">' + cd.features.map(function(f, i){ return featHtml(c, f, i); }).join('') + '</div>';
+        h += '</div>';
+      } else {
+        h += '<div class="panel"><p class="muted" style="margin:0">Escolha uma classe no cabeçalho para ver as habilidades, proficiências e recursos dela aqui.</p></div>';
+      }
+      root.innerHTML = h;
+      bindHpButtons();
+    }
+    function fld(label, key, val, type){
+      return '<div><label class="flabel">' + label + '</label><input type="' + type + '" value="' + esc(val) + '" onchange="updChar(\'' + key + '\', this.value)" /></div>';
+    }
+    function fldNum(label, key, val, min, max){
+      return '<div><label class="flabel">' + label + '</label><input type="number" min="' + min + '" max="' + max + '" value="' + val + '" onchange="updCharNum(\'' + key + '\', this.value)" /></div>';
+    }
+    function featHtml(c, f, i){
+      var locked = f[0] > c.level;
+      var id = 'feat' + i;
+      if(locked){
+        return '<div class="feat locked"><button class="head" onclick="toggleFeat(\'' + id + '\')"><span class="fname">' + esc(f[1]) + '</span><span class="flvl">Desbloqueia no nível ' + f[0] + '</span></button>'
+          + '<div class="fbody" id="' + id + '" style="display:none"><span class="muted">Disponível a partir do nível ' + f[0] + '.</span></div></div>';
+      }
+      return '<div class="feat"><button class="head" onclick="toggleFeat(\'' + id + '\')"><span class="fname">' + esc(f[1]) + '</span><span class="flvl">Nv. ' + f[0] + '</span></button>'
+        + '<div class="fbody" id="' + id + '" style="display:none">' + esc(f[2]) + ' <span class="pg">Livro do Jogador, Pág: ' + f[3] + '</span></div></div>';
+    }
+    function toggleFeat(id){ var el = document.getElementById(id); if(el) el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+    function resourceHtml(c, cd){
+      var r = cd.resource, max = r.max(c.level, c.attrs);
+      var out = '<div style="border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:10px; background:#1b1208"><div class="rowflex"><strong>' + esc(r.name) + '</strong>';
+      if(r.numeric){
+        out += '<span class="spacer"></span><button class="btn sm" onclick="poolAdj(-5)">−5</button><button class="btn sm" onclick="poolAdj(-1)">−1</button>'
+          + '<strong class="gold" style="font-size:1.1rem">' + Math.max(0, max - (c.pool || 0)) + ' / ' + max + '</strong>'
+          + '<button class="btn sm" onclick="poolAdj(1)">+1</button><button class="btn sm" onclick="poolAdj(5)">+5</button></div>'
+          + '<p class="tiny muted" style="margin:6px 0 0">Toque para gastar ou recuperar pontos da reserva. O descanso longo restaura tudo.</p></div>';
+        return out;
+      }
+      if(max >= 99){ out += '<span class="gold"><strong>Ilimitado</strong></span></div></div>'; return out; }
+      if(max <= 0){ out += '<span class="muted small">Disponível a partir do nível 2.</span></div></div>'; return out; }
+      out += '<span class="spacer"></span><span class="dotgrp" role="group" aria-label="' + esc(r.name) + '">';
+      for(var i = 0; i < max; i++){
+        out += '<button class="dot' + (c.resUsed > i ? ' used' : ' avail') + '" aria-label="Uso ' + (i+1) + '" onclick="toggleRes(' + i + ')"></button>';
+      }
+      out += '</span><span class="small muted">' + Math.max(0, max - c.resUsed) + ' de ' + max + '</span></div>'
+        + '<p class="tiny muted" style="margin:6px 0 0">Toque num círculo para gastar; toque de novo para recuperar. O descanso longo restaura tudo.</p></div>';
+      return out;
+    }
+    function pathHtml(c, cd){
+      var p = cd.path; if(!p) return '';
+      var out = '';
+      /* Estilo de Luta do Guerreiro */
+      if(c.cls === 'Guerreiro'){
+        out += '<div style="border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:10px; background:#1b1208">';
+        if(c.style){
+          out += '<span class="learned-tag">Estilo de Luta: ' + esc(c.style) + '</span> <button class="btn sm" style="margin-left:8px" onclick="unlearnStyle()">Trocar estilo</button>'
+            + '<p class="small muted" style="margin:6px 0 0">' + esc((FIGHTING_STYLES.filter(function(s){ return s[0] === c.style; })[0] || ['',''])[1]) + '</p>';
+        } else {
+          out += '<strong>Estilo de Luta</strong><p class="small muted" style="margin:4px 0 8px">Escolha o estilo do seu guerreiro:</p>';
+          FIGHTING_STYLES.forEach(function(s, i){
+            out += '<div class="feat"><button class="head" onclick="toggleFeat(\'style' + i + '\')"><span class="fname">' + esc(s[0]) + '</span></button>'
+              + '<div class="fbody" id="style' + i + '" style="display:none">' + esc(s[1]) + '<br><button class="btn goldbtn sm" style="margin-top:8px" onclick="learnStyle(\'' + esc(s[0]) + '\')">Aprender</button></div></div>';
+          });
+        }
+        out += '</div>';
+      }
+      /* Caminho / arquétipo */
+      out += '<div style="border:1px solid var(--line); border-radius:11px; padding:10px 12px; background:#1b1208">';
+      if(c.level < p.level){
+        out += '<strong class="muted">' + esc(p.label) + '</strong> <span class="small muted">— Desbloqueia no nível ' + p.level + '</span>';
+      } else if(!c.archetype){
+        out += '<strong>' + esc(p.label) + '</strong><p class="small muted" style="margin:4px 0 8px">Escolha o caminho do seu personagem:</p><div class="rowflex">';
+        p.options.forEach(function(o){ out += '<button class="btn optbtn" onclick="choosePath(\'' + esc(o.name) + '\')">' + esc(o.name) + '</button>'; });
+        out += '</div>';
+      } else {
+        var opt = p.options.filter(function(o){ return o.name === c.archetype; })[0];
+        out += '<span class="learned-tag">' + esc(p.label) + ': ' + esc(c.archetype) + '</span> <button class="btn sm" style="margin-left:8px" onclick="unchoosePath()">Trocar</button>';
+        if(c.cls === 'Guerreiro' && c.archetype === 'Mestre de Batalha') out += supDiceHtml(c);
+        if(opt){
+          out += '<div style="margin-top:10px">';
+          if(c.cls === 'Guerreiro'){
+            var lim = learnLimit(c.level), learnedCount = c.learned.length;
+            out += '<p class="small muted" style="margin:0 0 8px">Características do arquétipo aprendidas: <strong class="gold">' + learnedCount + ' / ' + lim + '</strong> (máx. pelo nível). Toque numa característica para ver a descrição e aprender.</p>';
+            opt.feats.forEach(function(fn, i){
+              var isL = c.learned.indexOf(fn) >= 0;
+              out += '<div class="feat"><button class="head" onclick="toggleFeat(\'arch' + i + '\')"><span class="fname">' + esc(fn) + '</span>' + (isL ? '<span class="flvl green">aprendida</span>' : '') + '</button>'
+                + '<div class="fbody" id="arch' + i + '" style="display:none">' + archFeatDesc(c, fn)
+                + (isL ? '<br><button class="btn sm" style="margin-top:8px" onclick="unlearnFeat(\'' + esc(fn) + '\')">Desaprender</button>'
+                       : '<br><button class="btn goldbtn sm" style="margin-top:8px" ' + (learnedCount >= lim ? 'disabled' : '') + ' onclick="learnFeat(\'' + esc(fn) + '\')">Aprender</button>')
+                + '</div></div>';
+            });
+          } else if(c.cls === 'Guerreiro' && c.archetype === 'Mestre de Batalha'){
+            /* tratado acima */
+          } else {
+            out += '<p class="small muted" style="margin:0 0 6px">Características deste caminho, conforme você sobe de nível:</p>'
+              + opt.feats.map(function(fn){ return '<div class="skill-row"><span class="sn">' + esc(fn) + '</span></div>'; }).join('');
+          }
+          out += '</div>';
+        }
+        if(c.cls === 'Guerreiro' && c.archetype === 'Mestre de Batalha') out += maneuversHtml(c);
+      }
+      out += '</div>';
+      return out;
+    }
+    function archFeatDesc(c, fn){
+      var descs = {
+        'Crítico Aprimorado':'Seus ataques com armas acertam um crítico com 19 ou 20 no dado. (Campeão, 3º nível)',
+        'Atleta Notável':'Você pode somar metade do seu bônus de proficiência a testes de Força, Destreza ou Constituição que ainda não o incluam. (Campeão, 7º nível)',
+        'Estilo de Luta Adicional':'Você pode escolher uma segunda opção da característica Estilo de Luta. (Campeão, 10º nível)',
+        'Crítico Superior':'Seus ataques com armas acertam um crítico com 18, 19 ou 20 no dado. (Campeão, 15º nível)',
+        'Sobrevivente':'No início do seu turno, se estiver com metade dos PV ou menos (e mais de 0), recupere 5 + seu mod. de Constituição. (Campeão, 18º nível)',
+        'Superioridade em Combate':'Você aprende manobras alimentadas por dados de superioridade (d8): você tem 3 dados, gasta ao usar manobras e os recupera em descanso curto ou longo. (Mestre de Batalha, 3º nível)',
+        'Estudante da Guerra':'Você ganha proficiência com um tipo de ferramenta de artesão à sua escolha. (Mestre de Batalha, 3º nível)',
+        'Conheça seu Inimigo':'Após 1 minuto observando ou interagindo com uma criatura fora de combate, você aprende como ela se compara a você em dois atributos à escolha. (Mestre de Batalha, 7º nível)',
+        'Manobras Aprimoradas':'Seus dados de superioridade viram d10 (e d12 no 18º nível). (Mestre de Batalha, 10º nível)',
+        'Implacável':'Ao rolar iniciativa sem dados de superioridade, recupere 1 dado. (Mestre de Batalha, 15º nível)',
+        'Conjuração':'Você lança magias como um conjurador de nível parcial, da lista do mago, com Inteligência como atributo. (Cavaleiro Arcano, 3º nível)',
+        'Vínculo com Arma':'Você cria um vínculo com uma arma: ela não pode ser desarmada de você e você pode invocá-la para a sua mão com uma ação bônus. (Cavaleiro Arcano, 3º nível)',
+        'Magia de Guerra':'Ao conjurar um truque com sua ação, você pode fazer um ataque com arma como ação bônus. (Cavaleiro Arcano, 7º nível)',
+        'Golpe Místico':'Ao acertar uma criatura com um ataque com arma, ela tem desvantagem na próxima salvaguarda contra uma magia sua até o fim do seu próximo turno. (Cavaleiro Arcano, 10º nível)',
+        'Investida Arcana':'Ao usar Surto de Ação, você pode se teleportar até 9 m para um espaço desocupado que possa ver. (Cavaleiro Arcano, 15º nível)',
+        'Deflexão Arcana':'Ao sofrer dano de uma magia, use sua reação e um espaço de magia para reduzir o dano em 2 + nível do espaço. (Cavaleiro Arcano, 18º nível)',
+        'Magia de Guerra Aprimorada':'Ao conjurar uma magia com sua ação, você pode fazer um ataque com arma como ação bônus. (Cavaleiro Arcano, 18º nível)'
+      };
+      return esc(descs[fn] || 'Característica do arquétipo ' + c.archetype + '. Consulte a descrição completa no Livro do Jogador, capítulo do Guerreiro.');
+    }
+    function supDiceHtml(c){
+      var cdVal = c.cdOverride != null ? c.cdOverride : 8 + profBonus(c.level) + Math.max(mod(c.attrs.FOR), mod(c.attrs.DES));
+      var out = '<div style="margin-top:10px"><div class="rowflex"><strong>Dados de Superioridade</strong><span class="supdice">';
+      for(var i = 0; i < 3; i++){
+        out += '<button class="supdie' + (c.supUsed > i ? ' used' : '') + '" aria-label="Dado de superioridade ' + (i+1) + '" onclick="toggleSup(' + i + ')">d8</button>';
+      }
+      out += '</span><span class="small muted">' + (3 - c.supUsed) + ' de 3</span>'
+        + '<span class="spacer"></span><span class="small muted">CD das manobras:</span>'
+        + '<button class="btn sm" title="Toque para editar o CD" onclick="editCD()"><strong style="font-size:1.05rem">' + cdVal + '</strong></button></div>'
+        + '<p class="tiny muted" style="margin:6px 0 0">CD = 8 + bônus de proficiência + modificador de Força ou Destreza (o maior). O alvo faz a salvaguarda contra esse CD: se passar, escapa do efeito; se falhar, o efeito acontece. O dado é gasto mesmo se o alvo passar. Toque num dado amarelo para gastar; toque de novo para recuperar.</p></div>';
+      return out;
+    }
+    function maneuversHtml(c){
+      var lim = learnLimit(c.level);
+      var out = '<div style="margin-top:12px"><strong>Manobras</strong> <span class="small muted">— aprendidas: ' + c.learned.filter(function(x){ return MANEUVERS.indexOf(x) >= 0; }).length + ' / ' + lim + '</span>';
+      out += MANEUVERS.map(function(m, i){
+        var isL = c.learned.indexOf(m) >= 0;
+        return '<div class="feat"><button class="head" onclick="toggleFeat(\'man' + i + '\')"><span class="fname">' + esc(m) + '</span>' + (isL ? '<span class="flvl green">aprendida</span>' : '') + '</button>'
+          + '<div class="fbody" id="man' + i + '" style="display:none">' + esc(maneuverDesc(m))
+          + (isL ? '<br><button class="btn sm" style="margin-top:8px" onclick="unlearnFeat(\'' + esc(m) + '\')">Desaprender</button>'
+                 : '<br><button class="btn goldbtn sm" style="margin-top:8px" ' + (c.learned.length >= lim ? 'disabled' : '') + ' onclick="learnFeat(\'' + esc(m) + '\')">Aprender</button>')
+          + '</div></div>';
+      }).join('') + '</div>';
+      return out;
+    }
+    function maneuverDesc(m){
+      var d = {
+        'Ataque Comandante':'Ao realizar a ação Atacar, renuncie a um ataque e use uma ação bônus para que um aliado que o ouça faça um ataque com a reação dele, somando seu dado de superioridade ao dano.',
+        'Ataque de Finta':'Com uma ação bônus, finte um alvo a até 1,5 m: vantagem no próximo ataque contra ele neste turno e, se acertar, some o dado de superioridade ao dano.',
+        'Ataque de Manobra':'Ao acertar, some o dado ao dano e um aliado pode se mover até metade do deslocamento sem provocar ataques de oportunidade do alvo.',
+        'Ataque de Precisão':'Ao fazer um ataque com arma, gaste o dado antes ou depois da rolagem e some o resultado à jogada de ataque.',
+        'Ataque Desarmante':'Ao acertar, some o dado ao dano e o alvo faz uma salvaguarda de Força contra seu CD ou larga o objeto que você escolher.',
+        'Ataque Distrativo':'Ao acertar, some o dado ao dano e o próximo ataque de um aliado contra o alvo (antes do seu próximo turno) tem vantagem.',
+        'Ataque Evasivo':'Ao se mover, gaste o dado e some o resultado à sua CA até o fim do movimento.',
+        'Ataque Incitante':'Ao acertar, some o dado ao dano e o alvo faz uma salvaguarda de Sabedoria contra seu CD ou terá desvantagem em ataques contra qualquer um que não seja você.',
+        'Ataque Lunging (Investida)':'Ao atacar corpo a corpo, aumente seu alcance em 1,5 m neste ataque e, se acertar, some o dado ao dano.',
+        'Ataque Provocante':'Ao acertar, some o dado ao dano e o alvo faz uma salvaguarda de Sabedoria contra seu CD ou será forçado a focar seus ataques em você.',
+        'Ataque de Empurrão':'Ao acertar, some o dado ao dano e, se o alvo for Grande ou menor, ele faz uma salvaguarda de Força contra seu CD ou é empurrado até 4,5 m.',
+        'Ataque de Reposição':'Ao errar um ataque, gaste o dado e some o resultado à jogada: se transformar em acerto, o dano é apenas o do dado.',
+        'Contra-Ataque (Riposte)':'Quando uma criatura errar um ataque corpo a corpo contra você, use sua reação para atacar de volta e, se acertar, some o dado ao dano.',
+        'Deslize':'Ao acertar, some o dado ao dano e role o dado duas vezes para empurrar ou derrubar o alvo conforme a manobra de deslize.',
+        'Reagrupar':'Com uma ação bônus, conceda PV temporários a um aliado iguais ao dado de superioridade + seu mod. de Carisma.',
+        'Varredura':'Ao acertar uma criatura, gaste o dado: outra criatura a até 1,5 m de você e ao alcance sofre dano igual ao dado, se sua jogada de ataque também a acertaria.'
+      };
+      return (d[m] || 'Manobra do Mestre de Batalha: gaste 1 dado de superioridade ao usá-la.') + ' Livro do Jogador, capítulo do Guerreiro.';
+    }
+    /* ---- ações da ficha ---- */
+    function createChar(){
+      var c = newChar(); state.chars.push(c); state.activeId = c.id; save(); renderAll(); goTab('ficha');
+      toast('Personagem criado. Preencha a ficha!');
+    }
+    function setActive(id){ state.activeId = id; save(); renderAll(); }
+    function updChar(key, val){
+      var c = char(); if(!c) return;
+      c[key] = val;
+      if(key === 'cls'){
+        var cd = classData(c);
+        if(cd && !c.profCustom) c.profText = cd.prof;
+        save(); renderFicha(); renderInv();
+        return;
+      }
+      save();
+    }
+    function updCharNum(key, val){ var c = char(); if(!c) return; c[key] = Math.max(0, parseNum(val)); save(); renderFicha(); renderInv(); }
+    function updAttr(a, val){
+      var c = char(); if(!c) return;
+      c.attrs[a] = Math.max(1, Math.min(30, parseNum(val) || 10));
+      save(); renderFicha(); renderInv();
+    }
+    function updHpMax(val){ var c = char(); if(!c) return; c.hpMax = Math.max(1, parseNum(val) || 1); if(c.hp > c.hpMax) c.hp = c.hpMax; save(); renderFicha(); }
+    function updProfText(val){ var c = char(); if(!c) return; c.profText = val; c.profCustom = true; save(); }
+    function resetProf(){ var c = char(); var cd = classData(c); if(!c || !cd) return; c.profText = cd.prof; c.profCustom = false; save(); renderFicha(); toast('Proficiências padrão de ' + c.cls + ' aplicadas.'); }
+    function toggleInsp(){ var c = char(); if(!c) return; c.inspiration = !c.inspiration; save(); renderFicha(); }
+    function cycleSkill(name){
+      var c = char(); if(!c) return;
+      var pi = c.skillProf.indexOf(name), ei = c.skillExp.indexOf(name);
+      if(ei >= 0){ c.skillExp.splice(ei,1); }
+      else if(pi >= 0){ c.skillProf.splice(pi,1); c.skillExp.push(name); }
+      else c.skillProf.push(name);
+      save(); renderFicha();
+    }
+    function updTemp(d){ var c = char(); if(!c) return; c.hpTemp = Math.max(0, c.hpTemp + d); save(); renderFicha(); }
+    function setDS(kind, i){
+      var c = char(); if(!c) return;
+      if(kind === 'S') c.dsS = (c.dsS === i + 1) ? i : i + 1;
+      else c.dsF = (c.dsF === i + 1) ? i : i + 1;
+      if(c.dsF >= 3) sndDeath();
+      save(); renderFicha();
+    }
+    function applyDamage(n){
+      var c = char(); if(!c) return;
+      var wasUp = c.hp > 0;
+      var left = n;
+      if(c.hpTemp > 0){ var absorbed = Math.min(c.hpTemp, left); c.hpTemp -= absorbed; left -= absorbed; }
+      c.hp -= left;
+      var floor = -Math.floor(c.hpMax / 2);
+      if(c.hp < floor) c.hp = floor;
+      sndDmg();
+      if(wasUp && c.hp === 0){ sndTension(); c.dsS = 0; c.dsF = 0; }
+      if(c.hp <= floor){
+        openModal('<h2>Morte instantânea</h2><p>O dano foi massivo: ' + esc(c.name || 'o personagem') + ' atingiu o piso de PV (' + floor + '). Pela regra, isso é morte instantânea, sem salvaguardas.</p><div class="rowflex"><button class="btn goldbtn" onclick="closeModal()">Entendi</button><button class="btn" onclick="closeModal();goTab(\'som\')">Ir ao Cemitério</button></div>');
+      }
+      save(); renderFicha();
+    }
+    function applyHeal(n){
+      var c = char(); if(!c) return;
+      var wasDown = c.hp <= 0;
+      c.hp = Math.min(c.hpMax, c.hp + n);
+      if(wasDown && c.hp > 0){ c.dsS = 0; c.dsF = 0; }
+      sndHeal(); save(); renderFicha();
+    }
+    function bindHpButtons(){
+      var dmg = document.getElementById('btnDmg'), heal = document.getElementById('btnHeal');
+      if(dmg) dmg.addEventListener('click', function(){ applyDamage(1); });
+      if(heal){
+        var timer = null, escTimer = null, held = false, step = 0;
+        var start = function(e){
+          held = false; step = 0;
+          timer = setTimeout(function(){
+            held = true;
+            var add = function(){ step++; applyHeal(10 * step); };
+            add();
+            escTimer = setInterval(add, 600);
+          }, 480);
+        };
+        var end = function(){
+          if(timer) clearTimeout(timer);
+          if(escTimer) clearInterval(escTimer);
+          if(!held) applyHeal(1);
+          held = false;
+        };
+        heal.addEventListener('pointerdown', start);
+        heal.addEventListener('pointerup', end);
+        heal.addEventListener('pointerleave', function(){ if(timer) clearTimeout(timer); if(escTimer) clearInterval(escTimer); held = true; });
+        heal.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+      }
+    }
+    function longRest(){
+      var c = char(); if(!c) return;
+      c.hp = c.hpMax; c.hpTemp = 0; c.dsS = 0; c.dsF = 0; c.resUsed = 0; c.supUsed = 0; c.pool = 0;
+      sndHeal(); save(); renderFicha(); toast('Descanso longo: PV e recursos restaurados.');
+    }
+    function toggleRes(i){ var c = char(); if(!c) return; c.resUsed = (c.resUsed === i + 1) ? i : i + 1; save(); renderFicha(); }
+    function poolAdj(d){ var c = char(); var cd = classData(c); if(!c || !cd || !cd.resource) return; var max = cd.resource.max(c.level, c.attrs); c.pool = Math.max(0, Math.min(max, (c.pool || 0) - d)); save(); renderFicha(); }
+    function toggleSup(i){ var c = char(); if(!c) return; c.supUsed = (c.supUsed === i + 1) ? i : i + 1; save(); renderFicha(); }
+    function editCD(){
+      var c = char(); if(!c) return;
+      var auto = 8 + profBonus(c.level) + Math.max(mod(c.attrs.FOR), mod(c.attrs.DES));
+      openModal('<h2>CD das manobras</h2><p class="small muted">Automático: <strong>' + auto + '</strong> (8 + proficiência + maior mod. de Força/Destreza). Você pode definir um valor manual:</p>'
+        + '<input type="number" id="cdInput" value="' + (c.cdOverride != null ? c.cdOverride : auto) + '" min="1" max="40" />'
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn" onclick="saveCD()">Salvar CD</button>'
+        + '<button class="btn" onclick="saveCD(true)">Voltar ao automático</button><button class="btn" onclick="closeModal()">Cancelar</button></div>');
+    }
+    function saveCD(auto){
+      var c = char(); if(!c) return;
+      if(auto) c.cdOverride = null;
+      else { var v = parseNum(document.getElementById('cdInput').value); c.cdOverride = v > 0 ? v : null; }
+      save(); closeModal(); renderFicha();
+    }
+    function learnStyle(name){ var c = char(); if(!c) return; c.style = name; save(); renderFicha(); toast('Estilo de Luta aprendido: ' + name); }
+    function unlearnStyle(){ var c = char(); if(!c) return; c.style = ''; save(); renderFicha(); }
+    function choosePath(name){
+      var c = char(); if(!c) return;
+      c.archetype = name;
+      if(c.cls === 'Guerreiro' && name === 'Mestre de Batalha' && c.learned.indexOf('Superioridade em Combate') < 0) c.learned.push('Superioridade em Combate');
+      save(); renderFicha(); toast('Caminho escolhido: ' + name);
+    }
+    function unchoosePath(){ var c = char(); if(!c) return; c.archetype = ''; c.learned = []; c.supUsed = 0; save(); renderFicha(); }
+    function learnFeat(name){ var c = char(); if(!c) return; if(c.learned.indexOf(name) < 0) c.learned.push(name); save(); renderFicha(); }
+    function unlearnFeat(name){ var c = char(); if(!c) return; var i = c.learned.indexOf(name); if(i >= 0) c.learned.splice(i,1); save(); renderFicha(); }
+
+    /* ================= INVENTÁRIO ================= */
+    var SLOTS = [ ['cabeca','Cabeça'], ['pescoco','Pescoço'], ['torso','Torso'], ['maoP','Mão principal'], ['maoS','Mão secundária'], ['pes','Pés'] ];
+    function coinWeight(c){ var t = 0; for(var k in c.coins) t += c.coins[k] || 0; return t * 0.01; }
+    function itemsWeight(c){ return c.items.reduce(function(s, it){ return s + (it.weight || 0) * (it.qty || 1); }, 0); }
+    function totalWeight(c){ return itemsWeight(c) + coinWeight(c); }
+    function carryLimit(c){ return (c.attrs.FOR || 10) * 7.5; }
+    function renderInvHead(){ /* cabeçalho leve: nada fora da aba de inventário depende dele */ }
+    function renderInv(){
+      var root = document.getElementById('invRoot');
+      var c = char();
+      if(!c){
+        root.innerHTML = '<div class="empty"><div class="big">Sem personagem</div>Crie um personagem na aba Ficha para usar o inventário.<br><br><button class="btn goldbtn" onclick="goTab(\'ficha\')">Ir para a Ficha</button></div>';
+        return;
+      }
+      var lim = carryLimit(c), tot = totalWeight(c), iw = itemsWeight(c), cw = coinWeight(c);
+      var pct = lim > 0 ? Math.min(100, tot / lim * 100) : 100;
+      var barCls = tot > lim ? 'over' : (tot >= lim * 0.85 ? 'warn' : '');
+      var over = tot > lim;
+      var minFor = Math.ceil(tot / 7.5);
+      var h = '<div class="panel"><h2>Inventário de ' + esc(c.name || 'personagem') + '</h2>';
+      h += '<div class="rowflex"><span class="small muted">Carga</span><strong>' + fmtN(tot) + ' / ' + fmtN(lim) + ' kg</strong>'
+        + '<span class="small muted">(itens ' + fmtN(iw) + ' kg · moedas ' + fmtN(cw) + ' kg · limite = Força ' + c.attrs.FOR + ' × 7,5)</span></div>'
+        + '<div class="loadbar ' + barCls + '" style="margin-top:6px"><div style="width:' + pct + '%"></div></div>';
+      if(over) h += '<p class="red" style="margin:8px 0 0"><strong>Você não aguenta tanto peso:</strong> carga de ' + fmtN(tot) + ' kg contra o limite de ' + fmtN(lim) + ' kg. Seria preciso Força mínima de ' + minFor + ' para carregar tudo isso. Novos itens estão bloqueados até aliviar a carga.</p>';
+      else if(tot >= lim * 0.85) h += '<p class="orange" style="margin:8px 0 0">A carga passou de 85% do limite — cuidado para não sobrecarregar.</p>';
+      h += '<h3>Bolsa (moedas)</h3><div class="coins">'
+        + ['po','pp','pc','pe','pl'].map(function(k){
+            var names = { po:'Ouro', pp:'Prata', pc:'Cobre', pe:'Electro', pl:'Platina' };
+            return '<div class="coin"><div class="cl gold">' + k.toUpperCase() + '</div><input type="number" min="0" value="' + (c.coins[k] || 0) + '" aria-label="' + names[k] + '" onchange="updCoin(\'' + k + '\', this.value)" /><div class="tiny muted">' + names[k] + '</div></div>';
+          }).join('')
+        + '</div><p class="tiny muted" style="margin:6px 0 0">50 moedas pesam ≈ 0,5 kg, somando todas as moedas da bolsa.</p></div>';
+
+      /* equipado no corpo */
+      h += '<div class="panel"><h2>Equipado no corpo</h2><div class="slot-figure">'
+        + '<svg viewBox="0 0 100 210" aria-hidden="true" style="width:100%;max-width:110px">'
+        + '<circle cx="50" cy="18" r="13" fill="none" stroke="#c2ab84" stroke-width="2.5"/>'
+        + '<path d="M50 31 V95 M50 45 L22 78 M50 45 L78 78 M50 95 L32 150 L28 200 M50 95 L68 150 L72 200" fill="none" stroke="#c2ab84" stroke-width="2.5" stroke-linecap="round"/></svg>'
+        + '<div class="slot-list">'
+        + SLOTS.map(function(s){
+            var it = c.items.filter(function(x){ return x.slot === s[0]; })[0];
+            var blocked = null;
+            if(s[0] === 'maoS' && !it){
+              var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0];
+              if(main && main.twoHand) blocked = main;
+            }
+            if(it) return '<button class="slot-chip filled" onclick="slotInfo(\'' + s[0] + '\')"><span class="sl2">' + s[1] + '</span><br><span class="si">' + esc(it.name) + '</span></button>';
+            if(blocked) return '<button class="slot-chip blocked" onclick="slotInfo(\'maoP\')"><span class="sl2">' + s[1] + '</span><br><span class="si">' + esc(blocked.name) + ' (duas mãos)</span></button>';
+            return '<button class="slot-chip" onclick="slotInfo(\'' + s[0] + '\')"><span class="sl2">' + s[1] + '</span><br><span class="si muted">— vazio —</span></button>';
+          }).join('')
+        + '</div></div><p class="tiny muted" style="margin:8px 0 0">Toque num espaço para ver o item equipado ou desequipar. Armas de duas mãos ocupam as duas mãos.</p></div>';
+
+      /* itens */
+      h += '<div class="panel"><h2>Itens</h2>';
+      if(!c.items.length) h += '<p class="muted small">Nenhum item ainda. Adicione abaixo ou compre pelas tabelas da aba Anotações.</p>';
+      var cats = [];
+      c.items.forEach(function(it){ if(cats.indexOf(it.cat) < 0) cats.push(it.cat); });
+      cats.forEach(function(cat){
+        h += '<h3>' + esc(cat) + '</h3>';
+        c.items.forEach(function(it){
+          if(it.cat !== cat) return;
+          h += '<div class="item-row"><span class="inm">' + esc(it.name) + '</span>'
+            + '<span class="muted small">' + fmtN(it.weight || 0) + ' kg cada</span>'
+            + (it.slot ? '<span class="gold small">equipado: ' + esc(slotName(it.slot)) + (it.twoHand ? ' (duas mãos)' : '') + '</span>' : '')
+            + '<span class="spacer"></span>'
+            + '<button class="btn sm" onclick="itemQty(\'' + it.id + '\',-1)">−</button><strong>' + (it.qty || 1) + '</strong><button class="btn sm" onclick="itemQty(\'' + it.id + '\',1)">+</button>'
+            + '<button class="btn sm" onclick="equipPrompt(\'' + it.id + '\')">' + (it.slot ? 'Mover' : 'Equipar') + '</button>'
+            + '<button class="btn sm danger" onclick="removeItem(\'' + it.id + '\')">Remover</button>'
+            + (it.desc ? '<span class="idesc">' + esc(it.desc) + '</span>' : '')
+            + '</div>';
+        });
+      });
+      h += '<h3>Adicionar item</h3><div class="grid2">'
+        + '<div><label class="flabel">Nome</label><input type="text" id="itName" /></div>'
+        + '<div><label class="flabel">Categoria</label><select id="itCat">' + Object.keys(CAT_WEIGHT).map(function(k){ return '<option>' + k + '</option>'; }).join('') + '</select></div>'
+        + '<div><label class="flabel">Quantidade</label><input type="number" id="itQty" value="1" min="1" /></div>'
+        + '<div><label class="flabel">Peso (kg, vazio = estimativa)</label><input type="text" id="itWeight" placeholder="Ex.: 1,5" /></div>'
+        + '<div><label class="flabel">Empunhadura</label><select id="itHands"><option value="0">Uma mão</option><option value="1">Duas mãos</option></select></div>'
+        + '<div><label class="flabel">Descrição (opcional)</label><input type="text" id="itDesc" /></div>'
+        + '</div><button class="btn goldbtn" style="margin-top:10px" onclick="addItem()">Adicionar ao inventário</button></div>';
+      root.innerHTML = h;
+    }
+    function slotName(s){ var f = SLOTS.filter(function(x){ return x[0] === s; })[0]; return f ? f[1] : s; }
+    function updCoin(k, v){ var c = char(); if(!c) return; c.coins[k] = Math.max(0, Math.floor(parseNum(v))); save(); renderInv(); renderTables(); }
+    function itemQty(id, d){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      it.qty = Math.max(0, (it.qty || 1) + d);
+      if(it.qty === 0) c.items = c.items.filter(function(x){ return x.id !== id; });
+      save(); renderInv();
+    }
+    function removeItem(id){
+      var c = char(); if(!c) return;
+      c.items = c.items.filter(function(x){ return x.id !== id; });
+      save(); renderInv(); toast('Item removido.');
+    }
+    function addItem(){
+      var c = char(); if(!c) return;
+      var name = document.getElementById('itName').value.trim();
+      if(!name){ toast('Dê um nome ao item.'); return; }
+      var cat = document.getElementById('itCat').value;
+      var qty = Math.max(1, Math.floor(parseNum(document.getElementById('itQty').value) || 1));
+      var wTxt = document.getElementById('itWeight').value.trim();
+      var weight = wTxt ? parseNum(wTxt) : (CAT_WEIGHT[cat] || 1);
+      var desc = document.getElementById('itDesc').value.trim();
+      var two = document.getElementById('itHands').value === '1';
+      if(totalWeight(c) + weight * qty > carryLimit(c)){
+        toast('Muito peso: o personagem não aguenta carregar isso (limite ' + fmtN(carryLimit(c)) + ' kg).');
+        return;
+      }
+      var existing = c.items.filter(function(x){ return x.name === name && !x.slot; })[0];
+      if(existing) existing.qty = (existing.qty || 1) + qty;
+      else c.items.push({ id: uid(), name: name, cat: cat, qty: qty, weight: weight, desc: desc, twoHand: two, slot: null });
+      save(); renderInv(); sndCoin(); toast('Item adicionado: ' + name);
+    }
+    function equipPrompt(id){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      var btns = SLOTS.map(function(s){
+        var dis = '';
+        if(it.twoHand && s[0] !== 'maoP') dis = 'disabled';
+        if(s[0] === 'maoS'){ var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0]; if(main && main.twoHand && main.id !== id) dis = 'disabled'; }
+        return '<button class="btn optbtn" ' + dis + ' onclick="equipItem(\'' + id + '\',\'' + s[0] + '\')">' + s[1] + '</button>';
+      }).join('');
+      openModal('<h2>Equipar: ' + esc(it.name) + '</h2><p class="small muted">Escolha onde equipar' + (it.twoHand ? ' (arma de duas mãos: vai para a mão principal e ocupa as duas)' : '') + ':</p><div class="rowflex">' + btns + '</div>'
+        + (it.slot ? '<div class="rowflex" style="margin-top:8px"><button class="btn danger" onclick="unequip(\'' + id + '\')">Desequipar</button></div>' : '')
+        + '<div class="rowflex" style="margin-top:8px"><button class="btn" onclick="closeModal()">Cancelar</button></div>');
+    }
+    function equipItem(id, slot){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      if(it.twoHand) slot = 'maoP';
+      if(slot === 'maoS'){
+        var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0];
+        if(main && main.twoHand && main.id !== id){ toast('A mão principal segura uma arma de duas mãos.'); return; }
+      }
+      c.items.forEach(function(x){ if(x.slot === slot && x.id !== id) x.slot = null; });
+      it.slot = slot;
+      save(); closeModal(); renderInv(); toast(it.name + ' equipado em ' + slotName(slot) + '.');
+    }
+    function unequip(id){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(it) it.slot = null;
+      save(); closeModal(); renderInv();
+    }
+    function slotInfo(slot){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.slot === slot; })[0];
+      if(slot === 'maoS' && !it){
+        var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0];
+        if(main && main.twoHand) it = main;
+      }
+      if(!it){ toast(slotName(slot) + ': vazio. Equipe um item pela lista de itens.'); return; }
+      openModal('<h2>' + esc(it.name) + '</h2>'
+        + '<p class="small muted">Equipado em: ' + esc(slotName(it.slot)) + (it.twoHand ? ' (duas mãos)' : '') + ' · ' + fmtN(it.weight || 0) + ' kg</p>'
+        + (it.desc ? '<p>' + esc(it.desc) + '</p>' : '')
+        + '<div class="rowflex"><button class="btn danger" onclick="unequip(\'' + it.id + '\')">Desequipar</button><button class="btn" onclick="closeModal()">Fechar</button></div>');
+    }
+    function buyItem(kind, idx){
+      var c = char();
+      if(!c){ toast('Crie um personagem na aba Ficha antes de comprar.'); return; }
+      var name, price, coin, weight, cat, desc = '', two = false;
+      if(kind === 'arma'){ var w = WEAPONS[idx]; name = w[0]; price = +w[1]; coin = w[2]; weight = w[4]; cat = 'Arma'; desc = w[3] + ' · ' + w[5]; two = !!w[6]; }
+      else if(kind === 'armadura'){ var a = ARMORS[idx]; name = a[0]; price = +a[1]; coin = a[2]; weight = a[6]; cat = name === 'Escudo' ? 'Escudo' : 'Armadura'; desc = 'CA ' + a[3] + (a[4] ? ' · ' + a[4] : '') + (a[5] && a[5] !== '—' ? ' · Furtividade: ' + a[5] : ''); }
+      else { var g = GEAR[idx]; name = g[0]; price = +g[1]; coin = g[2]; weight = g[3]; cat = 'Outro'; }
+      if((c.coins[coin] || 0) < price){ toast(coin.toUpperCase() + ' insuficiente: custa ' + price + ' ' + coin + ' e a bolsa tem ' + (c.coins[coin] || 0) + ' ' + coin + '.'); return; }
+      if(totalWeight(c) + weight > carryLimit(c)){ toast('Muito peso: ' + name + ' passaria do limite de ' + fmtN(carryLimit(c)) + ' kg.'); return; }
+      c.coins[coin] -= price;
+      var existing = c.items.filter(function(x){ return x.name === name && !x.slot; })[0];
+      if(existing) existing.qty = (existing.qty || 1) + 1;
+      else c.items.push({ id: uid(), name: name, cat: cat, qty: 1, weight: weight, desc: desc, twoHand: two, slot: null });
+      save(); sndCoin(); renderInv(); renderTables();
+      toast('Comprou ' + name + ' por ' + price + ' ' + coin + '. Está no inventário.');
+    }
+
+    /* ================= MAGIAS ================= */
+    var spellLvFilter = 'all', spellQuery = '';
+    function allSpells(){ return SPELLS.concat(state.customSpells); }
+    function renderSpells(){
+      var chips = document.getElementById('spellLvChips');
+      var lvls = ['all',0,1,2,3,4,5,6,7,8,9];
+      chips.innerHTML = lvls.map(function(l){
+        var lbl = l === 'all' ? 'Todas' : (l === 0 ? 'Truques' : l + 'º nível');
+        return '<button class="chip' + (String(spellLvFilter) === String(l) ? ' on' : '') + '" onclick="setSpellLv(\'' + l + '\')">' + lbl + '</button>';
+      }).join('');
+      var c = char();
+      var my = document.getElementById('mySpells');
+      if(c && c.spells.length){
+        my.innerHTML = '<h3 style="margin-top:0">Magias de ' + esc(c.name || 'personagem') + '</h3>' + c.spells.map(function(n){
+          return '<div class="item-row"><span class="inm">' + esc(n) + '</span><span class="spacer"></span><button class="btn sm danger" onclick="forgetSpell(\'' + esc(n) + '\')">Remover</button></div>';
+        }).join('');
+      } else if(c){ my.innerHTML = '<p class="muted small">O personagem atual ainda não aprendeu magias. Use “Aprender” nas magias abaixo.</p>'; }
+      else my.innerHTML = '<p class="muted small">Crie um personagem na aba Ficha para montar a lista de magias dele.</p>';
+      var list = allSpells().filter(function(s){
+        if(spellLvFilter !== 'all' && s[1] !== +spellLvFilter) return false;
+        if(spellQuery && s[0].toLowerCase().indexOf(spellQuery) < 0) return false;
+        return true;
+      });
+      var box = document.getElementById('spellList');
+      if(!list.length){ box.innerHTML = '<p class="muted small">Nenhuma magia encontrada.</p>'; return; }
+      box.innerHTML = list.map(function(s, i){
+        var known = c && c.spells.indexOf(s[0]) >= 0;
+        var isCustom = state.customSpells.indexOf(s) >= 0;
+        var id = 'sp' + i;
+        return '<div class="spell-row"><button class="head" onclick="toggleFeat(\'' + id + '\')"><span class="fname" style="font-weight:800">' + esc(s[0]) + '</span>'
+          + '<span class="slv">' + (s[1] === 0 ? 'Truque' : s[1] + 'º nível') + ' · ' + esc(s[2]) + '</span></button>'
+          + '<div class="sbody" id="' + id + '" style="display:none"><span class="muted small">' + esc(s[3]) + '</span><br>' + esc(s[4])
+          + '<div class="rowflex" style="margin-top:8px">'
+          + (c ? (known ? '<button class="btn sm danger" onclick="forgetSpell(\'' + esc(s[0]) + '\')">Remover do personagem</button>' : '<button class="btn goldbtn sm" onclick="learnSpell(\'' + esc(s[0]) + '\')">Aprender</button>') : '')
+          + (isCustom ? '<button class="btn sm danger" onclick="deleteCustomSpell(\'' + esc(s[0]) + '\')">Excluir magia personalizada</button>' : '')
+          + '</div></div></div>';
+      }).join('');
+    }
+    function setSpellLv(l){ spellLvFilter = l; renderSpells(); }
+    function learnSpell(name){ var c = char(); if(!c) return; if(c.spells.indexOf(name) < 0) c.spells.push(name); save(); renderSpells(); toast('Magia aprendida: ' + name); }
+    function forgetSpell(name){ var c = char(); if(!c) return; c.spells = c.spells.filter(function(x){ return x !== name; }); save(); renderSpells(); }
+    function deleteCustomSpell(name){
+      state.customSpells = state.customSpells.filter(function(s){ return s[0] !== name; });
+      state.chars.forEach(function(c){ c.spells = c.spells.filter(function(x){ return x !== name; }); });
+      save(); renderSpells();
+    }
+    document.getElementById('spellSearch').addEventListener('input', function(){ spellQuery = this.value.trim().toLowerCase(); renderSpells(); });
+    document.getElementById('csAdd').addEventListener('click', function(){
+      var name = document.getElementById('csName').value.trim();
+      if(!name){ toast('Dê um nome à magia.'); return; }
+      var lv = +document.getElementById('csLv').value;
+      var school = document.getElementById('csSchool').value.trim() || 'Personalizada';
+      var time = document.getElementById('csTime').value.trim() || '—';
+      var desc = document.getElementById('csDesc').value.trim();
+      state.customSpells.push([name, lv, school, time, desc]);
+      document.getElementById('csName').value = ''; document.getElementById('csDesc').value = '';
+      save(); renderSpells(); toast('Magia personalizada criada: ' + name);
+    });
+
+    /* ================= ANOTAÇÕES + TABELAS ================= */
+    function renderNotes(){
+      var box = document.getElementById('notesList');
+      if(!state.notes.length){ box.innerHTML = '<p class="muted small">Nenhuma anotação ainda. Escreva o título abaixo e toque em “Nova anotação”.</p>'; return; }
+      box.innerHTML = state.notes.map(function(n){
+        return '<div class="note-card"><div class="rowflex"><input type="text" class="grow" value="' + esc(n.title) + '" aria-label="Título da anotação" onchange="updNote(\'' + n.id + '\',\'title\',this.value)" />'
+          + '<button class="btn sm danger" onclick="delNote(\'' + n.id + '\')">Excluir</button></div>'
+          + '<textarea style="margin-top:8px" aria-label="Texto da anotação" onchange="updNote(\'' + n.id + '\',\'text\',this.value)">' + esc(n.text) + '</textarea></div>';
+      }).join('');
+    }
+    function updNote(id, key, val){ var n = state.notes.filter(function(x){ return x.id === id; })[0]; if(n){ n[key] = val; save(); } }
+    function delNote(id){ state.notes = state.notes.filter(function(x){ return x.id !== id; }); save(); renderNotes(); }
+    document.getElementById('noteAdd').addEventListener('click', function(){
+      var t = document.getElementById('noteTitle').value.trim() || 'Nova anotação';
+      state.notes.unshift({ id: uid(), title: t, text: '' });
+      document.getElementById('noteTitle').value = '';
+      save(); renderNotes();
+    });
+    function bolsaLine(){
+      var c = char();
+      if(!c) return '<p class="small" style="margin:0 0 8px">Sua bolsa: crie um personagem na aba Ficha para comprar.</p>';
+      return '<p class="small" style="margin:0 0 8px">Sua bolsa: <strong>' + c.coins.po + ' po</strong> · <strong>' + c.coins.pp + ' pp</strong> · <strong>' + c.coins.pc + ' pc</strong> · <strong>' + c.coins.pe + ' pe</strong> · <strong>' + c.coins.pl + ' pl</strong></p>';
+    }
+    function tblPanel(id, title, inner){
+      var open = !!state.tablesOpen[id];
+      return '<div class="panel" id="panel-' + id + '"><div class="tbl-tools">'
+        + '<h2 style="margin:0; flex:1 1 auto">' + title + '</h2>'
+        + '<button class="btn sm" onclick="toggleTable(\'' + id + '\')">' + (open ? 'Ocultar' : 'Mostrar') + '</button>'
+        + '<button class="btn sm" onclick="maxTable(\'' + id + '\')">Maximizar</button></div>'
+        + '<div id="tbody-' + id + '"' + (open ? '' : ' style="display:none"') + '>' + inner + '</div></div>';
+    }
+    function toggleTable(id){
+      state.tablesOpen[id] = !state.tablesOpen[id]; save(); renderTables();
+      var p = document.getElementById('panel-' + id); if(p) p.scrollIntoView({ block: 'start' });
+    }
+    function maxTable(id){
+      var p = document.getElementById('panel-' + id);
+      if(p.classList.contains('tbl-max')){ p.classList.remove('tbl-max'); p.querySelector('.tbl-tools .btn:last-child').textContent = 'Maximizar'; }
+      else {
+        if(!state.tablesOpen[id]){ state.tablesOpen[id] = true; save(); renderTables(); p = document.getElementById('panel-' + id); }
+        p.classList.add('tbl-max'); p.querySelector('.tbl-tools .btn:last-child').textContent = 'Restaurar';
+        p.scrollTop = 0;
+      }
+    }
+    var magicQuery = '';
+    function renderTables(){
+      var root = document.getElementById('tablesRoot');
+      /* armas */
+      var wRows = '', wi = 0;
+      WEAPONS.forEach(function(w, idx){
+        if(w[0] === '__grp'){ wRows += '<tr class="grp"><td colspan="6">' + esc(w[1]) + '</td></tr>'; return; }
+        wi++;
+        wRows += '<tr' + (wi % 2 ? '' : ' class="alt"') + '><td>' + esc(w[0]) + '</td><td>' + w[1] + ' ' + w[2] + '</td><td>' + esc(w[3]) + '</td><td>' + fmtN(w[4]) + ' kg</td><td>' + esc(w[5]) + '</td>'
+          + '<td><button class="buy" onclick="buyItem(\'arma\',' + idx + ')">Comprar</button></td></tr>';
+      });
+      var armas = bolsaLine() + '<div class="tbl-wrap"><table class="parch"><tr><th>Nome</th><th>Preço</th><th>Dano</th><th>Peso</th><th>Propriedades</th><th></th></tr>' + wRows + '</table></div>';
+      /* equipamentos */
+      var gRows = '', gi = 0;
+      GEAR.forEach(function(g, idx){
+        if(g[0] === '__grp'){ gRows += '<tr class="grp"><td colspan="4">' + esc(g[1]) + '</td></tr>'; return; }
+        gi++;
+        var buyable = g[4] !== 'nogroup-buy';
+        gRows += '<tr' + (gi % 2 ? '' : ' class="alt"') + '><td>' + esc(g[0]) + '</td><td>' + g[1] + ' ' + g[2] + '</td><td>' + fmtN(g[3]) + ' kg</td>'
+          + '<td>' + (buyable ? '<button class="buy" onclick="buyItem(\'equip\',' + idx + ')">Comprar</button>' : '<span class="muted">—</span>') + '</td></tr>';
+      });
+      var equip = bolsaLine() + '<p class="small" style="margin:0 0 8px">Livro do Jogador, p. 152. Munição, focos arcanos/druídicos e símbolos sagrados são grupos de referência, sem compra direta.</p>'
+        + '<div class="tbl-wrap"><table class="parch"><tr><th>Item</th><th>Custo</th><th>Peso</th><th></th></tr>' + gRows + '</table></div>';
+      /* armaduras */
+      var aRows = '', ai = 0;
+      ARMORS.forEach(function(a, idx){
+        if(a[0] === '__grp'){ aRows += '<tr class="grp"><td colspan="7">' + esc(a[1]) + '</td></tr>'; return; }
+        ai++;
+        aRows += '<tr' + (ai % 2 ? '' : ' class="alt"') + '><td>' + esc(a[0]) + '</td><td>' + (+a[1]).toLocaleString('pt-BR') + ' ' + a[2] + '</td><td>' + esc(a[3]) + '</td><td>' + esc(a[4] || '—') + '</td><td>' + esc(a[5]) + '</td><td>' + fmtN(a[6]) + ' kg</td>'
+          + '<td><button class="buy" onclick="buyItem(\'armadura\',' + idx + ')">Comprar</button></td></tr>';
+      });
+      var armad = bolsaLine() + '<div class="tbl-wrap"><table class="parch"><tr><th>Nome</th><th>Preço</th><th>Classe de Armadura (CA)</th><th>Força</th><th>Furtividade</th><th>Peso</th><th></th></tr>' + aRows + '</table></div>';
+      /* itens mágicos */
+      var mList = MAGIC_ITEMS.filter(function(m){ return !magicQuery || m[0].toLowerCase().indexOf(magicQuery) >= 0; });
+      var mRows = mList.map(function(m, i){
+        var realIdx = MAGIC_ITEMS.indexOf(m);
+        return '<tr' + (i % 2 ? ' class="alt"' : '') + '><td class="clickable" onclick="magicInfo(' + realIdx + ')">' + esc(m[0]) + '</td><td>' + esc(m[1]) + '</td></tr>';
+      }).join('');
+      var magic = '<input type="search" placeholder="Buscar item mágico…" value="' + esc(magicQuery) + '" oninput="magicSearch(this.value)" style="margin-bottom:10px" />'
+        + '<p class="small" style="margin:0 0 8px">' + mList.length + ' itens em ordem alfabética. Toque no nome de um item para ver a descrição e a página do Livro do Mestre.</p>'
+        + '<div class="tbl-wrap"><table class="parch" style="min-width:340px"><tr><th>Item Mágico</th><th>Tabela</th></tr>' + mRows + '</table></div>';
+      root.innerHTML = tblPanel('armas','Tabela de Armas', armas)
+        + tblPanel('equip','Tabela de Equipamentos', equip)
+        + tblPanel('armaduras','Tabela de Armaduras', armad)
+        + tblPanel('magicos','Tabela de Itens Mágicos', magic);
+    }
+    function magicSearch(v){ magicQuery = v.trim().toLowerCase(); var pos = document.activeElement; renderTables(); var inp = document.querySelector('#tbody-magicos input'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+    function magicInfo(idx){
+      var m = MAGIC_ITEMS[idx]; if(!m) return;
+      openModal('<h2 style="text-transform:uppercase">' + esc(m[0]) + '</h2>'
+        + '<p>' + esc(m[2]) + '</p>' + (m[4] || '')
+        + (m[3] ? '<p class="muted"><em>Livro do Mestre, Pág: ' + m[3] + '</em></p>' : '')
+        + '<p class="tiny muted">Item da Tabela de Item Mágico ' + esc(m[1]) + '.</p>'
+        + '<div class="rowflex"><button class="btn goldbtn" onclick="closeModal()">Fechar</button></div>');
+    }
+
+    /* ================= LIVROS (PDF no IndexedDB) ================= */
+    var idb = null, currentPdfUrl = null;
+    function idbOpen(cb){
+      if(idb){ cb(idb); return; }
+      var req = indexedDB.open('espacoRpgApkLivros', 1);
+      req.onupgradeneeded = function(){ req.result.createObjectStore('books', { keyPath: 'id' }); };
+      req.onsuccess = function(){ idb = req.result; cb(idb); };
+      req.onerror = function(){ toast('Não foi possível abrir a biblioteca neste aparelho.'); };
+    }
+    function idbAll(cb){
+      idbOpen(function(db){
+        var out = [], rq = db.transaction('books','readonly').objectStore('books').openCursor();
+        rq.onsuccess = function(){ var cur = rq.result; if(cur){ out.push(cur.value); cur.continue(); } else cb(out); };
+        rq.onerror = function(){ cb(out); };
+      });
+    }
+    function renderBooks(){
+      idbAll(function(books){
+        var box = document.getElementById('bookList');
+        if(!books.length){ box.innerHTML = '<p class="muted small">Nenhum livro anexado ainda.</p>'; return; }
+        box.innerHTML = books.map(function(b){
+          return '<div class="book-row"><span class="grow"><strong>' + esc(b.name) + '</strong> <span class="muted small">(' + (b.size/1048576).toFixed(1).replace('.',',') + ' MB)</span></span>'
+            + '<button class="btn sm goldbtn" onclick="openBook(\'' + b.id + '\')">Ler</button>'
+            + '<button class="btn sm danger" onclick="delBook(\'' + b.id + '\')">Remover</button></div>';
+        }).join('');
+      });
+    }
+    function openBook(id){
+      idbAll(function(books){
+        var b = books.filter(function(x){ return x.id === id; })[0]; if(!b) return;
+        if(currentPdfUrl) URL.revokeObjectURL(currentPdfUrl);
+        currentPdfUrl = URL.createObjectURL(b.blob);
+        document.getElementById('pdfName').textContent = b.name;
+        document.getElementById('pdfViewer').src = currentPdfUrl;
+        document.getElementById('pdfBox').style.display = 'block';
+        document.getElementById('pdfBox').scrollIntoView({ block: 'start' });
+      });
+    }
+    function delBook(id){
+      idbOpen(function(db){
+        db.transaction('books','readwrite').objectStore('books').delete(id);
+        setTimeout(renderBooks, 60);
+      });
+    }
+    document.getElementById('pdfInput').addEventListener('change', function(){
+      var files = this.files; if(!files || !files.length) return;
+      idbOpen(function(db){
+        var tx = db.transaction('books','readwrite'), store = tx.objectStore('books');
+        for(var i = 0; i < files.length; i++){
+          store.put({ id: uid() + i, name: files[i].name, size: files[i].size, blob: files[i] });
+        }
+        tx.oncomplete = function(){ renderBooks(); toast('Livro(s) anexado(s) à biblioteca.'); };
+      });
+      this.value = '';
+    });
+    document.getElementById('pdfClose').addEventListener('click', function(){
+      document.getElementById('pdfBox').style.display = 'none';
+      document.getElementById('pdfViewer').src = 'about:blank';
+      if(currentPdfUrl){ URL.revokeObjectURL(currentPdfUrl); currentPdfUrl = null; }
+    });
+
+    /* ================= SOM + SPOTIFY ================= */
+    var volRange = document.getElementById('volRange'), volVal = document.getElementById('volVal');
+    volRange.value = state.settings.volume;
+    volVal.textContent = state.settings.volume + '%';
+    volRange.addEventListener('input', function(){
+      state.settings.volume = +this.value; volVal.textContent = this.value + '%'; save();
+    });
+    volRange.addEventListener('change', function(){ sndClick(); });
+    document.querySelectorAll('[data-test-sound]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var k = this.getAttribute('data-test-sound');
+        if(k === 'click') sndClick(); else if(k === 'dice') sndDice(); else if(k === 'heal') sndHeal(); else sndDmg();
+      });
+    });
+    function spotEmbedUrl(link){
+      if(!link) return '';
+      var m = String(link).match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/);
+      if(!m) return '';
+      return 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator&theme=0';
+    }
+    function renderSpotify(){
+      var link = state.settings.spotify || '';
+      document.getElementById('spotLink').value = link;
+      var url = spotEmbedUrl(link), box = document.getElementById('spotBox');
+      if(!url){ box.innerHTML = link ? '<p class="small red">Esse link não parece ser de uma playlist/álbum do Spotify. Copie o link pelo botão Compartilhar do Spotify.</p>' : ''; return; }
+      var hgt = link.indexOf('/playlist/') >= 0 || link.indexOf('/album/') >= 0 ? 352 : 152;
+      box.innerHTML = '<iframe title="Player do Spotify" style="border-radius:12px" src="' + url + '" width="100%" height="' + hgt + '" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
+        + '<div class="rowflex" style="margin-top:8px"><a class="btn sm" href="' + esc(link) + '" target="_blank" rel="noopener">Abrir no Spotify</a>'
+        + '<button class="btn sm danger" onclick="disconnectSpotify()">Desconectar</button></div>';
+    }
+    document.getElementById('spotSave').addEventListener('click', function(){
+      var v = document.getElementById('spotLink').value.trim();
+      if(!spotEmbedUrl(v)){ toast('Cole um link válido do Spotify (Compartilhar → Copiar link).'); return; }
+      state.settings.spotify = v; save(); renderSpotify(); toast('Spotify conectado.');
+    });
+    function disconnectSpotify(){ state.settings.spotify = ''; save(); renderSpotify(); }
+
+    /* ================= CEMITÉRIO ================= */
+    function buryChar(id, reason, desc){
+      var idx = -1;
+      state.chars.forEach(function(x, i){ if(x.id === id) idx = i; });
+      if(idx < 0) return;
+      if(state.chars.length <= 1){ toast('O último personagem vivo não pode ser enterrado.'); return; }
+      var c = state.chars[idx];
+      state.chars.splice(idx, 1);
+      var now = new Date();
+      var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+      var dateStr = now.getDate() + ' de ' + meses[now.getMonth()] + ' de ' + now.getFullYear();
+      state.cemetery.unshift({ id: uid(), char: c, deathDate: dateStr, reason: reason || '', desc: desc || '' });
+      if(state.activeId === id) state.activeId = state.chars.length ? state.chars[0].id : null;
+      save(); sndDeath(); renderAll();
+      toast(c.name ? c.name + ' agora descansa no Cemitério.' : 'Personagem enterrado.');
+    }
+    function buryPrompt(id){
+      var c = state.chars.filter(function(x){ return x.id === id; })[0]; if(!c) return;
+      if(state.chars.length <= 1){ toast('O último personagem vivo não pode ser enterrado. Crie outro personagem antes.'); return; }
+      openModal('<h2>Registrar a morte de ' + esc(c.name || 'personagem') + '</h2>'
+        + '<p class="small muted">Excluir um personagem o envia para o Cemitério (aba Som) — nada é apagado de verdade, e ele pode ser revivido depois com tudo intacto.</p>'
+        + '<label class="flabel" for="deathReason">Motivo da morte</label><input type="text" id="deathReason" placeholder="Ex.: Caiu para o dragão vermelho" />'
+        + '<label class="flabel" for="deathDesc" style="margin-top:10px">Descrição</label><textarea id="deathDesc" placeholder="Como foram os últimos momentos…"></textarea>'
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn" onclick="confirmBury(\'' + id + '\')">Registrar morte</button><button class="btn" onclick="closeModal()">Cancelar</button></div>');
+    }
+    function confirmBury(id){
+      var r = document.getElementById('deathReason').value, d = document.getElementById('deathDesc').value;
+      closeModal(); buryChar(id, r, d); goTab('ficha');
+    }
+    function renderCemetery(){
+      var box = document.getElementById('cemeteryList');
+      if(!state.cemetery.length){ box.innerHTML = '<p class="muted small">Nenhuma lápide por aqui. Que continue assim por muitas campanhas.</p>'; }
+      else box.innerHTML = state.cemetery.map(function(e){
+        var c = e.char;
+        return '<div class="tomb"><div class="rip">R · I · P</div><div class="tn">' + esc(c.name || 'Herói sem nome') + '</div>'
+          + '<div class="tm">' + esc(c.cls || 'Aventureiro') + (c.race ? ' · ' + esc(c.race) : '') + ' · Nível ' + c.level + '</div>'
+          + '<div class="tm">Morreu em ' + esc(e.deathDate) + '</div>'
+          + (e.reason ? '<div style="margin-top:6px"><strong>' + esc(e.reason) + '</strong></div>' : '')
+          + (e.desc ? '<div class="tm" style="margin-top:4px">' + esc(e.desc) + '</div>' : '')
+          + '<div class="rowflex" style="justify-content:center; margin-top:10px"><button class="btn goldbtn sm" onclick="revive(\'' + e.id + '\')">Reviver</button>'
+          + '<button class="btn sm" onclick="editDeath(\'' + e.id + '\')">Editar registro</button></div></div>';
+      }).join('');
+      var df = document.getElementById('deathForm');
+      if(!state.chars.length){ df.innerHTML = '<p class="muted small">Nenhum personagem vivo no momento.</p>'; return; }
+      df.innerHTML = '<div class="grid2"><div><label class="flabel">Personagem</label><select id="dfChar">'
+        + state.chars.map(function(x){ return '<option value="' + x.id + '">' + esc(x.name || 'Sem nome') + (x.cls ? ' · ' + esc(x.cls) + ' ' + x.level : '') + '</option>'; }).join('')
+        + '</select></div><div><label class="flabel">Motivo da morte</label><input type="text" id="dfReason" /></div></div>'
+        + '<label class="flabel" for="dfDesc" style="margin-top:10px">Descrição</label><textarea id="dfDesc"></textarea>'
+        + '<button class="btn danger" style="margin-top:10px" onclick="buryFromForm()">Registrar morte</button>'
+        + (state.chars.length <= 1 ? '<p class="tiny muted" style="margin-top:6px">O último personagem vivo não pode ser enterrado.</p>' : '');
+    }
+    function buryFromForm(){
+      var id = document.getElementById('dfChar').value;
+      buryChar(id, document.getElementById('dfReason').value, document.getElementById('dfDesc').value);
+    }
+    function revive(id){
+      var e = state.cemetery.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+      state.cemetery = state.cemetery.filter(function(x){ return x.id !== id; });
+      state.chars.push(e.char); state.activeId = e.char.id;
+      save(); renderAll(); toast((e.char.name || 'Personagem') + ' reviveu! De volta à ficha, intacto.');
+    }
+    function editDeath(id){
+      var e = state.cemetery.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+      openModal('<h2>Editar registro</h2>'
+        + '<label class="flabel" for="edReason">Motivo da morte</label><input type="text" id="edReason" value="' + esc(e.reason) + '" />'
+        + '<label class="flabel" for="edDesc" style="margin-top:10px">Descrição</label><textarea id="edDesc">' + esc(e.desc) + '</textarea>'
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn" onclick="saveDeathEdit(\'' + id + '\')">Salvar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>');
+    }
+    function saveDeathEdit(id){
+      var e = state.cemetery.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+      e.reason = document.getElementById('edReason').value; e.desc = document.getElementById('edDesc').value;
+      save(); closeModal(); renderCemetery();
+    }
+
+    /* ================= Render geral / início ================= */
+    function renderAll(){
+      renderFicha(); renderInv(); renderSpells(); renderNotes(); renderTables(); renderCemetery();
+    }
+    buildDados();
+    renderHist();
+    renderAll();
+    renderSpotify();
+    renderBooks();
+    goTab('dados');
+  </script>
+  </body>
+</html>
