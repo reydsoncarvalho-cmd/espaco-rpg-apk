@@ -1,0 +1,44 @@
+# Build GRATUITO do APK via GitHub Actions — sem Android Studio / SDK local.
+# Como usar: subir este projeto num repositório GitHub, dar push na branch main.
+# O APK (debug) sai como artefato do workflow, pronto para baixar e mandar via MediaFire.
+# NÃO requer conta paga, NÃO requer Play Store. Debug APK já vem assinado com
+# chave de debug — serve para testar com os amigos. APK de lançamento (release),
+# com keystore própria, é um passo separado e precisa da decisão do Reydson
+# sobre a chave (guardar o keystore: sem ele não dá para atualizar o app depois).
+name: Build Android APK (debug)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # O app (www/index.html, 1,4 MB) foi enviado em pedaços (www/.parts/p*)
+      # porque o conector não aceita um único arquivo tão grande; remontá-lo aqui.
+      - name: Reassemble app
+        run: |
+          cat www/.parts/p* > www/index.html
+          rm -rf www/.parts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      # O projeto Android não é enviado ao repo (contém binários); regenerá-lo aqui.
+      - run: npx cap add android
+      - run: npx cap sync android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: espaco-rpg-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
