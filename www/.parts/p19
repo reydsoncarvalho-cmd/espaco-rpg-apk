@@ -1,0 +1,694 @@
+    ['Elmo Brilhante','H','Um elmo cravejado de gemas mágicas que lançam feixes de luz, esferas de fogo e prismas de luz, cada gema com seu efeito e cargas.',177],
+      ['Elmo de Compreensão de Idiomas','B','Permite conjurar Compreender Idiomas à vontade enquanto usa este elmo.',177],
+      ['Elmo de Telepatia','F','Permite conjurar Detectar Pensamentos (CD 13) à vontade enquanto usa este elmo.',177],
+      ['Elmo de Teletransporte','G','Um elmo com 3 cargas que permite conjurar Teletransporte.',177],
+      ['Escaravelho da Proteção','I','Concede vantagem em salvaguardas contra magias e resistência a dano de magias enquanto você o segura ou usa.',199],
+      ['Escudo +1','F','Você ganha +1 de bônus na CA além do bônus normal do escudo.',200],
+      ['Escudo +2','G','Você ganha +2 de bônus na CA além do bônus normal do escudo.',200],
+      ['Escudo +3','H','Você ganha +3 de bônus na CA além do bônus normal do escudo.',200],
+      ['Escudo Animado','H','Ao comando, o escudo flutua no ar e o protege sozinho, deixando suas duas mãos livres, por até 1 minuto.',200],
+      ['Escudo Apanhador de Flechas','G','Um escudo +1 que também concede +2 extra de CA contra ataques à distância e pode atrair projéteis dirigidos a aliados próximos.',200],
+      ['Escudo de Atração de Projéteis','G','Um escudo amaldiçoado +1: ataques à distância feitos contra criaturas a até 3 m de você são redirecionados para você.',200],
+      ['Escudo de Proteção contra Magia','H','Um escudo que concede vantagem em salvaguardas contra magias e efeitos mágicos, e resistência a dano de magias.',200],
+      ['Escudo Sentinela','F','Enquanto segura este escudo, você tem vantagem em iniciativa e em testes de Percepção.',200],
+      ['Esfera da Aniquilação','I','Uma esfera negra de 60 cm que devora qualquer matéria que toca; pode ser controlada com a mente e destrói quase tudo, inclusive artefatos menores.',201],
+      ['Espada Dançarina','H','Ao comando, esta espada voa e ataca sozinha por até 1 minuto, usando seu bônus de ataque, enquanto você fica com as mãos livres.',164],
+      ['Espada da Vingança','F','Uma espada amaldiçoada +1: ao sofrer dano em combate, você deve atacar quem o feriu; a maldição impede largar a espada.',164],
+      ['Espada de Retaliação','I','Uma espada +3 que concede vantagem em iniciativa, sorte em testes e, ao tirar 20, dano extra e a chance de decapitar conforme a lâmina.',164],
+      ['Espada Decepadora','H','Uma espada +3: ao tirar 20 natural, causa 14 de dano cortante extra; se o alvo tiver 100 PV ou menos restantes após o golpe, ele é decapitado (se tiver cabeça).',164],
+      ['Espada do Furto de Vidas','G','Ao tirar 20 natural com esta espada, o alvo sofre 10 de dano necrótico extra e você ganha 10 PV temporários.',164],
+      ['Espada do Sangramento','G','Ao acertar com esta espada, o alvo pode ficar sangrando: sofre 1d4 de dano necrótico no início de cada turno dele até estancar o ferimento.',164],
+      ['Espada Vorpal','I','Uma espada +3 que ignora resistência a dano cortante; ao tirar 20 natural, corta a cabeça do alvo (se ele tiver uma e o Mestre permitir).',164],
+      ['Estátua de Poderes Incríveis','F–H','Uma miniatura de animal que, ao ser jogada no chão e nomeada, se transforma no animal real por até 24 horas (ou menos, conforme a estátua), obedecendo a você.',169,'<table class="mini-tbl"><tr><th>Estátua</th><th>Criatura</th></tr><tr><td>Corvo de prata</td><td>Corvo</td></tr><tr><td>Grifo de bronze</td><td>Grifo</td></tr><tr><td>Mosca de ébano</td><td>Mosca gigante</td></tr><tr><td>Leões dourados</td><td>Leões (par)</td></tr><tr><td>Bodes de marfim</td><td>Cabras / cabra gigante</td></tr><tr><td>Elefante de mármore</td><td>Elefante</td></tr><tr><td>Cão de ônix</td><td>Cão (mastim)</td></tr><tr><td>Coruja de serpentina</td><td>Coruja gigante</td></tr><tr><td>Corcel de obsidiana</td><td>Pesadelo</td></tr></table>'],
+      ['Faixas de Ferro de Bilarro','G','Uma esfera de ferro que, arremessada com comando, se abre em faixas que contêm uma criatura Grande ou menor (teste de Força para escapar).',177],
+      ['Ferraduras da Velocidade','C','Pregadas num cavalo, aumentam o deslocamento dele em 9 metros.',175],
+      ['Ferraduras de Zéfiro','D','Pregadas num cavalo, permitem que ele se mova normalmente sobre qualquer superfície — inclusive água e ar — e viaje o dia todo sem se cansar.',175],
+      ['Filtro do Amor','B','Quem beber (ou cheirar por 10 minutos) fica enfeitiçado pela primeira criatura que vir nas horas seguintes, tratando-a como amor verdadeiro.',175],
+      ['Flauta Assombrada','F','Uma flauta que produz música assombrosa: criaturas a até 9 m podem ficar amedrontadas (salvaguarda de Sabedoria CD 13).',184],
+      ['Flauta dos Esgotos','F','Ao tocá-la, você pode encantar enxames de ratos a até 90 m, atraindo-os e controlando-os enquanto continuar tocando.',184],
+      ['Fortaleza Instantânea de Daern','G','Um cubo que, ao comando, se expande numa torre de adamante de 6 m × 6 m e 9 m de altura, com porta que só abre ao seu comando.',179],
+      ['Frasco de Ferro','I','Um frasco capaz de capturar e aprisionar uma criatura de outro plano (ou qualquer criatura, com salvaguarda); a criatura presa obedece a quem a libertar.',178],
+      ['Garrafa da Fumaça Eterna','F','Uma garrafa que, aberta, libera fumaça sem parar, obscurecendo uma área crescente até ser fechada com a rolha.',176],
+      ['Garrafa do Efreeti','H','Uma garrafa de bronze que pode conter um efreeti: ao libertá-lo, ele pode servir a você por 1 hora, atacar ou conceder um desejo.',176],
+      ['Gema da Luminosidade','F','Uma gema que emite luz brilhante num raio de 9 m (ou penumbra de 18 m) e pode cegar criaturas com um clarão, uma vez por dia.',172],
+      ['Gema de Visão','G','Uma gema que, olhando através dela, concede visão verdadeira a até 36 m, por até 10 minutos ao dia.',172],
+      ['Gema Elemental','B','Uma gema que, ao ser quebrada ou jogada, invoca um elemental do tipo correspondente para servi-lo por até 1 hora.',172],
+      ['Globo de Fluxo','A–B','Uma esfera de vidro com um líquido luminoso dentro: pode ser usada como foco e emite luz suave; versões maiores funcionam como fonte de luz mágica portátil.',173],
+      ['Instrumento dos Bardos','F–I','Um instrumento lendário (alaúde de Doss, bandolim de Fochlucan, citara de Mac-Fuimidh, mandolim de Canaith, lira de Cli, harpa de Anstruth ou harpa de Ollamh) que permite conjurar um conjunto de magias e protege o bardo de efeitos sonoros.',176],
+      ['Jarro de Alquimia','B','Um jarro que produz, a cada dia, uma quantidade de um líquido escolhido ao comando: água, cerveja, vinagre, óleo, ácido, veneno, maionese e mais.',179],
+      ['Ladra das Nove Vidas','H','Uma espada curta +2 que rouba a força vital: tem 9 cargas para drenar vida em acertos críticos; quando as cargas acabam, vira uma espada +1 comum.',205],
+      ['Lanterna de Revelação','B','Uma lanterna cuja luz (a até 9 m) revela criaturas e objetos invisíveis como se fossem visíveis, queimando óleo comum.',179],
+      ['Leque do Vento','F','Um leque que conjura a magia Lufada de Vento (CD 13) uma vez por dia; usar de novo antes do amanhecer pode rasgar o leque.',215],
+      ['Língua Flamejante','G','Uma espada que, ao comando, envolve a lâmina em chamas: acertos causam 2d6 de dano de fogo extra e ela emite luz como uma tocha.',180],
+      ['Luvas de Apanhar Projéteis','F','Ao ser atingido por um ataque à distância com arma, você pode apanhar o projétil com a mão livre e reduzir o dano a zero, gastando munição mágica das luvas.',174],
+      ['Luvas de Nadar e Escalar','F','Você ganha deslocamento de natação igual ao terrestre e vantagem em Atletismo para escalar enquanto usa estas luvas.',174],
+      ['Luvas do Ladrão','F','Estas luvas são invisíveis enquanto vestidas e concedem +5 em Prestidigitação e em testes com ferramentas de ladrão.',174],
+      ['Machado Furioso','G','Um machado de batalha +1 amaldiçoado: em combate, você é tomado por fúria e não consegue largar o machado nem fugir enquanto houver inimigos por perto.',180],
+      ['Manoplas de Força do Ogro','F','Sua Força se torna 19 enquanto usa estas manoplas (sem efeito se já for 19 ou maior).',171],
+      ['Manto da Aranha','H','Um manto que concede resistência a dano de veneno, deslocamento de escalada igual ao terrestre e a capacidade de conjurar Teia.',181],
+      ['Manto da Arraia','B','Você pode respirar debaixo d’água e ganha deslocamento de natação de 18 m enquanto usa este manto.',181],
+      ['Manto de Deslocamento','G','Enquanto usa este manto, ataques contra você têm desvantagem; o efeito some até o próximo turno se você for acertado.',181],
+      ['Manto de Invisibilidade','I','Ao vestir o capuz do manto, você fica invisível por até 2 horas ao dia; atacar ou conjurar encerra o efeito.',181],
+      ['Manto de Proteção','F','Você ganha +1 de bônus na CA e nas salvaguardas enquanto usa este manto.',181],
+      ['Manto de Resistência a Magia','G','Você tem vantagem em salvaguardas contra magias e outros efeitos mágicos enquanto usa este manto.',181],
+      ['Manto do Morcego','G','Você ganha visão no escuro e, segurando as bordas do manto em área de escuridão, pode voar como um morcego; também pode se transformar em morcego.',181],
+      ['Manto Élfico','F','Enquanto usa este manto com o capuz levantado, testes de Percepção para vê-lo têm desvantagem e você tem vantagem em Furtividade para se esconder.',181],
+      ['Marca Congelante','H','Uma espada longa +2 de gelo: 1d8 de dano de frio extra, resistência a fogo, extingue chamas e pode congelar água ao toque.',171],
+      ['Martelo dos Trovões','I','Um martelo lendário dos anões: +1 (ou muito mais contra gigantes), capaz de trovões atordoantes e de arremessos devastadores quando usado com os itens do conjunto.',180],
+      ['Matador de Gigantes','G','Uma arma +1 com +2d6 de dano extra contra gigantes; gigantes acertados podem ser derrubados (salvaguarda de Força).',209],
+      ['Matadora de Dragões','G','Uma arma +1 que causa 3d6 de dano extra a dragões.',209],
+      ['Maça de Destruição','G','Uma maça +1 que, ao tirar 19 ou 20, pode destruir o alvo se ele tiver 25 PV ou menos (mortos-vivos e constructos sofrem efeito ampliado).',180],
+      ['Maça de Rompimento','G','Uma maça +1 que causa dano extra a constructos e objetos, podendo quebrar e despedaçar alvos inanimados.',180],
+      ['Maça do Terror','G','Uma maça com 3 cargas: ao acertar e gastar 1 carga, o alvo pode ficar amedrontado por 1 minuto (salvaguarda de Sabedoria CD 13).',180],
+      ['Medalhão de Pensamentos','F','Permite conjurar Detectar Pensamentos (CD 13) com cargas do medalhão.',182],
+      ['Mochila de Carga','A–B','Uma mochila com espaço extradimensional: guarda até 250 kg ou 9 m³ no compartimento central, pesando sempre apenas 7,5 kg.',175],
+      ['Munição +1','B','Você ganha +1 de bônus nas jogadas de ataque e dano com esta munição mágica; ela perde a magia após acertar ou errar.',183],
+      ['Munição +2','C','Você ganha +2 de bônus nas jogadas de ataque e dano com esta munição mágica; ela perde a magia após acertar ou errar.',183],
+      ['Munição +3','D','Você ganha +3 de bônus nas jogadas de ataque e dano com esta munição mágica; ela perde a magia após acertar ou errar.',183],
+      ['Óculos Noturnos','B','Enquanto usa estes óculos, você tem visão no escuro a até 18 m (ou alcance ampliado, se já tiver).',183],
+      ['Óleo de Forma Etérea','C','Aplicado sobre o corpo, este óleo concede o efeito da magia Forma Etérea por 1 hora.',184],
+      ['Óleo de Precisão','D','Aplicado a uma arma ou munição, concede +3 de bônus em ataque e dano por 1 hora; a arma conta como mágica.',184],
+      ['Óleo Escorregadio','B','Aplicado ao chão, cobre 3 m² com graxa mágica por 8 horas; aplicado a uma criatura, concede o efeito de Movimentação Livre por 8 horas.',184],
+      ['Olhos de Águia','F','Você tem vantagem em testes de Percepção que dependam da visão e enxerga detalhes a distâncias muito maiores.',168],
+      ['Olhos de Visão Momentânea','C','Lentes que concedem visão verdadeira a até 9 m por até 10 minutos ao dia.',168],
+      ['Olhos do Encantamento','F','Lentes que permitem conjurar Enfeitiçar Pessoa (CD 13) sobre humanoides que o olhem nos olhos.',168],
+      ['Pedra da Boa Sorte','F','Enquanto carrega esta pedra polida de ágata, você ganha +1 em testes de habilidade e salvaguardas.',185],
+      ['Pedra de Comandar Elementais da Terra','G','Ao usar esta tigela de pedra sobre terra ou pedra por 1 minuto, você conjura um elemental da terra para servi-lo.',186],
+      ['Pedra Iônica','F–I','Uma pedra que orbita sua cabeça enquanto sintonizada, concedendo um benefício conforme o tipo: prontidão (+iniciativa), proteção (+1 CA), armazenamento (guarda magias), sustento (dispensa comida e água), agilidade, fortitude, força, intelecto, intuição, liderança, absorção (cancela magias), maestria (+proficiência) ou regeneração (recupera PV).',176],
+      ['Pedras de Mensagem','C','Um par de pedras iguais: cada uma permite conjurar Mensagem uma vez por dia para falar com quem segura a outra, a qualquer distância no mesmo plano.',186],
+      ['Pena de Quaal','C','Um símbolo em forma de pena que se transforma, ao comando, num objeto ou criatura útil conforme o tipo: âncora, leque, barco cisne, chicote, leque de vento ou pássaro mensageiro.',186],
+      ['Pergaminho de Magia','A–E','Um pergaminho com uma magia escrita (truque até 9º nível, conforme a tabela): quem tiver a magia na lista da classe pode conjurá-la do pergaminho, que se desfaz após o uso.',200],
+      ['Pergaminho de Proteção','C','Cada pergaminho de proteção funciona contra um tipo específico de criatura: ao lê-lo, você cria uma barreira que impede aquele tipo de criatura de se aproximar ou o afetar por 5 minutos.',200,'<table class="mini-tbl"><tr><th>d100</th><th>Tipo de Criatura</th><th>d100</th><th>Tipo de Criatura</th></tr><tr><td>01–10</td><td>Aberrações</td><td>41–50</td><td>Fadas</td></tr><tr><td>11–20</td><td>Bestas</td><td>51–75</td><td>Corruptores</td></tr><tr><td>21–30</td><td>Celestiais</td><td>76–80</td><td>Plantas</td></tr><tr><td>31–40</td><td>Elementais</td><td>81–00</td><td>Mortos-vivos</td></tr></table>'],
+      ['Periapto da Cicatrização','F','Você estabiliza automaticamente sempre que for rolar salvaguardas contra morte no início do turno, e recupera o dobro de PV ao gastar Dados de Vida.',184],
+      ['Periapto de Proteção contra Veneno','G','Você tem vantagem em salvaguardas contra envenenamento e resistência a dano de veneno.',184],
+      ['Periapto de Saúde','C','Você é imune a doenças enquanto usa este periapto, e efeitos de doença em curso são suspensos.',184],
+      ['Pérola do Poder','F','Com uma ação, recupere um espaço de magia gasto de até 3º nível. Uma vez por dia, ao amanhecer.',184],
+      ['Pigmentos Maravilhosos de Nolzur','D','Potes de pigmento que pintam objetos tridimensionais reais: o que você pintar (até certos limites de tamanho e valor) se torna real por até 10 minutos de pintura.',184],
+      ['Poção de Amizade Animal','B','Ao beber, você pode conjurar Amizade Animal (CD 13) por 1 hora, sem gastar espaço.',187],
+      ['Poção de Aumentar','B','Ao beber, você recebe o efeito "aumentar" da magia Aumentar/Reduzir por 1d4 horas, sem concentração.',187],
+      ['Poção de Clarividência','C','Ao beber, você ganha o efeito da magia Clarividência (um sentido à sua escolha) por 1 hora.',187],
+      ['Poção de Cura','A','Ao beber, recupere 2d4 + 2 PV. O líquido vermelho da poção borbulha ao ser agitado.',187],
+      ['Poção de Cura Maior','B–C','Ao beber, recupere 4d4 + 4 PV.',187],
+      ['Poção de Cura Suprema','D–E','Ao beber, recupere 10d4 + 20 PV.',187],
+      ['Poção de Encolher','C','Ao beber, você recebe o efeito "reduzir" da magia Aumentar/Reduzir por 1d4 horas, sem concentração.',187],
+      ['Poção de Envenenamento','B','Parece e tem o gosto de uma poção de cura, mas é veneno: quem bebe sofre 3d6 de dano de veneno e pode ficar envenenado por 1 hora.',188],
+      ['Poção de Escalar','A','Ao beber, você ganha deslocamento de escalada igual ao terrestre e vantagem em Atletismo para escalar por 1 hora.',187],
+      ['Poção de Forma Gasosa','C','Ao beber, você ganha o efeito da magia Forma Gasosa por até 1 hora, podendo encerrar ao comando.',187],
+      ['Poção de Força do Gigante','B–E','Ao beber, sua Força muda por 1 hora conforme o tipo: colina 21, gelo 23, pedra 23, fogo 25, nuvens 27, tempestade 29.',187],
+      ['Poção de Heroísmo','C','Ao beber, por 1 hora você ganha 10 PV temporários e o efeito da magia Bênção (sem concentração).',188],
+      ['Poção de Invisibilidade','D','Ao beber, você fica invisível por 1 hora ou até atacar ou conjurar uma magia.',188],
+      ['Poção de Invulnerabilidade','C','Ao beber, você tem resistência a todos os danos por 1 minuto.',188],
+      ['Poção de Ler Mentes','C','Ao beber, você ganha o efeito da magia Detectar Pensamentos (CD 13) por 1 hora.',188],
+      ['Poção de Longevidade','D','Ao beber, sua idade física é reduzida em 1d6 + 6 anos (mínimo 13 anos de idade); cada uso após o primeiro tem chance crescente de envelhecer você.',188],
+      ['Poção de Resistência','B','Ao beber, você tem resistência a um tipo de dano (o da poção) por 1 hora.',188],
+      ['Poção de Respirar na Água','B','Ao beber, você pode respirar debaixo d’água por 1 hora.',188],
+      ['Poção de Sopro de Fogo','B','Ao beber, você pode soprar fogo com uma ação bônus num cone de 4,5 m: 4d6 de dano de fogo (salvaguarda de Destreza CD 13), até 3 vezes em 1 hora.',188],
+      ['Poção de Velocidade','D','Ao beber, você ganha o efeito da magia Velocidade por 1 minuto (sem concentração).',188],
+      ['Poção de Vitalidade','D','Ao beber, remova qualquer exaustão, cure doenças e venenos e maximize os Dados de Vida gastos por 24 horas.',188],
+      ['Poção de Voo','D','Ao beber, você ganha deslocamento de voo igual ao seu deslocamento terrestre por 1 hora.',188],
+      ['Pó da Seca','B','Um punhado de pó que, espalhado sobre água, absorve até 57 litros, formando uma bolinha que libera a água ao ser quebrada.',189],
+      ['Pó de Espirrar e Tossir','B','Ao ser espalhado no ar, quem respirar deve passar numa salvaguarda de Constituição CD 15 ou ficar incapacitado espirrando e tossindo.',189],
+      ['Pó do Desaparecimento','B','Ao espalhar o pó sobre si, você fica invisível por 2d4 minutos ou até atacar ou conjurar.',189],
+      ['Poço dos Muitos Mundos','I','Um pano de seda que, desdobrado, abre um portal para outro plano aleatório; ao atravessar, o poço vai junto, permitindo novas viagens.',189],
+      ['Robe das Cores Cintilantes','H','Um robe com 3 cargas para um padrão hipnótico de cores que pode cegar e atordoar criaturas que o vejam.',189],
+      ['Robe das Estrelas','H','Um robe que permite conjurar Mísseis Mágicos de 5º nível com cargas e viajar ao Plano Astral, levando o robe junto.',189],
+      ['Robe do Arquimago','I','Um robe lendário: +2 na CD das suas magias e nos ataques com magia, vantagem contra magias e 15 + mod. de Destreza de CA se você não usar armadura.',189],
+      ['Robe dos Itens Úteis','B','Um robe cheio de remendos que são itens reais: ao arrancar um remendo, ele vira o item (adaga, lanterna, espelho, barco, saco de moedas e outros, conforme os remendos restantes).',189,'<table class="mini-tbl"><tr><th>d100</th><th>Remendo</th></tr><tr><td>01–08</td><td>Saco com 100 po</td></tr><tr><td>09–15</td><td>Caixa de prata (1.000 po)</td></tr><tr><td>16–22</td><td>Porta de ferro (até 3 m × 3 m)</td></tr><tr><td>23–30</td><td>Gema de 10 po</td></tr><tr><td>31–44</td><td>Escada (7,2 m)</td></tr><tr><td>45–51</td><td>Cavalo de montaria com alforjes</td></tr><tr><td>52–59</td><td>Buraco portátil</td></tr><tr><td>60–68</td><td>Barco a remo (3,6 m)</td></tr><tr><td>69–75</td><td>Pergaminho de magia aleatória</td></tr><tr><td>76–83</td><td>Mastim</td></tr><tr><td>84–90</td><td>Janela (60 cm × 1,2 m)</td></tr><tr><td>91–96</td><td>Aríete portátil</td></tr><tr><td>97–00</td><td>Aríete portátil + pergaminho</td></tr></table>'],
+      ['Robe dos Olhos','G','Você tem visão no escuro a 36 m, vê em todas as direções, enxerga invisível e o Plano Etéreo a até 36 m; luz intensa pode cegá-lo temporariamente.',189],
+      ['Saco de Feijões','C','Um saco com feijões mágicos: ao plantar um feijão e regar, role na tabela — pode brotar desde cogumelos e frutas até uma pirâmide com uma múmia.',190,'<table class="mini-tbl"><tr><th>d100</th><th>Efeito</th></tr><tr><td>01</td><td>5d4 cogumelos venenosos brotam</td></tr><tr><td>02–10</td><td>Um gêiser de água, vinho ou óleo jorra</td></tr><tr><td>11–20</td><td>Um ente ou arbusto animado hostil cresce</td></tr><tr><td>21–30</td><td>Uma estátua de pedra sua, animada e hostil</td></tr><tr><td>31–40</td><td>Uma fogueira de chamas azuis dura 24 h</td></tr><tr><td>41–50</td><td>1d6 + 6 gritadores brotam</td></tr><tr><td>51–60</td><td>1d4 + 8 frutas rosadas: algumas curam, outras são veneno</td></tr><tr><td>61–70</td><td>Uma rã gigante faminta aparece</td></tr><tr><td>71–80</td><td>Uma macieira com 1d10+20 maçãs (algumas mágicas)</td></tr><tr><td>81–90</td><td>Um ninho com 1d4 + 3 ovos: comer um ovo pode aumentar um atributo</td></tr><tr><td>91–99</td><td>Uma fonte colorida: a água concede efeitos aleatórios</td></tr><tr><td>00</td><td>Um pé de feijão colossal cresce até os céus (ou uma pirâmide com múmia, a critério do Mestre)</td></tr></table>'],
+      ['Sacola Prestativa de Heward','C','Uma mochila com três compartimentos extradimensionais (pequeno, médio e grande), cada um guardando muito mais do que aparenta, sempre leve.',174],
+      ['Sandálias de Patas de Aranha','F','Você pode se mover sobre superfícies verticais e de cabeça para baixo, e conjurar Patas de Aranha sobre si.',199],
+      ['Sela do Cavaleiro','B','Enquanto está montado com esta sela, você não pode ser desmontado contra sua vontade e ataques contra sua montaria têm desvantagem.',199],
+      ['Solvente Universal','E','Um líquido que dissolve qualquer adesivo (inclusive cola soberana) em 1 minuto de aplicação.',200],
+      ['Talismã da Bondade Pura','I','Um símbolo sagrado que permite abrir um abismo sob corruptores e mortos-vivos e concede bônus a conjuradores bons.',201],
+      ['Talismã da Esfera','I','Enquanto carrega este talismã, você tem vantagem nos testes para controlar uma Esfera da Aniquilação e ela se move mais rápido sob seu comando.',201],
+      ['Talismã do Mal Absoluto','I','Um símbolo profano que permite abrir um abismo de chamas sob celestiais e concede bônus a conjuradores maus.',201],
+      ['Tapete Voador','H','Um tapete que voa ao comando, carregando peso conforme seu tamanho (de 100 kg a 400 kg), com deslocamento de voo de até 24 m.',214],
+      ['Tiara do Intelecto','F','Sua Inteligência se torna 19 enquanto usa esta tiara (sem efeito se já for 19 ou maior).',179],
+      ['Tomo da Compreensão','H','Ao passar 48 horas estudando este livro em até 6 dias, sua Sabedoria aumenta em 2 (e o máximo também). O livro perde a magia por um século.',213],
+      ['Tomo da Língua Quieta','I','Um tomo de Vecna que concede benefícios a conjuradores, visões e proteção contra magias, após 80 horas de estudo.',213],
+      ['Tomo de Liderança e Influência','H','Ao passar 48 horas estudando este livro em até 6 dias, seu Carisma aumenta em 2 (e o máximo também). O livro perde a magia por um século.',213],
+      ['Tomo dos Grandes Pensamentos','H','Ao passar 48 horas estudando este livro em até 6 dias, sua Inteligência aumenta em 2 (e o máximo também). O livro perde a magia por um século.',213],
+      ['Tridente de Comandar Peixes','F','Um tridente +1 que permite conjurar Dominar Besta (CD 15) sobre criaturas com deslocamento de natação.',209],
+      ['Trombeta da Destruição','G','Ao soprar esta trombeta, criaturas a até 9 m sofrem 3d6 de dano trovejante (salvaguarda de Constituição CD 13) e podem ficar surdas.',178],
+      ['Trombeta do Valhalla','G–I','Ao soprar, invoca guerreiros espirituais berserkers (quantidade conforme o metal: prata 2d4+2, latão 3d4+3, bronze 4d4+4, ferro 5d4+5) que lutam por você por 1 hora.',178],
+      ['Unguento de Keoghtom','B','Um pote com doses de unguento: cada dose, aplicada ou bebida, cura 2d8 + 2 PV e remove doenças, veneno e paralisia.',190],
+      ['Varinha das Maravilhas','G','Uma varinha caótica com 7 cargas: ao usá-la, role na tabela — o efeito é totalmente aleatório, de chuva de flores a bolas de fogo.',211],
+      ['Varinha de Bolas de Fogo','G','Uma varinha com 7 cargas que permite conjurar Bola de Fogo (1 carga por nível acima do 3º).',210],
+      ['Varinha de Detectar Magia','B','Uma varinha com 3 cargas que permite conjurar Detectar Magia gastando 1 carga.',210],
+      ['Varinha de Detecção de Inimigos','G','Uma varinha com 7 cargas que revela a localização de todos os inimigos a até 18 m.',210],
+      ['Varinha de Medo','G','Uma varinha com 7 cargas que permite conjurar Comando ou Medo (cone), gastando cargas conforme o efeito.',210],
+      ['Varinha de Metamorfose','H','Uma varinha com 7 cargas que permite conjurar Metamorfose gastando 1 carga.',211],
+      ['Varinha de Mísseis Mágicos','F','Uma varinha com 7 cargas que permite conjurar Mísseis Mágicos (1 carga pelo 1º nível, +1 carga por nível acima).',211],
+      ['Varinha de Obrigação','G','Uma varinha com 7 cargas que permite conjurar Segurar Pessoa gastando cargas.',210],
+      ['Varinha de Paralisia','G','Uma varinha com 7 cargas: ao acertar um ataque à distância com magia, o alvo pode ficar paralisado (salvaguarda de Constituição CD 15).',211],
+      ['Varinha de Relâmpagos','G','Uma varinha com 7 cargas que permite conjurar Relâmpago (1 carga pelo 3º nível, +1 por nível acima).',211],
+      ['Varinha de Segredos','B','Esta varinha tem 3 cargas. Enquanto você a segura, pode usar uma ação para gastar 1 carga: se houver uma porta secreta ou armadilha a até 9 metros, a varinha pulsa e aponta para a mais próxima. Ela recupera 1d3 cargas ao amanhecer.',211],
+      ['Varinha de Teia','F','Uma varinha com 7 cargas que permite conjurar Teia (CD 15) gastando 1 carga.',211],
+      ['Varinha do Arcano de Guerra +1','F','Enquanto segura esta varinha, você ganha +1 nos ataques com magia e ignora meia-cobertura ao atacar com magias.',212],
+      ['Varinha do Arcano de Guerra +2','G','Enquanto segura esta varinha, você ganha +2 nos ataques com magia e ignora meia-cobertura ao atacar com magias.',212],
+      ['Varinha do Arcano de Guerra +3','H','Enquanto segura esta varinha, você ganha +3 nos ataques com magia e ignora meia-cobertura ao atacar com magias.',212],
+      ['Vassoura Voadora','F','Uma vassoura que voa carregando até 200 kg (mais devagar acima de 100 kg) e pode ser enviada a um destino sozinha com uma palavra de comando.',214],
+      ['Vela da Invocação','H','Uma vela que, acesa por 1 hora, cria uma aura que beneficia criaturas do mesmo alinhamento e permite conjurar Portal.',215],
+      ['Vingadora Sagrada','I','Uma espada longa +3 sagrada: dano radiante extra contra corruptores e mortos-vivos, aura que concede vantagem contra magias a você e aliados a até 3 m.',209]
+    ];
+
+    /* ---------- Magias (Livro do Jogador) ---------- */
+    /* [nome, nível, escola, tempo/alcance, descrição] */
+    var SPELLS = [
+      ['Amizade Animal',1,'Encantamento','1 ação · 9 m','Convence uma besta de que você não quer o mal dela: ela fica enfeitiçada enquanto não for ferida por você ou seus aliados.'],
+      ['Armadura Arcana',1,'Abjuração','1 ação · Toque','Uma força mágica protetora envolve uma criatura voluntária sem armadura: CA base 13 + mod. de Destreza por 8 horas.'],
+      ['Bênção',1,'Encantamento','1 ação · 9 m','Abençoa até três criaturas: elas somam 1d4 em ataques e salvaguardas por até 1 minuto (concentração).'],
+      ['Bola de Fogo',3,'Evocação','1 ação · 45 m','Uma explosão de chamas num raio de 6 m: 8d6 de dano de fogo (salvaguarda de Destreza reduz à metade). +1d6 por nível acima.'],
+      ['Comando',1,'Encantamento','1 ação · 18 m','Dê uma ordem de uma palavra a uma criatura (Aproxime-se, Largue, Fuja, Pare etc.); ela obedece se falhar na salvaguarda de Sabedoria.'],
+      ['Compreender Idiomas',1,'Adivinhação','1 ação · Pessoal','Por 1 hora, você entende o significado literal de qualquer idioma falado que ouvir e de qualquer texto que puder tocar.'],
+      ['Curar Ferimentos',1,'Evocação','1 ação · Toque','Uma criatura tocada recupera PV iguais a 1d8 + seu modificador de conjuração. +1d8 por nível acima.'],
+      ['Detectar Magia',1,'Adivinhação','1 ação · Pessoal','Por até 10 minutos (concentração), você sente a presença de magia a até 9 m e pode ver a aura e a escola dela.'],
+      ['Enfeitiçar Pessoa',1,'Encantamento','1 ação · 9 m','Um humanoide que falhe na salvaguarda de Sabedoria o vê como um conhecido amigável por 1 hora ou até ser ferido.'],
+      ['Escudo Arcano',1,'Abjuração','1 reação · Pessoal','Uma barreira de força: +5 na CA até o início do seu próximo turno, inclusive contra o ataque que disparou a reação, e imunidade a Mísseis Mágicos.'],
+      ['Graxa',1,'Conjuração','1 ação · 18 m','Graxa escorregadia cobre um quadrado de 3 m: criaturas na área podem cair (Destreza) e o terreno é difícil.'],
+      ['Identificação',1,'Adivinhação','1 minuto · Toque','Ao tocar um objeto durante a conjuração, você aprende suas propriedades mágicas, como usá-las e se ele requer sintonização.'],
+      ['Ilusão Menor',0,'Ilusão','1 ação · 9 m','Cria um som ou uma imagem imóvel de até 1,5 m por 1 minuto; investigação com Inteligência revela a ilusão.'],
+      ['Imagem Silenciosa',1,'Ilusão','1 ação · 18 m','Cria a imagem de um objeto, criatura ou fenômeno de até 4,5 m, sem som, cheiro ou temperatura, por até 10 minutos.'],
+      ['Invisibilidade',2,'Ilusão','1 ação · Toque','Uma criatura tocada fica invisível por até 1 hora (concentração) ou até atacar ou conjurar uma magia.'],
+      ['Levitação',2,'Transmutação','1 ação · 18 m','Uma criatura ou objeto sobe verticalmente até 6 m e fica flutuando por até 10 minutos (concentração).'],
+      ['Luz',0,'Evocação','1 ação · Toque','Um objeto emite luz brilhante num raio de 6 m (e penumbra por mais 6 m) por 1 hora.'],
+      ['Luzes Dançantes',0,'Evocação','1 ação · 36 m','Cria até quatro luzes do tamanho de tochas que flutuam e se movem com ação bônus, por até 1 minuto (concentração).'],
+      ['Mãos Mágicas',0,'Conjuração','1 ação · 9 m','Uma mão espectral flutuante manipula objetos, abre portas destrancadas e guarda ou pega itens a até 9 m, por 1 minuto.'],
+      ['Marca do Caçador',1,'Adivinhação','1 ação bônus · 27 m','Marca uma criatura: +1d6 de dano ao acertá-la com armas e vantagem em Percepção e Sobrevivência para rastreá-la.'],
+      ['Mísseis Mágicos',1,'Evocação','1 ação · 36 m','Três dardos brilhantes atingem automaticamente, causando 1d4 + 1 de dano de energia cada. +1 dardo por nível acima.'],
+      ['Névoa Obscurecente',1,'Conjuração','1 ação · 36 m','Uma esfera de névoa de 6 m de raio fortemente obscurecida, por até 1 hora (concentração); vento moderado a dispersa.'],
+      ['Palavra Curativa',1,'Evocação','1 ação bônus · 18 m','Uma criatura à sua escolha recupera PV iguais a 1d4 + seu modificador de conjuração. +1d4 por nível acima.'],
+      ['Patas de Aranha',2,'Transmutação','1 ação · Toque','Uma criatura voluntária pode se mover sobre paredes e tetos e ganha deslocamento de escalada igual ao terrestre por 1 hora.'],
+      ['Passo sem Pegadas',2,'Abjuração','1 ação · Pessoal','Um véu de sombra: você e até 10 aliados ganham +10 em Furtividade e não deixam rastros por 1 hora.'],
+      ['Prestidigitação',0,'Transmutação','1 ação · 3 m','Pequenos truques sensoriais: acender uma vela, limpar ou sujar um objeto, criar um efeito sensorial inofensivo, esquentar ou esfriar algo.'],
+      ['Proteção contra o Bem e o Mal',1,'Abjuração','1 ação · Toque','Uma criatura voluntária fica protegida de aberrações, celestiais, elementais, fadas, corruptores e mortos-vivos por 10 minutos.'],
+      ['Raio de Fogo',0,'Evocação','1 ação · 36 m','Um ataque à distância com magia: um mote de fogo causa 1d10 de dano de fogo. O dano cresce com seu nível.'],
+      ['Raio de Gelo',0,'Evocação','1 ação · 18 m','Um feixe de luz branco-azulada: 1d8 de dano de frio e o deslocamento do alvo cai 3 m por 1 rodada.'],
+      ['Relâmpago',3,'Evocação','1 ação · Pessoal (linha de 30 m)','Um raio elétrico de 30 m × 1,5 m: 8d6 de dano elétrico (salvaguarda de Destreza reduz à metade). +1d6 por nível acima.'],
+      ['Restauração Menor',2,'Abjuração','1 ação · Toque','Encerra uma doença ou uma condição que aflige a criatura tocada: cego, surdo, paralisado ou envenenado.'],
+      ['Saltar',1,'Transmutação','1 ação · Toque','A distância de salto de uma criatura é triplicada por 1 minuto.'],
+      ['Segurar Pessoa',2,'Encantamento','1 ação · 18 m','Um humanoide que falhe na salvaguarda de Sabedoria fica paralisado por até 1 minuto (concentração), repetindo a salvaguarda a cada turno.'],
+      ['Silêncio',2,'Ilusão','1 ação · 36 m','Uma esfera de 6 m onde nenhum som é criado nem atravessa por até 10 minutos (concentração); conjurar com componente verbal é impossível dentro dela.'],
+      ['Sono',1,'Encantamento','1 ação · 27 m','Role 5d8: criaturas num raio de 6 m, começando pelas de menos PV atuais, caem inconscientes se o total cobrir seus PV. +2d8 por nível acima.'],
+      ['Sugestão',2,'Encantamento','1 ação · 9 m','Sugira um curso de ação (uma ou duas frases) a uma criatura, que o segue se falhar em Sabedoria, por até 8 horas (concentração).'],
+      ['Teia',2,'Conjuração','1 ação · 18 m','Teias pegajosas preenchem um cubo de 6 m: terreno difícil e criaturas podem ficar contidas (Força para se libertar).'],
+      ['Toque Chocante',0,'Evocação','1 ação · Toque','Eletricidade no seu toque: 1d8 de dano elétrico e o alvo não pode fazer reações até o próximo turno dele. Vantagem contra quem usa armadura de metal.'],
+      ['Voo',3,'Transmutação','1 ação · Toque','Uma criatura voluntária ganha deslocamento de voo de 18 m por até 10 minutos (concentração).'],
+      ['Ampliar Plantas',3,'Transmutação','1 ação ou 8 horas · 45 m','As plantas da área crescem: como terreno difícil e cobertura, ou enriquecem a colheita de uma área por um ano.'],
+      ['Animar Mortos',3,'Necromancia','1 minuto · 3 m','Reanima um cadáver humanoide como esqueleto ou zumbi sob seu comando por 24 horas.'],
+      ['Banimento',4,'Abjuração','1 ação · 18 m','Uma criatura que falhe em Carisma é banida: some para um semirplano inofensivo ou, se for de outro plano, volta para casa (concentração, 1 min).'],
+      ['Bola de Fogo Retardada',7,'Evocação','1 ação · 45 m','Uma conta brilhante que cresce em poder a cada turno de concentração (12d6 base) até explodir ou ser lançada.'],
+      ['Círculo Mágico',3,'Abjuração','1 minuto · 3 m','Um cilindro que impede tipos escolhidos de criaturas (celestiais, corruptores etc.) de entrar, sair ou afetar quem está dentro.'],
+      ['Cone de Frio',5,'Evocação','1 ação · Pessoal (cone de 18 m)','Uma explosão de ar gelado: 8d8 de dano de frio (Constituição reduz à metade); mortos viram estátuas de gelo.'],
+      ['Confusão',4,'Encantamento','1 ação · 27 m','Criaturas numa esfera de 3 m que falharem em Sabedoria agem aleatoriamente a cada turno por 1 minuto (concentração).'],
+      ['Conjuração de Animais',3,'Conjuração','1 ação · 18 m','Invoca bestas espirituais (ex.: 8 de ND 1/4 ou menos, em outras combinações) que obedecem a você por 1 hora.'],
+      ['Crescer Plantas',3,'Transmutação','1 ação · 45 m','Plantas num raio de 30 m crescem exuberantes: terreno difícil e cobertura; pode criar uma passagem. (Ver também Ampliar Plantas.)'],
+      ['Cura Completa',6,'Evocação','1 ação · 18 m','Uma criatura recupera 70 PV e é curada de cegueira, surdez e doenças. +10 PV por nível acima.'],
+      ['Curar Ferimentos em Massa',5,'Evocação','1 ação · 18 m','Até seis criaturas numa esfera de 9 m recuperam 3d8 + modificador de conjuração cada.'],
+      ['Desintegrar',6,'Transmutação','1 ação · 18 m','Um raio verde: 10d6 + 40 de dano de energia (Destreza evita); quem cair a 0 PV é desintegrado em pó.'],
+      ['Deslocamento',3,'Ilusão','1 ação · Pessoal','Projeta uma imagem duplicada sua: ataques contra você têm desvantagem até você ser acertado três vezes.'],
+      ['Desejo',9,'Conjuração','1 ação · Pessoal','A magia mais poderosa: duplica qualquer magia de até 8º nível ou cria efeitos quase ilimitados — com risco de o feitiço sair do controle.'],
+      ['Detectar Pensamentos',2,'Adivinhação','1 ação · Pessoal','Por até 1 minuto (concentração), leia os pensamentos superficiais de criaturas a até 9 m e possa sondar mais fundo (Sabedoria resiste).'],
+      ['Dominar Pessoa',5,'Encantamento','1 ação · 18 m','Um humanoide que falhe em Sabedoria fica enfeitiçado e sob seu controle telepático preciso por 1 hora (concentração).'],
+      ['Forma Etérea',7,'Transmutação','1 ação · Pessoal','Você entra na Fronteira Etérea, movendo-se através de objetos e criaturas do plano material por até 8 horas.'],
+      ['Forma Gasosa',3,'Transmutação','1 ação · Toque','Uma criatura voluntária vira uma nuvem de névoa: voa a 3 m, passa por frestas e tem resistência a dano não mágico, por 1 hora.'],
+      ['Globo de Invulnerabilidade',6,'Abjuração','1 ação · Pessoal','Uma barreira imóvel de 3 m que bloqueia magias de 5º nível ou inferior por até 1 minuto (concentração).'],
+      ['Imobilizar Monstro',5,'Encantamento','1 ação · 27 m','Uma criatura que falhe em Sabedoria fica paralisada por até 1 minuto (concentração), repetindo a salvaguarda a cada turno.'],
+      ['Invisibilidade Maior',4,'Ilusão','1 ação · Toque','Uma criatura fica invisível por até 1 minuto (concentração), mesmo atacando ou conjurando.'],
+      ['Labirinto',8,'Conjuração','1 ação · 18 m','Bane uma criatura para um labirinto demiplanar; ela escapa com um teste de Inteligência CD 20 ou ao fim de 10 minutos.'],
+      ['Metamorfose',4,'Transmutação','1 ação · 18 m','Transforma uma criatura numa besta de ND igual ou menor que o nível/ND dela, por até 1 hora (concentração).'],
+      ['Muralha de Fogo',4,'Evocação','1 ação · 36 m','Uma parede de chamas: quem passar ou terminar o turno perto sofre 5d8 de dano de fogo.'],
+      ['Parar o Tempo',9,'Transmutação','1 ação · Pessoal','O tempo para para todos menos você: ganhe 1d4 + 1 turnos seguidos, sem afetar criaturas com ataques ou magias.'],
+      ['Pele de Pedra',4,'Abjuração','1 ação · Toque','A pele de uma criatura voluntária ganha resistência a dano físico não mágico (exceto de adamante) por 1 hora.'],
+      ['Polimorfia Verdadeira',9,'Transmutação','1 ação · 9 m','Transforma uma criatura ou objeto em outra forma permanentemente se a concentração durar a hora inteira.'],
+      ['Porta Dimensional',4,'Conjuração','1 ação · Pessoal','Você e até uma criatura voluntária (ou um objeto) se teleportam até 150 m para um lugar que você visualize ou descreva.'],
+      ['Projeção Astral',9,'Necromancia','1 hora · 3 m','Você e até oito aliados projetam corpos astrais para o Plano Astral, deixando os corpos em transe.'],
+      ['Ressurreição',7,'Necromancia','1 hora · Toque','Traz de volta uma criatura morta há no máximo um século, restaurando o corpo (exceto partes vitais perdidas) com 1 PV.'],
+      ['Reviver os Mortos',5,'Necromancia','1 minuto · Toque','Traz de volta uma criatura morta há no máximo 10 dias, com 1 PV; o conjurador sofre penalidades temporárias.'],
+      ['Simulacro',7,'Ilusão','12 horas · Toque','Cria um duplicado ilusório de uma besta ou humanoide, com metade dos PV e sem equipamentos, que obedece a você.'],
+      ['Teletransporte',7,'Conjuração','1 ação · 3 m','Você e até oito criaturas (ou um objeto) viajam instantaneamente para um destino conhecido; a precisão depende da familiaridade.'],
+      ['Tempestade de Gelo',4,'Evocação','1 ação · 90 m','Granizo num cilindro de 12 m: 2d8 concussão + 4d6 frio (Destreza reduz à metade) e terreno difícil.'],
+      ['Terremoto',8,'Evocação','1 ação · 150 m','Um tremor intenso num raio de 30 m por até 1 minuto: derruba criaturas, abre fissuras e pode desabar estruturas.'],
+      ['Toque Vampírico',3,'Necromancia','1 ação · Pessoal','Sua mão drena vida: 3d6 necrótico num ataque corpo a corpo com magia, e você recupera metade do dano, podendo repetir por 1 minuto.'],
+      ['Vidência',5,'Adivinhação','10 minutos · Pessoal','Cria um sensor invisível num local familiar ou óbvio para ver e ouvir como se estivesse lá, por até 10 minutos.'],
+      ['Visão Verdadeira',6,'Adivinhação','1 ação · Toque','Uma criatura ganha visão verdadeira a até 36 m por 1 hora: vê no escuro, invisível, ilusões e o Plano Etéreo.'],
+      ['Zona da Verdade',2,'Encantamento','1 ação · 18 m','Uma esfera de 4,5 m onde criaturas que falharem em Carisma não conseguem mentir deliberadamente por 10 minutos.']
+    ];
+    SPELLS.sort(function(a,b){ return a[1]-b[1] || a[0].localeCompare(b[0],'pt-BR'); });
+
+    /* ================= Estado (salvo neste aparelho) ================= */
+    var DB_KEY = 'espacoRpgApk.v1';
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function fmtN(v){ var n = Math.round((+v || 0) * 100) / 100; return String(n).replace('.', ','); }
+    function parseNum(v){ var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; }
+    function loadState(){
+      try{ var raw = localStorage.getItem(DB_KEY); if(raw){ var s = JSON.parse(raw); if(s && typeof s === 'object') return s; } }catch(e){}
+      return null;
+    }
+    var state = loadState() || {
+      chars: [], activeId: null, cemetery: [], notes: [], customSpells: [], history: [],
+      settings: { volume: 80, spotify: '' }, tablesOpen: {}
+    };
+    if(!state.settings) state.settings = { volume: 80, spotify: '' };
+    if(!state.tablesOpen) state.tablesOpen = {};
+    function save(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(state)); }catch(e){ toast('Não foi possível salvar neste aparelho (armazenamento cheio).'); } }
+    function char(){ for(var i=0;i<state.chars.length;i++) if(state.chars[i].id === state.activeId) return state.chars[i]; return state.chars[0] || null; }
+    function newChar(){
+      return { id: uid(), name:'', cls:'', level:1, race:'', align:'', bg:'', xp:0,
+        attrs:{FOR:10,DES:10,CON:10,INT:10,SAB:10,CAR:10},
+        hpMax:10, hp:10, hpTemp:0, ca:10, speed:9, inspiration:false,
+        skillProf:[], skillExp:[], profText:'', profCustom:false,
+        coins:{po:0,pp:0,pc:0,pe:0,pl:0}, items:[], spells:[],
+        dsS:0, dsF:0, style:'', archetype:'', learned:[], supUsed:0, resUsed:0, pool:0, cdOverride:null };
+    }
+    function toast(msg){
+      var box = document.getElementById('toastBox');
+      box.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+      clearTimeout(toast._t); toast._t = setTimeout(function(){ box.innerHTML=''; }, 3200);
+    }
+    var modalEl = document.getElementById('modal');
+    function openModal(html){ modalEl.innerHTML = html; if(!modalEl.open) modalEl.showModal(); }
+    function closeModal(){ if(modalEl.open) modalEl.close(); }
+    modalEl.addEventListener('click', function(e){ if(e.target === modalEl) closeModal(); });
+
+    /* ================= Sons (WebAudio, sem arquivos) ================= */
+    var AC = null, masterGain = null;
+    function audio(){
+      if(!AC){
+        try{
+          AC = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = AC.createGain(); masterGain.connect(AC.destination);
+        }catch(e){ return null; }
+      }
+      if(AC.state === 'suspended') AC.resume();
+      if(masterGain) masterGain.gain.value = (state.settings.volume || 0) / 100;
+      return AC;
+    }
+    function tone(freq, dur, type, vol, when, slideTo){
+      var ac = audio(); if(!ac || !masterGain) return;
+      var t = ac.currentTime + (when || 0);
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || .2, t + .012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + dur + .05);
+    }
+    function noiseBurst(dur, vol, when){
+      var ac = audio(); if(!ac || !masterGain) return;
+      var t = ac.currentTime + (when || 0);
+      var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      var buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var f = ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value = 900 + Math.random()*700;
+      var g = ac.createGain(); g.gain.value = vol || .25;
+      src.connect(f); f.connect(g); g.connect(masterGain); src.start(t);
+    }
+    function sndClick(){ tone(660, .06, 'triangle', .10); }
+    function sndDice(){ for(var i=0;i<5;i++) noiseBurst(.07, .22, i*.09 + Math.random()*.03); tone(190, .12, 'square', .05, .42); }
+    function sndHeal(){ tone(523, .16, 'sine', .16); tone(659, .16, 'sine', .16, .09); tone(784, .24, 'sine', .16, .18); }
+    function sndDmg(){ tone(150, .22, 'sawtooth', .2, 0, 60); noiseBurst(.15, .18); }
+    function sndCoin(){ tone(1320, .08, 'square', .1); tone(1760, .14, 'square', .1, .07); }
+    function sndTension(){ tone(98, .7, 'sawtooth', .16, 0, 92); tone(104, .7, 'sawtooth', .12, .05, 98); }
+    function sndDeath(){ tone(392, .3, 'triangle', .18); tone(330, .3, 'triangle', .18, .28); tone(262, .55, 'triangle', .18, .56); }
+    document.addEventListener('click', function(e){ if(e.target.closest('button')) sndClick(); });
+
+    /* ================= Navegação entre abas ================= */
+    var TAB_IDS = { dados:'tab-dados', ficha:'tab-ficha', inv:'tab-inv', magias:'tab-magias', notas:'tab-notas', livros:'tab-livros', som:'tab-som' };
+    function goTab(name){
+      for(var k in TAB_IDS) document.getElementById(TAB_IDS[k]).classList.toggle('active', k === name);
+      var btns = document.querySelectorAll('nav.tabs button');
+      for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === name);
+      window.scrollTo(0,0);
+    }
+    (function(){
+      var btns = document.querySelectorAll('nav.tabs button');
+      for(var i=0;i<btns.length;i++) btns[i].addEventListener('click', function(){ goTab(this.getAttribute('data-tab')); });
+    })();
+
+    /* ================= Dados ================= */
+    var DICE = [
+      { sides:4,  label:'D4',   color:'#7a4fa3' },
+      { sides:6,  label:'D6',   color:'#2e6fb0' },
+      { sides:8,  label:'D8',   color:'#2f9e6e' },
+      { sides:10, label:'D10',  color:'#c9852a' },
+      { sides:12, label:'D12',  color:'#a8503c' },
+      { sides:20, label:'D20',  color:'#d84b3a' },
+      { sides:100,label:'D100', color:'#4a4f57' }
+    ];
+    var diceSel = { idx:5, qty:1, mod:0, mode:'normal', result:20 };
+    function dieNumText(result, x, y, fs){
+      return '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="' + fs + '" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="3" style="paint-order:stroke">' + result + '</text>';
+    }
+    function dieSVG(d, result){
+      var fs = result >= 100 ? 38 : 50;
+      if(d.sides === 20){
+        return '<svg viewBox="0 0 200 200" aria-hidden="true">'
+          + '<polygon points="100,6 100,52 20,52" fill="#c2402f"/>'
+          + '<polygon points="100,6 180,52 100,52" fill="#e06555"/>'
+          + '<polygon points="20,52 100,52 55,130" fill="#d84b3a"/>'
+          + '<polygon points="100,52 180,52 145,130" fill="#d84b3a"/>'
+          + '<polygon points="100,52 145,130 55,130" fill="#ef9a8d"/>'
+          + '<polygon points="20,52 55,130 20,148" fill="#b3372a"/>'
+          + '<polygon points="180,52 180,148 145,130" fill="#b3372a"/>'
+          + '<polygon points="55,130 20,148 100,194" fill="#a02c20"/>'
+          + '<polygon points="55,130 145,130 100,194" fill="#cf4a3a"/>'
+          + '<polygon points="145,130 180,148 100,194" fill="#a02c20"/>'
+          + '<path d="M100 6V52 M20 52L55 130 M180 52L145 130 M100 52L55 130 M100 52L145 130 M55 130H145 M20 148L55 130 M180 148L145 130 M55 130L100 194 M145 130L100 194" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>'
+          + '<polygon points="100,6 180,52 180,148 100,194 20,148 20,52" fill="none" stroke="#f0a294" stroke-width="3.5" stroke-linejoin="round"/>'
+          + '<text x="56" y="88" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="21" fill="#ffffff" transform="rotate(-18 56 84)">6</text>'
+          + '<text x="144" y="88" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="21" fill="#ffffff" transform="rotate(18 144 84)">10</text>'
+          + '<text x="100" y="156" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="22" fill="#ffffff">15</text>'
+          + dieNumText(result, 100, 106, fs)
+          + '</svg>';
+      }
+      var shape = '', nx = 100, ny = 106;
+      if(d.sides === 4){ shape = '<polygon points="100,12 184,170 16,170" fill="' + d.color + '" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linejoin="round"/>'; ny = 128; }
+      else if(d.sides === 6){ shape = '<rect x="32" y="32" width="136" height="136" rx="20" fill="' + d.color + '" stroke="rgba(255,255,255,.4)" stroke-width="3"/>'; }
+      else if(d.sides === 8){ shape = '<polygon points="100,8 180,100 100,192 20,100" fill="' + d.color + '" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linejoin="round"/><path d="M20 100H180" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>'; }
+      else if(d.sides === 12){ shape = '<polygon points="100,6 186,68 154,174 46,174 14,68" fill="' + d.color + '" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linejoin="round"/><polygon points="100,50 150,84 132,144 68,144 50,84" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>'; }
+      else { shape = '<polygon points="100,8 178,74 144,188 56,188 22,74" fill="' + d.color + '" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linejoin="round"/>'; ny = 110; }
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' + shape + dieNumText(result, nx, ny, fs) + '</svg>';
+    }
+    function renderBigDie(){
+      var d = DICE[diceSel.idx];
+      document.getElementById('bigDie').innerHTML = dieSVG(d, diceSel.result);
+    }
+    function selectDie(i){
+      diceSel.idx = i;
+      var d = DICE[i];
+      diceSel.result = d.sides;
+      var btns = document.querySelectorAll('#diePicker button');
+      for(var k = 0; k < btns.length; k++) btns[k].classList.toggle('on', k === i);
+      document.getElementById('diceHint').textContent = 'Toque em rolar para jogar o d' + d.sides;
+      document.getElementById('rollBtn').textContent = 'ROLAR ' + d.label;
+      var big = document.getElementById('bigDie');
+      big.classList.remove('crit','fumble');
+      renderBigDie();
+    }
+    function buildDados(){
+      var picker = document.getElementById('diePicker'), html = '';
+      DICE.forEach(function(d, i){ html += '<button data-die="' + i + '"' + (i === diceSel.idx ? ' class="on"' : '') + '>' + d.label + '</button>'; });
+      picker.innerHTML = html;
+      var btns = picker.querySelectorAll('button');
+      for(var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function(){ selectDie(+this.getAttribute('data-die')); });
+      document.getElementById('rollBtn').addEventListener('click', rollCurrent);
+      var big = document.getElementById('bigDie');
+      big.addEventListener('click', rollCurrent);
+      big.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); rollCurrent(); } });
+      document.getElementById('qtyMinus').addEventListener('click', function(){ diceSel.qty = Math.max(1, diceSel.qty - 1); document.getElementById('qtyVal').textContent = diceSel.qty; });
+      document.getElementById('qtyPlus').addEventListener('click', function(){ diceSel.qty = Math.min(20, diceSel.qty + 1); document.getElementById('qtyVal').textContent = diceSel.qty; });
+      document.getElementById('modMinus').addEventListener('click', function(){ diceSel.mod = Math.max(-20, diceSel.mod - 1); document.getElementById('modVal').textContent = diceSel.mod === 0 ? '0' : fmtMod(diceSel.mod); });
+      document.getElementById('modPlus').addEventListener('click', function(){ diceSel.mod = Math.min(20, diceSel.mod + 1); document.getElementById('modVal').textContent = diceSel.mod === 0 ? '0' : fmtMod(diceSel.mod); });
+      var segBtns = document.querySelectorAll('#modeSeg button');
+      for(var j = 0; j < segBtns.length; j++) segBtns[j].addEventListener('click', function(){
+        diceSel.mode = this.getAttribute('data-mode');
+        var all = document.querySelectorAll('#modeSeg button');
+        for(var k = 0; k < all.length; k++) all[k].classList.toggle('on', all[k] === this);
+      });
+      document.getElementById('clearHist').addEventListener('click', function(){ state.history = []; save(); renderHist(); });
+      selectDie(diceSel.idx);
+    }
+    function showCritBanner(kind, sides){
+      var b = document.getElementById('critBanner');
+      if(sides !== 20){ b.className = 'banner-crit'; b.textContent = ''; return; }
+      if(kind === 'nat20'){
+        var rare = Math.random() < 0.01;
+        b.className = 'banner-crit show nat20';
+        b.innerHTML = rare ? '✦ A VALKÍRIA DESCE NUM CILINDRO DE LUZ ✦<br><span class="small">20 NATURAL!</span>' : '⚔ 20 NATURAL — ACERTO CRÍTICO! ⚔';
+      } else if(kind === 'nat1'){
+        var rare2 = Math.random() < 0.01;
+        b.className = 'banner-crit show nat1';
+        b.innerHTML = rare2 ? '☠ UM DEMÔNIO RI ATRÁS DO DADO ☠<br><span class="small">1 NATURAL…</span>' : '1 NATURAL — FALHA CRÍTICA';
+      } else { b.className = 'banner-crit'; b.textContent = ''; }
+      if(kind){ clearTimeout(showCritBanner._t); showCritBanner._t = setTimeout(function(){ b.className='banner-crit'; b.textContent=''; }, 6000); }
+    }
+    function rollCurrent(){
+      var d = DICE[diceSel.idx];
+      var kept = [], rolled = [], i, r, r2, keepHigh, kv;
+      for(i = 0; i < diceSel.qty; i++){
+        if(diceSel.mode === 'normal'){
+          r = 1 + Math.floor(Math.random() * d.sides);
+          rolled.push({ v: r, kept: true }); kept.push(r);
+        } else {
+          r = 1 + Math.floor(Math.random() * d.sides);
+          r2 = 1 + Math.floor(Math.random() * d.sides);
+          keepHigh = diceSel.mode === 'vantagem';
+          kv = keepHigh ? Math.max(r, r2) : Math.min(r, r2);
+          if(r === r2){ rolled.push({ v: r, kept: true }); rolled.push({ v: r2, kept: false }); }
+          else {
+            rolled.push({ v: r, kept: (keepHigh ? r > r2 : r < r2) });
+            rolled.push({ v: r2, kept: (keepHigh ? r2 > r : r2 < r) });
+          }
+          kept.push(kv);
+        }
+      }
+      var total = diceSel.mod;
+      for(i = 0; i < kept.length; i++) total += kept[i];
+      var crit = d.sides === 20 && kept.indexOf(20) !== -1;
+      var fumble = d.sides === 20 && kept.indexOf(1) !== -1;
+      sndDice();
+      var big = document.getElementById('bigDie');
+      big.classList.remove('crit','fumble','rolling'); void big.offsetWidth; big.classList.add('rolling');
+      setTimeout(function(){
+        big.classList.remove('rolling');
+        diceSel.result = kept.length === 1 ? kept[0] : total;
+        renderBigDie();
+        if(crit) big.classList.add('crit');
+        if(fumble) big.classList.add('fumble');
+        if(d.sides === 20) showCritBanner(crit ? 'nat20' : (fumble ? 'nat1' : null), 20);
+        else showCritBanner(null, d.sides);
+        state.history.unshift({ die: d.label, sides: d.sides, qty: diceSel.qty, mod: diceSel.mod, mode: diceSel.mode, rolled: rolled, kept: kept, total: total, ts: Date.now(), crit: crit, fumble: fumble });
+        if(state.history.length > 100) state.history.length = 100;
+        save(); renderHist();
+      }, 650);
+    }
+    function histDie(h){
+      var lbl = String(h.die || 'D20').replace(' rápido', '');
+      for(var i = 0; i < DICE.length; i++) if(DICE[i].label === lbl) return DICE[i];
+      if(h.sides) for(var j = 0; j < DICE.length; j++) if(DICE[j].sides === h.sides) return DICE[j];
+      return DICE[5];
+    }
+    function renderHist(){
+      var stats = document.getElementById('histStats');
+      var n = state.history.length, crits = 0, fumbles = 0;
+      state.history.forEach(function(h){ if(h.crit) crits++; if(h.fumble) fumbles++; });
+      stats.textContent = n + (n === 1 ? ' rolagem' : ' rolagens') + ' · ' + crits + (crits === 1 ? ' crítico' : ' críticos') + ' · ' + fumbles + (fumbles === 1 ? ' falha crítica' : ' falhas críticas');
+      var box = document.getElementById('histList');
+      if(!n){ box.innerHTML = '<p class="muted small">Nenhuma rolagem ainda. Toque em rolar para começar.</p>'; return; }
+      box.innerHTML = state.history.map(function(h){
+        var d = histDie(h);
+        var kept = h.kept || [h.result];
+        var rolled = h.rolled || [{ v: h.result, kept: true }];
+        var total = h.total != null ? h.total : h.result;
+        var qty = h.qty || 1;
+        var label = String(h.die || 'D20').replace(' rápido', '');
+        var title = qty + label.toUpperCase();
+        var dados = rolled.map(function(r){ return r.kept ? String(r.v) : '<s>' + r.v + '</s>'; }).join(', ');
+        var sub = 'Dados: ' + dados;
+        if(h.mode && h.mode !== 'normal') sub += ' · ' + (h.mode === 'vantagem' ? 'Vantagem' : 'Desvantagem');
+        if(h.mod) sub += ' · Mod: ' + fmtMod(h.mod);
+        if(h.crit) sub += ' · <span class="green"><strong>crítico!</strong></span>';
+        if(h.fumble) sub += ' · <span class="red"><strong>falha crítica</strong></span>';
+        var time = '';
+        if(h.ts){
+          var dt = new Date(h.ts);
+          var hh = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+          time = (dt.toDateString() === new Date().toDateString() ? 'Hoje ' : String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + ' ') + hh;
+        } else if(h.time) time = 'Hoje ' + h.time;
+        var tcls = h.crit ? ' style="color:var(--green)"' : (h.fumble ? ' style="color:var(--red)"' : '');
+        return '<div class="hist-item"><span class="hico">' + dieSVG(d, kept[0]) + '</span>'
+          + '<span class="hmain"><span class="htitle">' + esc(title) + '</span><br><span class="hsub">' + sub + '</span></span>'
+          + '<span class="hright"><span class="htotal"' + tcls + '>' + total + '</span><br><span class="htime">' + esc(time) + '</span></span></div>';
+      }).join('');
+    }
+    document.getElementById('d20float').addEventListener('click', function(){
+      var el = this; el.classList.remove('rolling'); void el.offsetWidth; el.classList.add('rolling');
+      var result = 1 + Math.floor(Math.random() * 20);
+      sndDice();
+      setTimeout(function(){
+        document.getElementById('d20floatNum').textContent = result;
+        showCritBanner(result === 20 ? 'nat20' : (result === 1 ? 'nat1' : null), 20);
+        state.history.unshift({ die: 'D20', sides: 20, qty: 1, mod: 0, mode: 'normal', rolled: [{ v: result, kept: true }], kept: [result], total: result, ts: Date.now(), crit: result === 20, fumble: result === 1 });
+        if(state.history.length > 100) state.history.length = 100;
+        save(); renderHist();
+      }, 650);
+    });
+
+    /* ================= Dados 3D (three.js) ================= */
+    function d10Geometry(){
+      /* Trapézio pentagonal (o sólido do D10), montado à mão com normais para fora. */
+      var r = 0.92, apexY = 1.02, ringY = 0.20;
+      function pt(a, y){ return [r * Math.cos(a), y, r * Math.sin(a)]; }
+      var T = [0, apexY, 0], B = [0, -apexY, 0], U = [], L = [], i;
+      for(i = 0; i < 5; i++){ U.push(pt(i * Math.PI * 2 / 5, ringY)); L.push(pt(i * Math.PI * 2 / 5 + Math.PI / 5, -ringY)); }
+      var tris = [];
+      for(i = 0; i < 5; i++){
+        var j = (i + 1) % 5;
+        tris.push([T, U[i], L[i]], [T, L[i], U[j]]);
+        tris.push([B, L[j], U[j]], [B, U[j], L[i]]);
+      }
+      var pos = [], nor = [];
+      tris.forEach(function(t){
+        var a = t[0], b = t[1], c = t[2];
+        var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+        var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+        var nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+        var cx = (a[0]+b[0]+c[0])/3, cy = (a[1]+b[1]+c[1])/3, cz = (a[2]+b[2]+c[2])/3;
+        if(nx*cx + ny*cy + nz*cz < 0){ var tmp = b; b = c; c = tmp; nx = -nx; ny = -ny; nz = -nz; }
+        var len = Math.sqrt(nx*nx + ny*ny + nz*nz) || 1;
+        [a,b,c].forEach(function(p){ pos.push(p[0], p[1], p[2]); nor.push(nx/len, ny/len, nz/len); });
+      });
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      return g;
+    }
+    function dieGeometry(sides){
+      switch(sides){
+        case 4: return new THREE.TetrahedronGeometry(1.12);
+        case 6: return new THREE.RoundedBoxGeometry(1.5, 1.5, 1.5, 4, 0.16);
+        case 8: return new THREE.OctahedronGeometry(1.08);
+        case 10: case 100: return d10Geometry();
+        case 12: return new THREE.DodecahedronGeometry(1.02);
+        case 20: return new THREE.IcosahedronGeometry(1.05);
+      }
+      return new THREE.IcosahedronGeometry(1.05);
+    }
+    function numberSprite(num){
+      var cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+      var ctx = cv.getContext('2d');
+      ctx.font = '700 ' + (num >= 100 ? 104 : (num >= 10 ? 132 : 160)) + 'px "Chakra Petch", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(num), 128, 134);
+      var tex = new THREE.CanvasTexture(cv);
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      sp.scale.set(1.05, 1.05, 1);
+      sp.position.set(0, 0, 1.3);
+      return sp;
+    }
+    function initDice3D(){
+      if(!window.THREE || window.__dice3d) return;
+      window.__dice3d = [];
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      DICE.forEach(function(d, i){
+        var card = document.getElementById('die' + i);
+        if(!card){ window.__dice3d.push(null); return; }
+        var shape = card.querySelector('.shape');
+        try{
+          var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(112, 112, false);
+          var scene = new THREE.Scene();
+          var camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
+          camera.position.set(0, 0.4, 3.6);
+          camera.lookAt(0, 0, 0);
+          scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+          var key = new THREE.DirectionalLight(0xfff2d8, 2.2); key.position.set(2.5, 3.5, 3); scene.add(key);
+          var rim = new THREE.DirectionalLight(0xe6a93e, 1.1); rim.position.set(-3, -1.5, -2.5); scene.add(rim);
+          var geo = dieGeometry(d.sides);
+          var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color(d.color), roughness: 0.32, metalness: 0.08, flatShading: true }));
+          var group = new THREE.Group();
+          group.add(mesh);
+          group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 12), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28 })));
+          group.rotation.set(0.5 + i * 0.3, i * 0.8, 0.12);
+          scene.add(group);
+          var sprite = numberSprite(d.sides);
+          scene.add(sprite);
+          shape.innerHTML = '';
+          shape.appendChild(renderer.domElement);
+          window.__dice3d.push({ renderer: renderer, scene: scene, camera: camera, group: group, sprite: sprite,
+            spin: 0, vx: 0, vy: 0, phase: Math.random() * 6.28,
+            roll: function(){ this.spin = 1; this.vx = 14 + Math.random() * 10; this.vy = 16 + Math.random() * 12; this.sprite.visible = false; },
+            setNumber: function(n){
+              var parent = this.sprite.parent;
+              if(parent) parent.remove(this.sprite);
+              this.sprite.material.map.dispose(); this.sprite.material.dispose();
+              this.sprite = numberSprite(n); this.sprite.visible = true;
+              if(parent) parent.add(this.sprite);
+            } });
+        }catch(e){ window.__dice3d.push(null); }
+      });
+      var last = performance.now();
+      function loop(now){
+        requestAnimationFrame(loop);
+        var dt = Math.min(0.05, (now - last) / 1000); last = now;
+        var tab = document.getElementById('tab-dados');
+        if(!tab || !tab.classList.contains('active') || document.hidden) return;
+        var t = now / 1000;
+        window.__dice3d.forEach(function(st){
+          if(!st) return;
+          if(st.spin > 0){
+            st.spin = Math.max(0, st.spin - dt / 0.92);
+            var k = st.spin;
+            st.group.rotation.x += st.vx * k * dt * 3.2;
+            st.group.rotation.y += st.vy * k * dt * 3.2;
+            var s = 1 + Math.sin(k * Math.PI) * 0.10;
+            st.group.scale.set(s, s, s);
+            if(st.spin === 0) st.group.scale.set(1, 1, 1);
+          } else if(!reduced){
+            st.group.rotation.y += dt * 0.45;
+            st.group.rotation.x = 0.5 + Math.sin(t * 0.7 + st.phase) * 0.16;
+          }
+          st.renderer.render(st.scene, st.camera);
+        });
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* ================= FICHA ================= */
+    function classData(c){ return c && c.cls && CLASSES[c.cls] ? CLASSES[c.cls] : null; }
+    function saveProfs(c){ var cd = classData(c); return cd ? cd.saves : []; }
+    function renderFicha(){
+      var root = document.getElementById('fichaRoot');
+      var c = char();
+      if(!c){
+        root.innerHTML = '<div class="empty"><div class="big">Nenhum personagem ainda</div>'
+          + 'Esta versão começa vazia: crie o seu primeiro personagem e ele fica salvo neste aparelho.<br><br>'
+          + '<button class="btn goldbtn" onclick="createChar()">Criar personagem</button></div>';
+        return;
+      }
+      var cd = classData(c);
+      var pb = profBonus(c.level);
+      var opts = state.chars.map(function(x){ return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name || 'Sem nome') + (x.cls ? ' · ' + esc(x.cls) + ' ' + x.level : '') + '</option>'; }).join('');
+      var classOpts = '<option value="">— Classe —</option>' + Object.keys(CLASSES).map(function(k){ return '<option' + (c.cls === k ? ' selected' : '') + '>' + k + '</option>'; }).join('');
+      var h = '';
+      h += '<div class="charbar"><select aria-label="Personagem atual" onchange="setActive(this.value)">' + opts + '</select>'
+        + '<button class="btn" onclick="createChar()">+ Novo</button>'
+        + '<button class="btn danger" onclick="buryPrompt(\'' + c.id + '\')">Excluir</button></div>';
+
+      /* cabeçalho */
+      h += '<div class="panel"><h2>Ficha de Personagem</h2><div class="grid3">'
+        + fld('Nome','name', c.name, 'text')
+        + '<div><label class="flabel">Classe</label><select onchange="updChar(\'cls\', this.value)">' + classOpts + '</select></div>'
+        + fldNum('Nível','level', c.level, 1, 20)
+        + fld('Raça','race', c.race, 'text')
+        + fld('Alinhamento','align', c.align, 'text')
+        + fld('Antecedente','bg', c.bg, 'text')
+        + fldNum('XP','xp', c.xp, 0, 999999999)
+        + '</div></div>';
+
+      /* atributos */
+      h += '<div class="panel"><h2>Atributos</h2><div class="attrs">';
+      ATTRS.forEach(function(a){
+        h += '<div class="attr"><div class="an">' + ATTR_NAMES[a].toUpperCase() + '</div>'
+          + '<input type="number" min="1" max="30" value="' + c.attrs[a] + '" aria-label="' + ATTR_NAMES[a] + '" onchange="updAttr(\'' + a + '\', this.value)" />'
+          + '<div><span class="mod">' + fmtMod(mod(c.attrs[a])) + '</span></div></div>';
+      });
+      h += '</div></div>';
+
+      /* faixa de estatísticas */
+      var init = mod(c.attrs.DES);
+      h += '<div class="panel"><div class="stat-strip">'
+        + '<div class="statbox"><div class="sl">Classe de Armadura</div><div class="shield-wrap">'
+        + '<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M50 3 L92 14 V52 C92 82 74 98 50 107 C26 98 8 82 8 52 V14 Z" fill="#3a2a10" stroke="#e6a93e" stroke-width="3"/></svg>'
+        + '<input type="number" min="0" max="40" value="' + c.ca + '" aria-label="Classe de Armadura" onchange="updCharNum(\'ca\', this.value)" /></div></div>'
+        + '<div class="statbox"><div class="sl">PV Máximo</div><input type="number" min="1" max="999" value="' + c.hpMax + '" aria-label="PV máximo" onchange="updHpMax(this.value)" /><div class="tiny muted">vitalidade</div></div>'
+        + '<div class="statbox"><div class="sl">Iniciativa</div><div class="sv">' + fmtMod(init) + '</div><div class="tiny muted">pela Destreza</div></div>'
+        + '<div class="statbox"><div class="sl">Deslocamento</div><input type="number" min="0" max="60" step="1.5" value="' + c.speed + '" aria-lab
