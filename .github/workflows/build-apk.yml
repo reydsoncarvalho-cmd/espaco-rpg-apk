@@ -1,15 +1,3 @@
-# Build GRATUITO do APK via GitHub Actions — sem Android Studio / SDK local.
-# O APK (debug) sai como artefato do workflow, pronto para baixar e mandar via MediaFire.
-# NÃO requer conta paga, NÃO requer Play Store. Debug APK já vem assinado com
-# chave de debug — serve para testar com os amigos.
-#
-# CORREÇÃO (2026-12-10): o run #1 falhou no passo "npx cap add android" em 1 segundo.
-# Causa mais provável: o `npx cap` pode resolver o nome "cap" para outro pacote
-# do npm (existe um pacote chamado "cap", diferente do Capacitor), em vez de usar
-# o binário local instalado pelo `npm ci`. A correção usa o binário local
-# (./node_modules/.bin/cap) diretamente, verifica que o www/index.html existe
-# depois de remontado e, se o `cap add` falhar de novo, imprime o diagnóstico
-# no log em vez de falhar sem explicar.
 name: Build Android APK (debug)
 on:
   push:
