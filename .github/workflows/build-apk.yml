@@ -1,10 +1,15 @@
 # Build GRATUITO do APK via GitHub Actions — sem Android Studio / SDK local.
-# Como usar: subir este projeto num repositório GitHub, dar push na branch main.
 # O APK (debug) sai como artefato do workflow, pronto para baixar e mandar via MediaFire.
 # NÃO requer conta paga, NÃO requer Play Store. Debug APK já vem assinado com
-# chave de debug — serve para testar com os amigos. APK de lançamento (release),
-# com keystore própria, é um passo separado e precisa da decisão do Reydson
-# sobre a chave (guardar o keystore: sem ele não dá para atualizar o app depois).
+# chave de debug — serve para testar com os amigos.
+#
+# CORREÇÃO (2026-12-10): o run #1 falhou no passo "npx cap add android" em 1 segundo.
+# Causa mais provável: o `npx cap` pode resolver o nome "cap" para outro pacote
+# do npm (existe um pacote chamado "cap", diferente do Capacitor), em vez de usar
+# o binário local instalado pelo `npm ci`. A correção usa o binário local
+# (./node_modules/.bin/cap) diretamente, verifica que o www/index.html existe
+# depois de remontado e, se o `cap add` falhar de novo, imprime o diagnóstico
+# no log em vez de falhar sem explicar.
 name: Build Android APK (debug)
 on:
   push:
@@ -21,13 +26,38 @@ jobs:
         run: |
           cat www/.parts/p* > www/index.html
           rm -rf www/.parts
+          echo "== www/ depois de remontar =="
+          ls -la www/
+          test -s www/index.html || { echo "ERRO: www/index.html não existe ou está vazio!"; exit 1; }
+          echo "index.html OK: $(wc -c < www/index.html) bytes"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci
-      # O projeto Android não é enviado ao repo (contém binários); regenerá-lo aqui.
-      - run: npx cap add android
-      - run: npx cap sync android
+      - name: Instalar dependências
+        run: |
+          node --version
+          npm --version
+          npm ci
+          ls node_modules/.bin/cap
+      # O projeto Android não é enviado ao repo (contém binários); criá-lo aqui.
+      # Usa o binário local do Capacitor e NÃO o `npx`, para não baixar por engano
+      # outro pacote chamado "cap" do npm. Se a pasta android/ já existir,
+      # pula o `add` e vai direto para o `sync`.
+      - name: Criar projeto Android
+        run: |
+          if [ -d android ]; then
+            echo "android/ já existe, pulando cap add"
+          else
+            ./node_modules/.bin/cap add android || {
+              echo "=== cap add FALHOU — diagnóstico ==="
+              node --version
+              npm ls @capacitor/cli @capacitor/android || true
+              ls -la www/
+              ls -la
+              exit 1
+            }
+          fi
+      - run: ./node_modules/.bin/cap sync android
       - uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
