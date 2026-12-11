@@ -1,0 +1,1146 @@
+urrent();
+      });
+      bindDiceHold(big, function(){ openDiceCustom(DICE[diceSel.idx].sides); });
+      big.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); rollCurrent(); }
+        else if(e.key === 'c' || e.key === 'C'){ e.preventDefault(); openDiceCustom(DICE[diceSel.idx].sides); }
+      });
+      document.getElementById('qtyMinus').addEventListener('click', function(){ diceSel.qty = Math.max(1, diceSel.qty - 1); document.getElementById('qtyVal').textContent = diceSel.qty; });
+      document.getElementById('qtyPlus').addEventListener('click', function(){ diceSel.qty = Math.min(20, diceSel.qty + 1); document.getElementById('qtyVal').textContent = diceSel.qty; });
+      document.getElementById('modMinus').addEventListener('click', function(){ diceSel.mod = Math.max(-20, diceSel.mod - 1); document.getElementById('modVal').textContent = diceSel.mod === 0 ? '0' : fmtMod(diceSel.mod); });
+      document.getElementById('modPlus').addEventListener('click', function(){ diceSel.mod = Math.min(20, diceSel.mod + 1); document.getElementById('modVal').textContent = diceSel.mod === 0 ? '0' : fmtMod(diceSel.mod); });
+      var segBtns = document.querySelectorAll('#modeSeg button');
+      for(var j = 0; j < segBtns.length; j++) segBtns[j].addEventListener('click', function(){
+        diceSel.mode = this.getAttribute('data-mode');
+        var all = document.querySelectorAll('#modeSeg button');
+        for(var k = 0; k < all.length; k++) all[k].classList.toggle('on', all[k] === this);
+      });
+      document.getElementById('clearHist').addEventListener('click', function(){ state.history = []; save(); renderHist(); });
+      selectDie(diceSel.idx);
+      initDice3D();
+    }
+    /* ================= Easter eggs do D20 =================
+       Regra normal: caiu 1 natural, 1 chance em 100 de a criatura
+       surgir atrás do dado rindo da sua cara (com risada). Caiu 20
+       natural, 1 chance em 100 de a Valquíria descer atrás do dado
+       num cilindro de luz dourada (com coro celestial). */
+    /* A criatura: olho central e talos de Beholder, chifres (um
+       quebrado), asas, garras e rabo de diabrete — bem feia, rindo.
+       O mesmo desenho vai atrás do dado grande e do D20 rápido;
+       o sufixo separa os ids dos gradientes de cada cópia. */
+    function eggCreatureSVG(s){
+      return '<svg viewBox="0 0 400 360" aria-hidden="true">'
+      + '<defs>'
+      + '<radialGradient id="eggSkin' + s + '" cx="35%" cy="28%" r="85%">'
+      + '<stop offset="0%" stop-color="#a34a7d"/><stop offset="55%" stop-color="#7a2d5e"/><stop offset="100%" stop-color="#4c183d"/></radialGradient>'
+      + '<radialGradient id="eggWing' + s + '" cx="50%" cy="20%" r="90%">'
+      + '<stop offset="0%" stop-color="#6e2447"/><stop offset="100%" stop-color="#2e0f26"/></radialGradient>'
+      + '<radialGradient id="eggEye' + s + '" cx="42%" cy="38%" r="75%">'
+      + '<stop offset="0%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#e0b95c"/></radialGradient>'
+      + '<radialGradient id="eggGlow' + s + '" cx="50%" cy="50%" r="50%">'
+      + '<stop offset="0%" stop-color="#d84b3a" stop-opacity=".42"/><stop offset="65%" stop-color="#7a2d5e" stop-opacity=".22"/><stop offset="100%" stop-color="#7a2d5e" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<ellipse cx="200" cy="152" rx="192" ry="150" fill="url(#eggGlow' + s + ')"/>'
+      + '<g fill="#ff9a3c">'
+      + '<circle class="egg-ember" cx="46" cy="196" r="4"/><circle class="egg-ember" style="animation-delay:.3s" cx="70" cy="110" r="3"/>'
+      + '<circle class="egg-ember" style="animation-delay:.6s" cx="352" cy="188" r="4"/><circle class="egg-ember" style="animation-delay:.15s" cx="332" cy="102" r="3"/>'
+      + '<circle class="egg-ember" style="animation-delay:.45s" cx="118" cy="262" r="3"/><circle class="egg-ember" style="animation-delay:.75s" cx="292" cy="268" r="3"/></g>'
+      /* asas de morcego */
+      + '<g class="egg-wing-l"><path d="M158,148 C110,96 62,66 16,58 C34,92 36,112 26,138 C48,132 58,140 54,168 C76,156 88,164 90,194 C112,176 132,182 146,210 C152,186 154,166 158,148 Z" fill="url(#eggWing' + s + ')" stroke="#24081e" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M156,150 C116,108 70,80 22,62 M150,178 C112,150 76,138 34,136 M146,204 C118,184 96,178 66,176" fill="none" stroke="rgba(0,0,0,.38)" stroke-width="3"/></g>'
+      + '<g class="egg-wing-r"><path d="M242,148 C290,96 338,66 384,58 C366,92 364,112 374,138 C352,132 342,140 346,168 C324,156 312,164 310,194 C288,176 268,182 254,210 C248,186 246,166 242,148 Z" fill="url(#eggWing' + s + ')" stroke="#24081e" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M244,150 C284,108 330,80 378,62 M250,178 C288,150 324,138 366,136 M254,204 C282,184 304,178 334,176" fill="none" stroke="rgba(0,0,0,.38)" stroke-width="3"/></g>'
+      /* rabo com ponta de pá */
+      + '<g class="egg-tail"><path d="M272,248 C322,258 348,282 344,312" fill="none" stroke="#6d2756" stroke-width="13" stroke-linecap="round"/>'
+      + '<polygon points="344,298 324,332 344,322 364,334" fill="#8e2f4f" stroke="#33102a" stroke-width="3" stroke-linejoin="round"/></g>'
+      /* talos com olhos (um com a pálpebra caída) */
+      + '<g class="egg-stalk"><path d="M150,62 C124,46 106,40 92,42" fill="none" stroke="#5f2149" stroke-width="10" stroke-linecap="round"/>'
+      + '<circle cx="86" cy="42" r="15" fill="#f6e7b8" stroke="#33102a" stroke-width="3"/><circle cx="86" cy="46" r="7" fill="#d84b3a"/><circle cx="86" cy="47" r="3.4" fill="#14060a"/><circle cx="82" cy="38" r="2.4" fill="#fff"/></g>'
+      + '<g class="egg-stalk" style="animation-delay:.25s"><path d="M176,46 C164,32 156,26 148,22" fill="none" stroke="#5f2149" stroke-width="9" stroke-linecap="round"/>'
+      + '<circle cx="143" cy="20" r="12" fill="#f6e7b8" stroke="#33102a" stroke-width="3"/><circle cx="143" cy="23" r="5.6" fill="#7fc25e"/><circle cx="143" cy="24" r="2.8" fill="#14060a"/><circle cx="140" cy="16" r="2" fill="#fff"/></g>'
+      + '<g class="egg-stalk" style="animation-delay:.5s"><path d="M204,42 C204,30 206,22 212,17" fill="none" stroke="#5f2149" stroke-width="9" stroke-linecap="round"/>'
+      + '<circle cx="215" cy="15" r="11" fill="#f6e7b8" stroke="#33102a" stroke-width="3"/><circle cx="215" cy="18" r="5.2" fill="#e6a93e"/><circle cx="215" cy="19" r="2.6" fill="#14060a"/><circle cx="212" cy="11" r="1.8" fill="#fff"/></g>'
+      + '<g class="egg-stalk" style="animation-delay:.15s"><path d="M232,48 C246,34 256,27 268,25" fill="none" stroke="#5f2149" stroke-width="9" stroke-linecap="round"/>'
+      + '<circle cx="273" cy="24" r="13" fill="#f6e7b8" stroke="#33102a" stroke-width="3"/><circle cx="273" cy="27" r="6" fill="#9b59d0"/><circle cx="273" cy="28" r="3" fill="#14060a"/>'
+      + '<path d="M260,22 Q273,8 286,22 Q273,16 260,22 Z" fill="#7a2d5e"/></g>'
+      + '<g class="egg-stalk" style="animation-delay:.4s"><path d="M254,64 C282,52 300,50 314,55" fill="none" stroke="#5f2149" stroke-width="10" stroke-linecap="round"/>'
+      + '<circle cx="320" cy="56" r="16" fill="#f6e7b8" stroke="#33102a" stroke-width="3"/><circle cx="316" cy="60" r="7.4" fill="#3fa7d6"/><circle cx="316" cy="61" r="3.6" fill="#14060a"/><circle cx="312" cy="52" r="2.6" fill="#fff"/></g>'
+      /* orelhas pontudas de diabrete */
+      + '<path d="M116,96 L58,72 L78,124 L104,142 Z" fill="#6d2756" stroke="#33102a" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M104,102 L74,88 L86,120 Z" fill="#c65b7a"/>'
+      + '<path d="M284,96 L342,72 L322,124 L296,142 Z" fill="#6d2756" stroke="#33102a" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M296,102 L326,88 L314,120 Z" fill="#c65b7a"/>'
+      /* chifres: um inteiro, um quebrado */
+      + '<path d="M142,64 C112,46 94,26 90,2 C116,16 140,30 156,52 C150,60 146,64 142,64 Z" fill="#e3d3a8" stroke="#8a7648" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M118,34 C128,40 136,46 144,54 M104,18 C116,26 126,34 134,42" fill="none" stroke="#b8a67e" stroke-width="3"/>'
+      + '<path d="M258,64 C282,48 296,34 300,16 L313,29 L302,31 L315,44 C300,56 282,64 268,68 C262,66 258,64 258,64 Z" fill="#d8c493" stroke="#8a7648" stroke-width="3" stroke-linejoin="round"/>'
+      + '<g fill="#2e1230"><polygon points="176,46 188,14 198,44"/><polygon points="198,42 214,12 222,44"/><polygon points="158,52 164,24 178,46"/></g>'
+      /* corpo inchado atrás do dado */
+      + '<ellipse cx="200" cy="214" rx="104" ry="86" fill="#5f2149" stroke="#33102a" stroke-width="3"/>'
+      + '<ellipse cx="200" cy="240" rx="62" ry="52" fill="#8a3a68" opacity=".75"/>'
+      /* braços com garras segurando as laterais do dado */
+      + '<g class="egg-claw-l"><path d="M112,202 C92,214 84,232 90,252" fill="none" stroke="#6d2756" stroke-width="17" stroke-linecap="round"/>'
+      + '<circle cx="94" cy="254" r="15" fill="#7a2d5e" stroke="#33102a" stroke-width="3"/>'
+      + '<path d="M86,264 C78,276 76,286 80,296 M98,268 C94,282 94,292 100,300 M108,260 C108,274 112,284 120,290" fill="none" stroke="#e3d3a8" stroke-width="6" stroke-linecap="round"/></g>'
+      + '<g class="egg-claw-r"><path d="M288,202 C308,214 316,232 310,252" fill="none" stroke="#6d2756" stroke-width="17" stroke-linecap="round"/>'
+      + '<circle cx="306" cy="254" r="15" fill="#7a2d5e" stroke="#33102a" stroke-width="3"/>'
+      + '<path d="M314,264 C322,276 324,286 320,296 M302,268 C306,282 306,292 300,300 M292,260 C292,274 288,284 280,290" fill="none" stroke="#e3d3a8" stroke-width="6" stroke-linecap="round"/></g>'
+      /* cabeça redonda de Beholder */
+      + '<ellipse cx="200" cy="118" rx="94" ry="82" fill="url(#eggSkin' + s + ')" stroke="#33102a" stroke-width="3.5"/>'
+      + '<g fill="#5f2149" stroke="rgba(0,0,0,.3)"><circle cx="128" cy="92" r="7"/><circle cx="140" cy="130" r="5"/><circle cx="272" cy="86" r="8"/><circle cx="284" cy="124" r="5"/><circle cx="166" cy="54" r="5"/></g>'
+      + '<g fill="#c98aae"><circle cx="126" cy="90" r="2"/><circle cx="270" cy="84" r="2.4"/><circle cx="164" cy="52" r="1.6"/></g>'
+      + '<path d="M258,64 L277,92 M264,72 L272,70 M269,82 L277,80" stroke="#e8b4a0" stroke-width="3" stroke-linecap="round"/>'
+      /* sobrancelha franzida de tanto rir */
+      + '<path d="M154,82 Q176,64 197,79 M203,79 Q224,64 246,82" fill="none" stroke="#33102a" stroke-width="9" stroke-linecap="round"/>'
+      /* olho central */
+      + '<ellipse cx="200" cy="103" rx="36" ry="31" fill="url(#eggEye' + s + ')" stroke="#33102a" stroke-width="3.5"/>'
+      + '<path d="M168,92 C178,96 182,100 186,104 M232,90 C224,95 220,99 216,103 M172,118 C180,114 184,111 188,108" fill="none" stroke="#c22e2e" stroke-width="1.8" opacity=".7"/>'
+      + '<g class="egg-pupil"><circle cx="200" cy="105" r="16" fill="#c22e2e" stroke="#6e0f16" stroke-width="2.5"/>'
+      + '<ellipse cx="200" cy="105" rx="5" ry="11" fill="#14060a"/><circle cx="194" cy="97" r="4" fill="#fff" opacity=".9"/></g>'
+      + '<path d="M164,101 Q200,66 236,101 Q200,84 164,101 Z" fill="#7a2d5e"/>'
+      /* narinas e rugas */
+      + '<ellipse cx="188" cy="139" rx="5" ry="3.4" fill="#33102a" transform="rotate(-14 188 139)"/>'
+      + '<ellipse cx="212" cy="139" rx="5" ry="3.4" fill="#33102a" transform="rotate(14 212 139)"/>'
+      + '<path d="M102,136 Q94,152 104,168 M298,136 Q306,152 296,168" fill="none" stroke="#33102a" stroke-width="3.5" stroke-linecap="round"/>'
+      /* bocarra rindo: presas, dente de ouro, língua de fora e baba */
+      + '<path d="M108,146 Q200,226 292,146 Q200,184 108,146 Z" fill="#38060e" stroke="#24040a" stroke-width="3" stroke-linejoin="round"/>'
+      + '<g class="egg-jaw">'
+      + '<path d="M150,184 Q200,208 252,182 Q246,204 214,210 Q172,212 150,184 Z" fill="#b13a5e"/>'
+      + '<path d="M266,156 Q302,166 294,194 Q276,198 262,176 Z" fill="#c44a6e" stroke="#7c2440" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<g fill="#e9dcbc" stroke="#b8a67e" stroke-width="1.6">'
+      + '<polygon points="150,198 161,200 154,182"/><polygon points="186,206 197,207 191,190"/><polygon points="224,202 235,199 229,184"/></g></g>'
+      + '<g fill="#f3e9d2" stroke="#b8a67e" stroke-width="1.8" stroke-linejoin="round">'
+      + '<polygon points="126,151 141,153 132,183"/><polygon points="158,161 171,163 163,189"/>'
+      + '<polygon points="232,163 245,161 239,191"/><polygon points="261,153 277,151 268,187"/></g>'
+      + '<polygon points="195,166 210,166 208,185 197,185" fill="#e6a93e" stroke="#a87a22" stroke-width="1.8" stroke-linejoin="round"/>'
+      + '<path d="M116,158 C112,182 114,198 118,214" fill="none" stroke="#bfe3d8" stroke-width="5" stroke-linecap="round" opacity=".85"/>'
+      + '<ellipse cx="118" cy="223" rx="6" ry="9" fill="#bfe3d8" opacity=".9"/>'
+      + '</svg><div class="egg-bubble">HA HA HA!</div>';
+    }
+    document.getElementById('eggCreature').innerHTML = eggCreatureSVG('Big');
+    document.getElementById('eggCreatureFloat').innerHTML = eggCreatureSVG('Float');
+    var eggHideTimer = null;
+    function showDemonEgg(source){
+      hideValkEgg();
+      var big = document.getElementById('eggCreature');
+      var flt = document.getElementById('eggCreatureFloat');
+      var el = source === 'float' ? flt : big;
+      var other = source === 'float' ? big : flt;
+      other.classList.remove('show', 'leaving');
+      document.getElementById('diceStage').classList.toggle('egg-on', source !== 'float');
+      el.classList.remove('show', 'leaving');
+      void el.offsetWidth;
+      el.classList.add('show');
+      sndDemonLaugh();
+      clearTimeout(eggHideTimer);
+      eggHideTimer = setTimeout(hideDemonEgg, 4600);
+    }
+    function hideDemonEgg(){
+      clearTimeout(eggHideTimer);
+      document.getElementById('diceStage').classList.remove('egg-on');
+      ['eggCreature', 'eggCreatureFloat'].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el && el.classList.contains('show') && !el.classList.contains('leaving')){
+          el.classList.add('leaving');
+          setTimeout(function(){ if(el.classList.contains('leaving')) el.classList.remove('show', 'leaving'); }, 380);
+        }
+      });
+    }
+    /* A Valquíria: cilindro de luz dourada vindo de cima, asas
+       abertas, auréola, lança, penas douradas caindo e brilhos.
+       O mesmo desenho vai atrás do dado grande e do D20 rápido;
+       o sufixo separa os ids dos gradientes de cada cópia. */
+    function eggValkSVG(s){
+      function feather(x, y, rot, scale, delay, fill){
+        return '<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ') scale(' + scale + ')">'
+          + '<g class="valk-feather" style="animation-delay:' + delay + 's">'
+          + '<path d="M0,-17 C11,-7 11,9 0,19 C-11,9 -11,-7 0,-17 Z" fill="' + fill + '" stroke="rgba(168,122,34,.55)" stroke-width="1.4"/>'
+          + '<path d="M0,-15 L0,17 M0,-6 L6,-10 M0,2 L7,-2 M0,-6 L-6,-10 M0,2 L-7,-2" stroke="rgba(168,122,34,.6)" stroke-width="1.3" fill="none"/>'
+          + '</g></g>';
+      }
+      function spark(x, y, scale, delay){
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + scale + ')">'
+          + '<g class="valk-spark" style="animation-delay:' + delay + 's">'
+          + '<path d="M0,-15 L3.5,-3.5 L15,0 L3.5,3.5 L0,15 L-3.5,3.5 L-15,0 L-3.5,-3.5 Z" fill="#ffe9a8"/>'
+          + '</g></g>';
+      }
+      return '<svg viewBox="0 0 400 420" aria-hidden="true">'
+      + '<defs>'
+      + '<linearGradient id="valkBeam' + s + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="45%" stop-color="#ffd968" stop-opacity=".5"/><stop offset="100%" stop-color="#ffb52e" stop-opacity=".14"/></linearGradient>'
+      + '<radialGradient id="valkGlow' + s + '" cx="50%" cy="50%" r="50%">'
+      + '<stop offset="0%" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="60%" stop-color="#ffcf5e" stop-opacity=".22"/><stop offset="100%" stop-color="#ffcf5e" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="valkWing' + s + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#fff3d0"/><stop offset="55%" stop-color="#eec97e"/><stop offset="100%" stop-color="#c79a3e"/></linearGradient>'
+      + '<linearGradient id="valkGold' + s + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#ffe9a8"/><stop offset="55%" stop-color="#e6a93e"/><stop offset="100%" stop-color="#a87a22"/></linearGradient>'
+      + '<linearGradient id="valkArmor' + s + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#fdf6e0"/><stop offset="50%" stop-color="#e8cf96"/><stop offset="100%" stop-color="#b98c3e"/></linearGradient>'
+      + '<linearGradient id="valkHair' + s + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#ffe9a8"/><stop offset="60%" stop-color="#eab54e"/><stop offset="100%" stop-color="#b97f24"/></linearGradient>'
+      + '<linearGradient id="valkDress' + s + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#fffdf4"/><stop offset="100%" stop-color="#eed9a4"/></linearGradient>'
+      + '</defs>'
+      /* cilindro de luz dourada vindo de cima */
+      + '<g class="valk-beam">'
+      + '<polygon points="146,-6 254,-6 292,392 108,392" fill="url(#valkBeam' + s + ')"/>'
+      + '<polygon points="174,-6 226,-6 252,392 148,392" fill="url(#valkBeam' + s + ')" opacity=".75"/>'
+      + '<path d="M162,0 L138,392 M200,0 L200,392 M238,0 L262,392" stroke="rgba(255,246,216,.5)" stroke-width="3"/>'
+      + '<ellipse cx="200" cy="390" rx="128" ry="24" fill="#ffcf5e" opacity=".32"/>'
+      + '<ellipse cx="200" cy="390" rx="76" ry="14" fill="#fff0c0" opacity=".4"/></g>'
+      + '<ellipse cx="200" cy="168" rx="196" ry="164" fill="url(#valkGlow' + s + ')"/>'
+      /* raios girando devagar atrás da cabeça */
+      + '<g class="valk-rays" stroke="#ffd968" stroke-width="6" stroke-linecap="round" opacity=".4">'
+      + '<path d="M200,30 L200,62 M200,174 L200,206 M112,118 L144,118 M256,118 L288,118"/>'
+      + '<path d="M138,56 L160,78 M240,158 L262,180 M262,56 L240,78 M160,158 L138,180"/></g>'
+      /* asas abertas, camadas de penas */
+      + '<g class="valk-wing-l">'
+      + '<path d="M190,156 C132,92 72,54 12,44 C36,76 42,96 30,120 C56,108 70,118 64,144 C90,130 106,142 102,170 C128,154 146,168 148,198 C162,178 178,168 190,172 Z" fill="url(#valkWing' + s + ')" stroke="#c79a3e" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M186,168 C140,124 96,98 44,84 M182,186 C144,152 108,134 62,126 M180,202 C150,176 122,164 88,160" fill="none" stroke="rgba(168,122,34,.5)" stroke-width="3"/>'
+      + '<path d="M188,196 C150,168 112,156 76,158 C96,176 102,192 96,212 C118,198 134,206 138,228 C152,212 172,204 188,208 Z" fill="url(#valkWing' + s + ')" stroke="#c79a3e" stroke-width="2.5" stroke-linejoin="round" opacity=".92"/></g>'
+      + '<g class="valk-wing-r">'
+      + '<path d="M210,156 C268,92 328,54 388,44 C364,76 358,96 370,120 C344,108 330,118 336,144 C310,130 294,142 298,170 C272,154 254,168 252,198 C238,178 222,168 210,172 Z" fill="url(#valkWing' + s + ')" stroke="#c79a3e" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M214,168 C260,124 304,98 356,84 M218,186 C256,152 292,134 338,126 M220,202 C250,176 278,164 314,160" fill="none" stroke="rgba(168,122,34,.5)" stroke-width="3"/>'
+      + '<path d="M212,196 C250,168 288,156 324,158 C304,176 298,192 304,212 C282,198 266,206 262,228 C248,212 228,204 212,208 Z" fill="url(#valkWing' + s + ')" stroke="#c79a3e" stroke-width="2.5" stroke-linejoin="round" opacity=".92"/></g>'
+      /* lança na mão direita */
+      + '<path d="M308,88 L324,330" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>'
+      + '<polygon points="308,34 322,90 294,90" fill="url(#valkGold' + s + ')" stroke="#a87a22" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M308,44 L310,86" stroke="rgba(255,255,255,.65)" stroke-width="2.5"/>'
+      + '<path d="M300,92 Q282,112 288,136 Q300,120 306,104 Q312,124 324,134 Q326,108 314,92 Z" fill="#c2402f"/>'
+      /* cabelo dourado fluindo atrás dos ombros */
+      + '<path d="M200,60 C156,60 140,96 148,140 C136,178 146,216 130,252 C154,240 164,254 160,278 C182,254 218,254 240,278 C236,254 246,240 270,252 C254,216 264,178 252,140 C260,96 244,60 200,60 Z" fill="url(#valkHair' + s + ')" stroke="#a87a22" stroke-width="2.5" stroke-linejoin="round"/>'
+      /* vestido fluindo (atrás do dado) */
+      + '<path d="M150,240 Q200,264 250,240 L284,366 Q200,398 116,366 Z" fill="url(#valkDress' + s + ')" stroke="#c79a3e" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M172,258 L158,362 M200,264 L200,374 M228,258 L242,362" stroke="rgba(168,122,34,.45)" stroke-width="3" fill="none"/>'
+      + '<path d="M124,356 Q200,388 276,356" fill="none" stroke="url(#valkGold' + s + ')" stroke-width="6"/>'
+      /* braço esquerdo erguido em bênção */
+      + '<path d="M160,184 C140,168 126,152 118,134" fill="none" stroke="#f2c9a4" stroke-width="16" stroke-linecap="round"/>'
+      + '<path d="M146,170 C136,160 128,150 123,141" fill="none" stroke="url(#valkGold' + s + ')" stroke-width="19" stroke-linecap="round"/>'
+      + '<circle cx="116" cy="128" r="11" fill="#f2c9a4"/>'
+      + '<path d="M108,120 L102,106 M116,117 L115,102 M124,120 L129,106" stroke="#f2c9a4" stroke-width="5" stroke-linecap="round"/>'
+      /* braço direito segurando a lança */
+      + '<path d="M240,184 C268,200 292,216 312,232" fill="none" stroke="#f2c9a4" stroke-width="16" stroke-linecap="round"/>'
+      + '<path d="M262,198 C278,208 292,218 302,226" fill="none" stroke="url(#valkGold' + s + ')" stroke-width="19" stroke-linecap="round"/>'
+      /* torso: armadura dourada */
+      + '<path d="M186,146 L214,146 L212,168 Q200,174 188,168 Z" fill="#f2c9a4"/>'
+      + '<path d="M156,170 Q200,152 244,170 L254,240 Q200,266 146,240 Z" fill="url(#valkArmor' + s + ')" stroke="#a87a22" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M162,196 Q182,214 198,200 M238,196 Q218,214 202,200" fill="none" stroke="rgba(168,122,34,.6)" stroke-width="3"/>'
+      + '<path d="M200,176 L200,246 M156,224 Q200,244 244,224" fill="none" stroke="rgba(168,122,34,.5)" stroke-width="3"/>'
+      + '<polygon points="200,188 212,204 200,222 188,204" fill="#7fd4e6" stroke="#a87a22" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M148,238 Q200,262 252,238 L254,252 Q200,278 146,252 Z" fill="url(#valkGold' + s + ')" stroke="#a87a22" stroke-width="2"/>'
+      /* ombreiras */
+      + '<path d="M128,186 Q132,156 164,160 Q172,182 156,196 Q138,198 128,186 Z" fill="url(#valkGold' + s + ')" stroke="#a87a22" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M272,186 Q268,156 236,160 Q228,182 244,196 Q262,198 272,186 Z" fill="url(#valkGold' + s + ')" stroke="#a87a22" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<circle cx="316" cy="234" r="11" fill="#f2c9a4"/>'
+      + '<path d="M308,228 Q316,222 324,230 M308,238 Q316,232 324,240" stroke="#d99e73" stroke-width="2.5" fill="none"/>'
+      /* rosto sereno */
+      + '<ellipse cx="200" cy="112" rx="34" ry="41" fill="#f6d2ac" stroke="rgba(168,122,34,.45)" stroke-width="2"/>'
+      + '<path d="M166,104 C160,140 164,172 154,198 C172,184 176,150 174,118 Z" fill="url(#valkHair' + s + ')"/>'
+      + '<path d="M234,104 C240,140 236,172 246,198 C228,184 224,150 226,118 Z" fill="url(#valkHair' + s + ')"/>'
+      + '<ellipse cx="178" cy="130" rx="8" ry="5" fill="#e89a8a" opacity=".55"/>'
+      + '<ellipse cx="222" cy="130" rx="8" ry="5" fill="#e89a8a" opacity=".55"/>'
+      + '<path d="M176,108 Q186,103 194,108 M206,108 Q214,103 224,108" fill="none" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/>'
+      + '<path d="M177,118 Q186,124 194,118 M206,118 Q214,124 223,118" fill="none" stroke="#5c3a1a" stroke-width="3.5" stroke-linecap="round"/>'
+      + '<path d="M178,120 L173,124 M222,120 L227,124" stroke="#5c3a1a" stroke-width="2.5" stroke-linecap="round"/>'
+      + '<path d="M200,120 L197,132 Q200,135 204,133" fill="none" stroke="#d99e73" stroke-width="2.5" stroke-linecap="round"/>'
+      + '<path d="M189,142 Q200,149 211,142 Q200,154 189,142 Z" fill="#c45b6e"/>'
+      /* diadema alado com gema */
+      + '<path d="M164,94 Q200,76 236,94 L233,107 Q200,91 167,107 Z" fill="url(#valkGold' + s + ')" stroke="#a87a22" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M166,92 C148,82 136,70 132,54 C146,62 152,68 152,78 C158,70 164,72 166,80 Z" fill="url(#valkWing' + s + ')" stroke="#c79a3e" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M234,92 C252,82 264,70 268,54 C254,62 248,68 248,78 C242,70 236,72 234,80 Z" fill="url(#valkWing' + s + ')" stroke="#c79a3e" stroke-width="2" stroke-linejoin="round"/>'
+      + '<polygon points="200,84 209,96 200,110 191,96" fill="#7fd4e6" stroke="#a87a22" stroke-width="2" stroke-linejoin="round"/>'
+      /* auréola */
+      + '<g class="valk-halo"><ellipse cx="200" cy="50" rx="44" ry="12" fill="none" stroke="#ffd968" stroke-width="6"/>'
+      + '<ellipse cx="200" cy="50" rx="44" ry="12" fill="none" stroke="#fff6d8" stroke-width="2.5"/></g>'
+      /* penas douradas caindo + brilhos */
+      + feather(66, 128, -24, 1, 0, '#ffe9a8')
+      + feather(104, 232, 18, .85, .9, '#fff6d8')
+      + feather(336, 142, 26, 1, .45, '#ffe9a8')
+      + feather(298, 272, -16, .8, 1.5, '#f7e3b0')
+      + feather(46, 282, 12, .9, 2, '#f7e3b0')
+      + feather(358, 306, -20, .85, 1.1, '#fff6d8')
+      + feather(146, 44, -12, .75, .7, '#ffe9a8')
+      + feather(262, 38, 14, .75, 1.8, '#ffe9a8')
+      + spark(88, 66, .9, 0)
+      + spark(318, 60, 1.1, .5)
+      + spark(52, 204, .8, 1)
+      + spark(352, 222, .9, .25)
+      + spark(200, 18, .8, .75)
+      + '</svg>';
+    }
+    document.getElementById('eggValk').innerHTML = eggValkSVG('Big');
+    document.getElementById('eggValkFloat').innerHTML = eggValkSVG('Float');
+    var valkHideTimer = null;
+    function showValkEgg(source){
+      hideDemonEgg();
+      var big = document.getElementById('eggValk');
+      var flt = document.getElementById('eggValkFloat');
+      var el = source === 'float' ? flt : big;
+      var other = source === 'float' ? big : flt;
+      other.classList.remove('show', 'leaving');
+      document.getElementById('diceStage').classList.toggle('valk-on', source !== 'float');
+      /* o dado levita e a face do 20 brilha dourada */
+      document.getElementById('bigDie').classList.toggle('valk-glow', source !== 'float');
+      document.getElementById('d20float').classList.toggle('valk-glow', source === 'float');
+      el.classList.remove('show', 'leaving');
+      void el.offsetWidth;
+      el.classList.add('show');
+      sndValkChoir();
+      clearTimeout(valkHideTimer);
+      valkHideTimer = setTimeout(hideValkEgg, 5400);
+    }
+    function hideValkEgg(){
+      clearTimeout(valkHideTimer);
+      document.getElementById('diceStage').classList.remove('valk-on');
+      document.getElementById('bigDie').classList.remove('valk-glow');
+      document.getElementById('d20float').classList.remove('valk-glow');
+      ['eggValk', 'eggValkFloat'].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el && el.classList.contains('show') && !el.classList.contains('leaving')){
+          el.classList.add('leaving');
+          setTimeout(function(){ if(el.classList.contains('leaving')) el.classList.remove('show', 'leaving'); }, 560);
+        }
+      });
+    }
+    function showCritBanner(kind, sides, source){
+      var b = document.getElementById('critBanner');
+      if(sides !== 20){ b.className = 'banner-crit'; b.textContent = ''; hideDemonEgg(); hideValkEgg(); return; }
+      if(kind === 'nat20'){
+        var rare = Math.random() < 0.01;
+        b.className = 'banner-crit show nat20';
+        b.innerHTML = rare ? '✦ A VALKÍRIA DESCE NUM CILINDRO DE LUZ ✦<br><span class="small">20 NATURAL!</span>' : '⚔ 20 NATURAL — ACERTO CRÍTICO! ⚔';
+        if(rare) showValkEgg(source); else { hideDemonEgg(); hideValkEgg(); }
+      } else if(kind === 'nat1'){
+        var rare2 = Math.random() < 0.01;
+        b.className = 'banner-crit show nat1';
+        b.innerHTML = rare2 ? '☠ ELE RIU DA SUA CARA ☠<br><span class="small">1 NATURAL…</span>' : '1 NATURAL — FALHA CRÍTICA';
+        if(rare2) showDemonEgg(source); else { hideDemonEgg(); hideValkEgg(); }
+      } else { b.className = 'banner-crit'; b.textContent = ''; hideDemonEgg(); hideValkEgg(); }
+      if(kind){ clearTimeout(showCritBanner._t); showCritBanner._t = setTimeout(function(){ b.className='banner-crit'; b.textContent=''; }, 6000); }
+    }
+    /* Resultado curto, só a conta: "d20: 5 + 1 = 6". Sem modificador
+       e um dado só, só o valor: "d20: 9". Vantagem/desvantagem mostra
+       o dado descartado riscado entre parênteses: "d20 vantagem: 12
+       (<s>4</s>) + 1 = 13". Vários dados somam na conta: "3d6: 2 + 5
+       + 4 - 1 = 10". Vale p/ o resultado abaixo do dado e p/ o
+       histórico, inclusive rolagens já salvas. */
+    function rollShortHTML(sides, rolled, kept, mod, mode, total){
+      mod = mod || 0;
+      rolled = (rolled || []).map(function(r){
+        return (r && typeof r === 'object') ? r : { v: r, kept: true };
+      });
+      kept = (kept && kept.length) ? kept : rolled.filter(function(r){ return r.kept; }).map(function(r){ return r.v; });
+      if(total == null){
+        total = mod;
+        kept.forEach(function(v){ total += v; });
+      }
+      var parts = [];
+      if(mode && mode !== 'normal' && rolled.length > kept.length){
+        /* Pares da vantagem/desvantagem: o que valeu + o descartado. */
+        for(var i = 0; i + 1 < rolled.length; i += 2){
+          var a = rolled[i], b = rolled[i + 1];
+          var kv = a.kept ? a.v : b.v;
+          var dv = a.kept ? b.v : a.v;
+          parts.push('<span class="kept-v">' + kv + '</span> (<s>' + dv + '</s>)');
+        }
+      }
+      if(parts.length < kept.length){
+        parts = kept.map(function(v){ return '<span class="kept-v">' + v + '</span>'; });
+      }
+      var label = (kept.length > 1 ? kept.length : '') + 'd' + sides;
+      if(mode === 'vantagem') label += ' vantagem';
+      else if(mode === 'desvantagem') label += ' desvantagem';
+      var s = esc(label) + ': ' + parts.join(' + ');
+      if(mod > 0) s += ' + ' + mod;
+      else if(mod < 0) s += ' - ' + Math.abs(mod);
+      if(mod || kept.length > 1) s += ' = ' + total;
+      return s;
+    }
+    function hideRollResult(){
+      var el = document.getElementById('rollResult');
+      el.className = 'roll-result'; el.innerHTML = '';
+    }
+    function showRollResult(sides, rolled, kept, mod, mode, total, crit, fumble){
+      var el = document.getElementById('rollResult');
+      var cls = crit ? ' crit' : (fumble ? ' fumble' : '');
+      var critTxt = crit ? '<span class="rcrit crit">Acerto crítico!</span>'
+                  : (fumble ? '<span class="rcrit fumble">Falha crítica!</span>' : '');
+      el.innerHTML = '<span class="rtotal' + cls + '">' + total + '</span>' + critTxt
+        + '<div class="rdetail">' + rollShortHTML(sides, rolled, kept, mod, mode, total) + '</div>';
+      el.className = 'roll-result';
+      void el.offsetWidth;
+      el.className = 'roll-result show';
+    }
+    function rollCurrent(){
+      if(diceSel.rolling) return;
+      diceSel.rolling = true;
+      var seq = ++diceSel.rollSeq;
+      var d = DICE[diceSel.idx];
+      var mode = diceSel.mode, mod = diceSel.mod, qty = diceSel.qty;
+      var kept = [], rolled = [], i, r, r2, keepHigh, kv;
+      for(i = 0; i < qty; i++){
+        if(mode === 'normal'){
+          r = 1 + Math.floor(Math.random() * d.sides);
+          rolled.push({ v: r, kept: true }); kept.push(r);
+        } else {
+          r = 1 + Math.floor(Math.random() * d.sides);
+          r2 = 1 + Math.floor(Math.random() * d.sides);
+          keepHigh = mode === 'vantagem';
+          kv = keepHigh ? Math.max(r, r2) : Math.min(r, r2);
+          if(r === r2){ rolled.push({ v: r, kept: true }); rolled.push({ v: r2, kept: false }); }
+          else {
+            rolled.push({ v: r, kept: (keepHigh ? r > r2 : r < r2) });
+            rolled.push({ v: r2, kept: (keepHigh ? r2 > r : r2 < r) });
+          }
+          kept.push(kv);
+        }
+      }
+      var total = mod;
+      for(i = 0; i < kept.length; i++) total += kept[i];
+      var crit = d.sides === 20 && kept.indexOf(20) !== -1;
+      var fumble = d.sides === 20 && kept.indexOf(1) !== -1;
+      sndDice();
+      var resEl = document.getElementById('rollResult');
+      resEl.className = 'roll-result show rolling-note'; resEl.textContent = 'Rolando…';
+      var big = document.getElementById('bigDie');
+      big.classList.remove('crit','fumble','rolling'); void big.offsetWidth;
+      var d3 = window.__dice3d;
+      var use3d = !!(d3 && d3.big);
+      if(use3d){
+        d3.big.roll();
+      } else {
+        big.classList.add('rolling');
+      }
+      setTimeout(function(){
+        /* Se o jogador trocou de dado (ou já rolou outro) enquanto este
+           dado girava, esta rolagem é antiga: ela entra no histórico com
+           o dado certo, mas não mexe no dado grande, no resultado abaixo
+           dele nem no banner — nada dela aparece no dado novo. */
+        if(seq === diceSel.rollSeq){
+          big.classList.remove('rolling');
+          if(use3d){
+            d3.big.settle();
+            d3.big.value = kept.length === 1 ? kept[0] : total;
+          }
+          diceSel.result = kept.length === 1 ? kept[0] : total;
+          renderBigDie();
+          if(crit) big.classList.add('crit');
+          if(fumble) big.classList.add('fumble');
+          if(d.sides === 20) showCritBanner(crit ? 'nat20' : (fumble ? 'nat1' : null), 20, 'big');
+          else showCritBanner(null, d.sides);
+          showRollResult(d.sides, rolled, kept, mod, mode, total, crit, fumble);
+          diceSel.rolling = false;
+        }
+        state.history.unshift({ die: d.label, sides: d.sides, qty: qty, mod: mod, mode: mode, rolled: rolled, kept: kept, total: total, ts: Date.now(), crit: crit, fumble: fumble });
+        if(state.history.length > 100) state.history.length = 100;
+        save(); renderHist();
+      }, use3d ? 1000 : 650);
+    }
+    function histDie(h){
+      var lbl = String(h.die || 'D20').replace(' rápido', '');
+      for(var i = 0; i < DICE.length; i++) if(DICE[i].label === lbl) return DICE[i];
+      if(h.sides) for(var j = 0; j < DICE.length; j++) if(DICE[j].sides === h.sides) return DICE[j];
+      return DICE[5];
+    }
+    function renderHist(){
+      var stats = document.getElementById('histStats');
+      var n = state.history.length, crits = 0, fumbles = 0;
+      state.history.forEach(function(h){ if(h.crit) crits++; if(h.fumble) fumbles++; });
+      stats.textContent = n + (n === 1 ? ' rolagem' : ' rolagens') + ' · ' + crits + (crits === 1 ? ' crítico' : ' críticos') + ' · ' + fumbles + (fumbles === 1 ? ' falha crítica' : ' falhas críticas');
+      var box = document.getElementById('histList');
+      if(!n){ box.innerHTML = '<div class="empty"><div class="big">Nenhuma rolagem ainda</div>Toque em rolar para começar.</div>'; return; }
+      box.innerHTML = state.history.map(function(h){
+        var d = histDie(h);
+        var kept = h.kept || [h.result];
+        var rolled = h.rolled || [{ v: h.result, kept: true }];
+        var total = h.total != null ? h.total : h.result;
+        /* Mesma conta curta do resultado abaixo do dado, numa linha só:
+           "d20: 5 + 1 = 6", sem título + subtítulo compridos. */
+        var title = rollShortHTML(d.sides, rolled, kept, h.mod || 0, h.mode || 'normal', total);
+        var badge = h.crit ? '<span class="hbadge crit">Crítico!</span>'
+                  : (h.fumble ? '<span class="hbadge fumble">Falha crítica!</span>' : '');
+        var time = '';
+        if(h.ts){
+          var dt = new Date(h.ts);
+          var hh = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+          time = (dt.toDateString() === new Date().toDateString() ? 'Hoje ' : String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + ' ') + hh;
+        } else if(h.time) time = 'Hoje ' + h.time;
+        var tcls = h.crit ? ' style="color:var(--green)"' : (h.fumble ? ' style="color:var(--red)"' : '');
+        return '<div class="hist-item"><span class="hico">' + dieSVG(d, kept[0]) + '</span>'
+          + '<span class="hmain"><span class="htitle">' + title + badge + '</span></span>'
+          + '<span class="hright"><span class="htotal"' + tcls + '>' + total + '</span><div class="htime">' + esc(time) + '</div></span></div>';
+      }).join('');
+    }
+    bindDiceHold(document.getElementById('d20float'), function(){ openDiceCustom(20); });
+    document.getElementById('d20float').addEventListener('click', function(){
+      if(Date.now() < diceSuppressUntil) return;
+      var el = this;
+      var result = 1 + Math.floor(Math.random() * 20);
+      sndDice();
+      var d3f = window.__dice3d;
+      var use3df = !!(d3f && d3f.float);
+      if(use3df){ d3f.float.roll(); }
+      else { el.classList.remove('rolling'); void el.offsetWidth; el.classList.add('rolling'); }
+      setTimeout(function(){
+        if(use3df){ d3f.float.settle(); d3f.float.value = result; }
+        else { var n = document.getElementById('d20floatNum'); if(n) n.textContent = result; }
+        showCritBanner(result === 20 ? 'nat20' : (result === 1 ? 'nat1' : null), 20, 'float');
+        state.history.unshift({ die: 'D20', sides: 20, qty: 1, mod: 0, mode: 'normal', rolled: [{ v: result, kept: true }], kept: [result], total: result, ts: Date.now(), crit: result === 20, fumble: result === 1 });
+        if(state.history.length > 100) state.history.length = 100;
+        save(); renderHist();
+      }, use3df ? 1000 : 650);
+    });
+
+    /* ================= Dados 3D (three.js) ================= */
+    /* Poliedros de verdade, iguais aos do Espaço RPG original: os números
+       são pintados nas faces (atlas de textura) e o dado gira em 3D até
+       parar com a face do resultado virada para a câmera. */
+    var dice3dReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function dice3dLabels(sides){
+      if(sides === 100) return ['00','10','20','30','40','50','60','70','80','90'];
+      var out = [], i;
+      for(i = 1; i <= sides; i++) out.push(String(i));
+      return out;
+    }
+    function dice3dLabelFor(sides, value){
+      if(sides === 100){
+        var tens = value >= 100 ? 0 : Math.floor(value / 10) * 10;
+        return tens === 0 ? '00' : String(tens);
+      }
+      return String(value);
+    }
+    function dice3dBipyramid(){
+      /* Bipirâmide pentagonal: o formato clássico de gema do D10/D100. */
+      var ringR = 0.84, apexH = 0.98, ring = [], i;
+      for(i = 0; i < 5; i++){
+        var a = (i / 5) * Math.PI * 2;
+        ring.push(new THREE.Vector3(Math.cos(a) * ringR, 0, Math.sin(a) * ringR));
+      }
+      var top = new THREE.Vector3(0, apexH, 0), bottom = new THREE.Vector3(0, -apexH, 0);
+      var pos = [];
+      function push(v){ pos.push(v.x, v.y, v.z); }
+      for(i = 0; i < 5; i++){
+        var p = ring[i], q = ring[(i + 1) % 5];
+        push(top); push(q); push(p);
+        push(bottom); push(p); push(q);
+      }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      return g;
+    }
+    function dice3dBaseGeo(sides){
+      switch(sides){
+        case 4: return new THREE.TetrahedronGeometry(1.05);
+        case 6: return new THREE.RoundedBoxGeometry(1.24, 1.24, 1.24, 4, 0.1);
+        case 8: return new THREE.OctahedronGeometry(1.05);
+        case 12: return new THREE.DodecahedronGeometry(1.02);
+        case 10: case 100: return dice3dBipyramid();
+        default: return new THREE.IcosahedronGeometry(1.05);
+      }
+    }
+    function dice3dBuild(sides, style){
+      /* style: {body, num, faces:{rótulo:{b,n}}} — cor do dado, dos
+         números e, no avançado, de cada face. String antiga = só cor
+         do dado. */
+      var st = (typeof style === 'string')
+        ? { body: style, num: '#fff7e8', faces: {} }
+        : (style || dieStyle(sides));
+      var geo = dice3dBaseGeo(sides);
+      if(geo.index) geo = geo.toNonIndexed();
+      var posAttr = geo.getAttribute('position');
+      var count = posAttr.count;
+      var triNormal = [], triCentroid = [], triArea = [], t;
+      for(t = 0; t < count / 3; t++){
+        var a = new THREE.Vector3().fromBufferAttribute(posAttr, t * 3);
+        var b = new THREE.Vector3().fromBufferAttribute(posAttr, t * 3 + 1);
+        var c = new THREE.Vector3().fromBufferAttribute(posAttr, t * 3 + 2);
+        var cross = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
+        triArea.push(cross.length() / 2);
+        triNormal.push(cross.clone().normalize());
+        triCentroid.push(new THREE.Vector3().add(a).add(b).add(c).divideScalar(3));
+      }
+      /* Agrupa triângulos coplanares (mesma normal, mesmo plano) em faces.
+         O arredondamento canônico evita que uma face do D12 se parta em
+         dois pedaços (normais com componente -0.00 vs 0.00). */
+      var keyPart = function(x){ return (Math.round(x * 100) / 100 + 0).toFixed(2); };
+      var clusters = {};
+      var clusterKeys = [];
+      for(t = 0; t < triNormal.length; t++){
+        var n = triNormal[t], cc = triCentroid[t];
+        if(!n || !cc) continue;
+        var dd = n.dot(cc);
+        var key = keyPart(n.x) + ',' + keyPart(n.y) + ',' + keyPart(n.z) + ',' + keyPart(dd);
+        if(!clusters[key]){ clusters[key] = []; clusterKeys.push(key); }
+        clusters[key].push(t);
+      }
+      var clusterList = clusterKeys.map(function(k){ return clusters[k]; });
+      var labels = dice3dLabels(sides);
+      /* Só faces de verdade (grandes o bastante) levam número. O D6
+         arredondado gera vários pedacinhos de borda/canto; eles dividem
+         uma célula em branco para não roubar rótulos nem inflar o atlas. */
+      var clusterAreas = clusterList.map(function(tris){
+        var s = 0, i;
+        for(i = 0; i < tris.length; i++) s += triArea[tris[i]] || 0;
+        return s;
+      });
+      var labelable = clusterAreas.map(function(area){ return area >= 0.3; });
+      var labelCount = 0, hasBlank = false, i;
+      for(i = 0; i < labelable.length; i++){ if(labelable[i]) labelCount++; else hasBlank = true; }
+      var blankCellIndex = labelCount;
+      var faceCount = labelCount + (hasBlank ? 1 : 0);
+      var cols = Math.ceil(Math.sqrt(faceCount));
+      var rows = Math.ceil(faceCount / cols);
+      var cell = 256;
+      var canvas = document.createElement('canvas');
+      canvas.width = cols * cell;
+      canvas.height = rows * cell;
+      var ctx2d = canvas.getContext('2d');
+      if(!ctx2d) throw new Error('Canvas 2D indisponível');
+      var uv = new Float32Array(count * 2);
+      var faces = [];
+      var labelIdx = 0;
+      clusterList.forEach(function(tris, faceIdx){
+        var isFace = !!labelable[faceIdx];
+        var label = isFace ? (labels[labelIdx] || String(labelIdx + 1)) : '';
+        var cellIndex = isFace ? labelIdx : blankCellIndex;
+        if(isFace) labelIdx++;
+        /* Centro da face pelos cantos ÚNICOS: no pentágono do D12 os
+           triângulos compartilham cantos de forma desigual, e a média de
+           todos os cantos deslocaria o número do centro verdadeiro. */
+        var centroid = new THREE.Vector3();
+        var normal = new THREE.Vector3();
+        var uniqueVerts = {};
+        var uniqList = [];
+        var v = new THREE.Vector3();
+        var ti, k;
+        for(ti = 0; ti < tris.length; ti++){
+          var tn = triNormal[tris[ti]];
+          if(tn) normal.add(tn);
+          for(k = 0; k < 3; k++){
+            var p = v.fromBufferAttribute(posAttr, tris[ti] * 3 + k);
+            var pkey = p.x.toFixed(4) + ',' + p.y.toFixed(4) + ',' + p.z.toFixed(4);
+            if(!uniqueVerts[pkey]){ uniqueVerts[pkey] = p.clone(); uniqList.push(p.clone()); }
+          }
+        }
+        for(i = 0; i < uniqList.length; i++) centroid.add(uniqList[i]);
+        centroid.divideScalar(Math.max(1, uniqList.length));
+        normal.normalize();
+        var preferredUp = Math.abs(normal.y) > 0.9 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+        var up = preferredUp.clone().sub(normal.clone().multiplyScalar(preferredUp.dot(normal))).normalize();
+        var right = new THREE.Vector3().crossVectors(up, normal).normalize();
+        var maxAbs = 0.001;
+        var local = [];
+        for(ti = 0; ti < tris.length; ti++){
+          for(k = 0; k < 3; k++){
+            var idx = tris[ti] * 3 + k;
+            var pp = new THREE.Vector3().fromBufferAttribute(posAttr, idx);
+            var rel = pp.sub(centroid);
+            var du = rel.dot(right), dv = rel.dot(up);
+            local.push([idx, du, dv]);
+            maxAbs = Math.max(maxAbs, Math.abs(du), Math.abs(dv));
+          }
+        }
+        var scale = (0.5 * 0.94) / maxAbs;
+        var cellX = (cellIndex % cols) * cell;
+        var cellY = Math.floor(cellIndex / cols) * cell;
+        for(i = 0; i < local.length; i++){
+          var L = local[i];
+          uv[L[0] * 2] = (cellX + (0.5 + L[1] * scale) * cell) / canvas.width;
+          uv[L[0] * 2 + 1] = (canvas.height - cellY - (0.5 - L[2] * scale) * cell) / canvas.height;
+        }
+        /* Largura da face na altura do número (o centroide): faces
+           triangulares (D10/D100) afunilam para o ápice, então o número
+           é dimensionado por essa largura real, não pela largura total. */
+        var minDv = Infinity, maxDv = -Infinity;
+        var uniq = {};
+        for(i = 0; i < local.length; i++){
+          var dvv = local[i][2];
+          if(dvv < minDv) minDv = dvv;
+          if(dvv > maxDv) maxDv = dvv;
+          var uk = local[i][1].toFixed(4) + ',' + dvv.toFixed(4);
+          if(!uniq[uk]) uniq[uk] = [local[i][1], dvv];
+        }
+        var pts = [];
+        for(var uk2 in uniq) pts.push(uniq[uk2]);
+        pts.sort(function(p1, p2){ return Math.atan2(p1[1], p1[0]) - Math.atan2(p2[1], p2[0]); });
+        var minDuC = Infinity, maxDuC = -Infinity;
+        for(i = 0; i < pts.length; i++){
+          var p1 = pts[i], q1 = pts[(i + 1) % pts.length];
+          if(!p1 || !q1) continue;
+          if(p1[1] === 0){ minDuC = Math.min(minDuC, p1[0]); maxDuC = Math.max(maxDuC, p1[0]); }
+          if((p1[1] < 0 && q1[1] > 0) || (p1[1] > 0 && q1[1] < 0)){
+            var tt = p1[1] / (p1[1] - q1[1]);
+            var duu = p1[0] + tt * (q1[0] - p1[0]);
+            minDuC = Math.min(minDuC, duu); maxDuC = Math.max(maxDuC, duu);
+          }
+        }
+        var widthCenter = maxDuC > minDuC ? maxDuC - minDuC : maxAbs * 2;
+        var widthPx = widthCenter * scale * cell;
+        var heightPx = (maxDv - minDv) * scale * cell;
+        var basePx = label.length > 2 ? 68 : (label.length > 1 ? 86 : 100);
+        var fitPx = Math.min((widthPx * 0.8) / (0.62 * Math.max(1, label.length)), heightPx * 0.52);
+        var fontPx = Math.max(26, Math.min(basePx, fitPx));
+        var grad = ctx2d.createRadialGradient(cellX + cell / 2, cellY + cell / 2, cell * 0.08, cellX + cell / 2, cellY + cell / 2, cell * 0.72);
+        grad.addColorStop(0, 'rgba(255,255,255,0.20)');
+        grad.addColorStop(0.55, 'rgba(255,255,255,0.04)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.22)');
+        var fStyle = isFace ? faceStyle(st, label) : { body: st.body, num: st.num };
+        ctx2d.fillStyle = fStyle.body;
+        ctx2d.fillRect(cellX, cellY, cell, cell);
+        ctx2d.fillStyle = grad;
+        ctx2d.fillRect(cellX, cellY, cell, cell);
+        if(isFace){
+          ctx2d.fillStyle = fStyle.num;
+          ctx2d.font = '700 ' + fontPx + 'px "Chakra Petch", "Segoe UI", sans-serif';
+          ctx2d.textAlign = 'center';
+          ctx2d.textBaseline = 'middle';
+          ctx2d.shadowColor = 'rgba(0,0,0,0.6)';
+          ctx2d.shadowBlur = 10;
+          ctx2d.shadowOffsetY = 4;
+          ctx2d.fillText(label, cellX + cell / 2, cellY + cell / 2 + 6);
+          ctx2d.shadowColor = 'transparent';
+          ctx2d.shadowBlur = 0;
+          ctx2d.shadowOffsetY = 0;
+          var m = new THREE.Matrix4().makeBasis(right, up, normal);
+          var quat = new THREE.Quaternion().setFromRotationMatrix(m).invert();
+          faces.push({ label: label, quat: quat });
+        }
+      });
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      var texture = new THREE.CanvasTexture(canvas);
+      if(THREE.SRGBColorSpace !== undefined) texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      return { geometry: geo, texture: texture, faces: faces };
+    }
+    function dice3dDisposeMesh(mesh){
+      if(!mesh) return;
+      mesh.traverse(function(o){
+        if(o.geometry) o.geometry.dispose();
+        if(o.material){
+          var mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(function(mm){ if(mm.map) mm.map.dispose(); mm.dispose(); });
+        }
+      });
+    }
+    function makeDieViewer(size){
+      var canvas = document.createElement('canvas');
+      var renderer;
+      try{ renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); }
+      catch(e){ return null; }
+      /* DPR limitado: em telas de PC com escala alta, renderizar 9 dados a
+         60fps em DPR 2 satura CPU/GPU fraca e a página inteira parece morta. */
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(size, size, false);
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 20);
+      /* Câmera afastada: nem a ponta do D4 sai do enquadramento. */
+      camera.position.set(0, 0, 3.7);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      var key = new THREE.DirectionalLight(0xfff2d8, 1.6); key.position.set(2.5, 3.5, 4); scene.add(key);
+      var rim = new THREE.DirectionalLight(0xe6a93e, 0.8); rim.position.set(-3, -1.5, -2.5); scene.add(rim);
+      var group = new THREE.Group();
+      scene.add(group);
+      group.quaternion.setFromEuler(new THREE.Euler(0.5, 0.7, 0.1));
+      var spinAxis = new THREE.Vector3(1, 0.6, 0.25).normalize();
+      var homeQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, 0.7, 0.1));
+      var viewer = {
+        canvas: canvas, renderer: renderer, scene: scene, camera: camera, group: group,
+        faces: [], sides: 20, style: null, value: 20, tumbling: false, spinSlow: false, speed: 0,
+        broken: false, warm: 12, homeQuat: homeQuat,
+        build: function(sides, style, resetQuat){
+          var built;
+          try{ built = dice3dBuild(sides, style); }catch(e){ return false; }
+          var mat = new THREE.MeshStandardMaterial({ map: built.texture, roughness: 0.34, metalness: 0.08 });
+          var mesh = new THREE.Mesh(built.geometry, mat);
+          mesh.add(new THREE.LineSegments(
+            new THREE.EdgesGeometry(built.geometry, sides === 6 ? 30 : 8),
+            new THREE.LineBasicMaterial({ color: 0x0d0a07, transparent: true, opacity: 0.5 })
+          ));
+          var old = this.group.children[0];
+          if(old){ this.group.remove(old); dice3dDisposeMesh(old); }
+          this.group.add(mesh);
+          this.faces = built.faces;
+          this.sides = sides;
+          this.style = (typeof style === 'string') ? { body: style, num: '#fff7e8', faces: {} } : style;
+          this.warm = 12;
+          if(resetQuat) this.group.quaternion.copy(this.homeQuat);
+          return true;
+        },
+        roll: function(){ if(!dice3dReduced) this.tumbling = true; this.warm = 12; },
+        settle: function(){ this.tumbling = false; this.warm = 12; },
+        tick: function(dt, t){
+          if(this.broken) return;
+          /* Renderização sob demanda: parado e alinhado na face do resultado,
+             o dado NÃO é redesenhado. Antes, os 9 renderizadores WebGL
+             desenhavam sem parar a 60fps; num PC com WebGL por software ou
+             GPU fraca isso comia a CPU toda e nenhum clique respondia. */
+          var spinStep = new THREE.Quaternion();
+          var moving = false;
+          if(this.spinSlow && !dice3dReduced){
+            /* Pré-visualização da customização: flutua girando devagar. */
+            spinStep.setFromAxisAngle(spinAxis, 0.85 * dt);
+            this.group.quaternion.premultiply(spinStep);
+            this.group.position.y = Math.sin(t * 2) * 0.045;
+            moving = true;
+          } else if(this.tumbling){
+            var target = dice3dReduced ? 5 : 15;
+            this.speed += (target - this.speed) * Math.min(1, dt * 10);
+            spinStep.setFromAxisAngle(spinAxis, this.speed * dt);
+            this.group.quaternion.premultiply(spinStep);
+            if(!dice3dReduced) this.group.position.y = Math.sin(t * 9) * 0.03;
+            moving = true;
+          } else {
+            this.speed += (0 - this.speed) * Math.min(1, dt * 6);
+            if(this.speed > 0.05){
+              spinStep.setFromAxisAngle(spinAxis, this.speed * dt);
+              this.group.quaternion.premultiply(spinStep);
+              moving = true;
+            }
+            if(this.group.position.y !== 0){ this.group.position.y = 0; moving = true; }
+            var label = dice3dLabelFor(this.sides, this.value);
+            var face = null, fi;
+            for(fi = 0; fi < this.faces.length; fi++){ if(this.faces[fi].label === label){ face = this.faces[fi]; break; } }
+            /* Sem uma única face para o total (ex.: 3d6): volta à pose inicial. */
+            var dest = face ? face.quat : this.homeQuat;
+            if(this.group.quaternion.angleTo(dest) > 0.0015){
+              this.group.quaternion.slerp(dest, 1 - Math.exp(-dt * 9));
+              moving = true;
+            }
+          }
+          if(moving || this.warm > 0){
+            if(!moving) this.warm--;
+            try{ this.renderer.render(this.scene, this.camera); }
+            catch(e){ this.broken = true; }
+          }
+        }
+      };
+      /* Se o PC perder o contexto WebGL (limite de contextos, driver, GPU
+         bloqueada), o dado 3D desiste em silêncio e a página continua: o
+         dado grande volta ao desenho SVG, que rola e clica igual. */
+      canvas.addEventListener('webglcontextlost', function(ev){
+        ev.preventDefault();
+        viewer.broken = true;
+        var d3 = window.__dice3d;
+        if(d3 && d3.big === viewer){
+          d3.big = null;
+          var bigEl = document.getElementById('bigDie');
+          if(bigEl) bigEl.innerHTML = '';
+          renderBigDie();
+        }
+      });
+      return viewer;
+    }
+    var __dice3dLast = 0;
+    function dice3dLoop(now){
+      requestAnimationFrame(dice3dLoop);
+      var d3 = window.__dice3d;
+      if(!d3 || document.hidden){ __dice3dLast = now; return; }
+      var dt = Math.min(0.05, (__dice3dLast ? (now - __dice3dLast) / 1000 : 0.016));
+      __dice3dLast = now;
+      var t = now / 1000;
+      if(d3.float) d3.float.tick(dt, t);
+      if(d3.preview && modalEl.open) d3.preview.tick(dt, t);
+      var tab = document.getElementById('tab-dados');
+      if(tab && tab.classList.contains('active') && d3.big) d3.big.tick(dt, t);
+    }
+    function dice3dRebuildAll(){
+      var d3 = window.__dice3d;
+      if(!d3) return;
+      if(d3.big) d3.big.build(d3.big.sides, dieStyle(d3.big.sides), false);
+      if(d3.float) d3.float.build(d3.float.sides, dieStyle(d3.float.sides), false);
+      if(d3.preview) d3.preview.build(d3.preview.sides, dieStyle(d3.preview.sides), false);
+    }
+    function ensureDice3dLoop(){
+      if(!window.__dice3dLoopOn){
+        window.__dice3dLoopOn = true;
+        requestAnimationFrame(dice3dLoop);
+      }
+    }
+    function initDice3D(){
+      if(!window.THREE || window.__dice3d) return false;
+      /* Só dois dados 3D: o grande da mesa e o D20 rápido do canto.
+         As opções D4–D100 são botões só com o nome, sem mini-figura. */
+      var d3 = { big: null, float: null };
+      var d0 = DICE[diceSel.idx];
+      var bigEl = document.getElementById('bigDie');
+      var bv = makeDieViewer(200);
+      if(bv && bv.build(d0.sides, dieStyle(d0.sides), true)){
+        bv.value = diceSel.result;
+        bigEl.innerHTML = '';
+        bigEl.appendChild(bv.canvas);
+        d3.big = bv;
+      }
+      var fdie = document.querySelector('#d20float .fdie');
+      if(fdie){
+        var fv = makeDieViewer(64);
+        if(fv && fv.build(20, dieStyle(20), true)){
+          fv.value = 20;
+          fdie.innerHTML = '';
+          fdie.appendChild(fv.canvas);
+          d3.float = fv;
+        }
+      }
+      if(!d3.big && !d3.float) return false;
+      window.__dice3d = d3;
+      ensureDice3dLoop();
+      paintFloatSvg();
+      /* A fonte quadrada (Chakra Petch) precisa estar carregada antes de
+         pintar os números; quando ela chega, repinta todos os dados. */
+      if(document.fonts && document.fonts.load){
+        document.fonts.load('700 80px "Chakra Petch"').then(function(){ dice3dRebuildAll(); }).catch(function(){});
+      }
+      return true;
+    }
+    /* Garante a mesa de dados visível ao abrir o app e ao entrar na aba.
+       Antes, a aba Dados só ganhava a classe "active" no fim da
+       inicialização: se qualquer renderização anterior falhasse no
+       aparelho, nada aparecia até ir a outra aba e voltar. E o canvas
+       WebGL do dado grande, que só redesenha sob demanda, pode voltar
+       em branco depois de ficar escondido (display:none) ou de o app
+       ser retomado — por isso o "warm" força alguns quadros novos. */
+    function refreshDadosView(){
+      try{
+        var picker = document.getElementById('diePicker');
+        if(picker && !picker.firstChild) buildDados();
+        if(!window.__dice3d) initDice3D();
+        var d3 = window.__dice3d;
+        var bigEl = document.getElementById('bigDie');
+        if(d3 && d3.big){
+          if(d3.big.broken){
+            d3.big = null;
+            if(bigEl) bigEl.innerHTML = '';
+            renderBigDie();
+          } else {
+            d3.big.warm = Math.max(d3.big.warm || 0, 12);
+          }
+        } else if(bigEl && !bigEl.firstChild){
+          renderBigDie();
+        }
+        if(d3 && d3.float && !d3.float.broken) d3.float.warm = Math.max(d3.float.warm || 0, 12);
+        applyDiceStyles(false);
+      }catch(e){ if(window.console && console.error) console.error(e); }
+    }
+    document.addEventListener('visibilitychange', function(){
+      if(!document.hidden) refreshDadosView();
+    });
+    window.addEventListener('pageshow', refreshDadosView);
+
+    /* ================= Customização do dado =================
+       Segurar no dado grande, num botão da fileira ou no D20 rápido
+       abre esta janela: dado 3D flutuante girando de pré-visualização,
+       paleta p/ cor do dado e dos números e o avançado "Colorir
+       faces" (cada face e o número dela). Cada toque numa cor já
+       aplica e salva — dado grande, mesa e D20 rápido mudam na hora. */
+    var diceCustom = null;
+    function dicePaletteHtml(scope){
+      return '<div class="dice-palette">' + DICE_PALETTE.map(function(c){
+        return '<button type="button" class="dice-swatch" data-act="diceCustomColor" data-a1="' + c[1]
+          + '" data-a2="' + scope + '" style="background:' + c[1] + '" aria-label="Cor ' + c[0]
+          + '" title="' + c[0] + '"></button>';
+      }).join('') + '</div>';
+    }
+    function openDiceCustom(sides){
+      var labels = dice3dLabels(sides);
+      diceCustom = { sides: sides, target: 'body', face: labels[labels.length - 1],
+                     faceTarget: 'body', advanced: false };
+      var who = char() ? 'Salvo neste personagem' : 'Salvo neste aparelho';
+      openModal('<div class="sd-head"><h2>Personalizar ' + dieDef(sides).label + '</h2>'
+        + '<button class="sd-x" data-act="closeModal" aria-label="Fechar">✕</button></div>'
+        + '<p class="small muted" style="margin:0">' + who + ' · vale para o dado grande, a mesa e o D20 rápido.</p>'
+        + '<div class="dice-preview" id="dicePreview" aria-hidden="true"></div>'
+        + '<div class="dice-seg" role="group" aria-label="O que colorir">'
+        + '<button type="button" data-act="diceCustomTarget" data-a1="body">Cor do dado</button>'
+        + '<button type="button" data-act="diceCustomTarget" data-a1="num">Cor dos números</button></div>'
+        + dicePaletteHtml('main')
+        + '<div class="dice-custom-row"><input type="color" id="diceColorPicker" aria-label="Cor personalizada"'
+        + ' data-act="input:diceCustomPicker change:diceCustomPicker" data-a1="main" />'
+        + '<span>Cor personalizada</span><span class="dice-hex" id="diceHex"></span></div>'
+        + '<button type="button" class="btn" id="diceFacesBtn" style="margin-top:14px;width:100%"'
+        + ' data-act="toggleDiceFaces" aria-expanded="false" aria-controls="diceFacesPanel">Colorir faces ▾</button>'
+        + '<div class="dice-faces" id="diceFacesPanel" style="display:none">'
+        + '<p class="small muted" style="margin:0">Escolha uma face e toque numa cor — ex.: dado todo preto, só a face '
+        + esc(labels[labels.length - 1]) + ' dourada. O ◆ marca face já colorida.</p>'
+        + '<div class="dice-face-grid">' + labels.map(function(lb){
+            return '<button type="button" class="dice-face-chip" data-act="diceCustomFace" data-a1="' + lb
+              + '" aria-label="Colorir a face ' + lb + '">' + lb + '</button>';
+          }).join('') + '</div>'
+        + '<div class="dice-seg" role="group" aria-label="O que colorir na face">'
+        + '<button type="button" data-act="diceCustomFaceTarget" data-a1="body">Cor da face</button>'
+        + '<button type="button" data-act="diceCustomFaceTarget" data-a1="num">Número da face</button></div>'
+        + dicePaletteHtml('face')
+        + '<div class="dice-custom-row"><input type="color" id="diceFaceColorPicker" aria-label="Cor personalizada da face"'
+        + ' data-act="input:diceCustomPicker change:diceCustomPicker" data-a1="face" />'
+        + '<span>Cor personalizada</span><span class="dice-hex" id="diceFaceHex"></span></div>'
+        + '<div class="rowflex" style="margin-top:12px">'
+        + '<button type="button" class="btn sm" data-act="clearDiceFace">Limpar esta face</button>'
+        + '<button type="button" class="btn sm" data-act="clearDiceFaces">Limpar todas as faces</button></div>'
+        + '</div>'
+        + '<div class="rowflex" style="margin-top:14px">'
+        + '<button type="button" class="btn" data-act="resetDiceStyle">Restaurar padrão</button>'
+        + '<span class="spacer"></span>'
+        + '<button type="button" class="btn goldbtn" data-act="closeModal">Pronto</button></div>');
+      mountDicePreview();
+      refreshDiceCustomUI();
+    }
+    function mountDicePreview(){
+      var box = document.getElementById('dicePreview');
+      if(!box || !diceCustom) return;
+      var sides = diceCustom.sides;
+      if(window.THREE){
+        if(!window.__dice3d) window.__dice3d = { big: null, float: null, preview: null };
+        var pv = makeDieViewer(196);
+        if(pv && pv.build(sides, dieStyle(sides), true)){
+          pv.value = sides;
+          pv.spinSlow = true;
+          box.innerHTML = '';
+          box.appendChild(pv.canvas);
+          window.__dice3d.preview = pv;
+          ensureDice3dLoop();
+          window.__dicePreviewCleanup = function(){
+            window.__dicePreviewCleanup = null;
+            var d3 = window.__dice3d;
+            if(d3 && d3.preview === pv) d3.preview = null;
+            diceCustom = null;
+            try{
+              if(pv.group.children[0]) dice3dDisposeMesh(pv.group.children[0]);
+              pv.renderer.dispose();
+              if(pv.renderer.forceContextLoss) pv.renderer.forceContextLoss();
+            }catch(e){}
+          };
+          return;
+        }
+      }
+      /* Sem WebGL: pré-visualização no desenho SVG, cores iguais. */
+      box.innerHTML = dieSVG(dieDef(sides), sides);
+      window.__dicePreviewCleanup = function(){
+        window.__dicePreviewCleanup = null;
+        diceCustom = null;
+      };
+    }
+    function refreshDicePreview(){
+      if(!diceCustom) return;
+      var d3 = window.__dice3d;
+      if(d3 && d3.preview && !d3.preview.broken){
+        d3.preview.build(diceCustom.sides, dieStyle(diceCustom.sides), false);
+      } else {
+        var box = document.getElementById('dicePreview');
+        if(box && !box.querySelector('canvas'))
+          box.innerHTML = dieSVG(dieDef(diceCustom.sides), diceCustom.sides);
+      }
+    }
+    /* Atualiza anéis da paleta, chips das faces e seletores no lugar,
+       sem remontar a janela (a pré-visualização continua girando). */
+    function refreshDiceCustomUI(){
+      if(!diceCustom) return;
+      var st = dieStyle(diceCustom.sides);
+      var curMain = diceCustom.target === 'body' ? st.body : st.num;
+      var f = faceStyle(st, diceCustom.face);
+      var curFace = diceCustom.faceTarget === 'body' ? f.body : f.num;
+      document.querySelectorAll('[data-act="diceCustomTarget"]').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-a1') === diceCustom.target);
+      });
+      document.querySelectorAll('[data-act="diceCustomFaceTarget"]').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-a1') === diceCustom.faceTarget);
+      });
+      document.querySelectorAll('.dice-swatch').forEach(function(b){
+        var scope = b.getAttribute('data-a2');
+        var cur = scope === 'face' ? curFace : curMain;
+        b.classList.toggle('on', b.getAttribute('data-a1').toLowerCase() === cur.toLowerCase());
+      });
+      document.querySelectorAll('.dice-face-chip').forEach(function(b){
+        var lb = b.getAttribute('data-a1'), fs = faceStyle(st, lb);
+        b.style.background = fs.body;
+        b.style.color = fs.num;
+        b.classList.toggle('on', lb === diceCustom.face);
+        b.classList.toggle('custom', fs.custom);
+      });
+      var pk = document.getElementById('diceColorPicker');
+      if(pk && pk.value.toLowerCase() !== curMain.toLowerCase()) pk.value = curMain;
+      var hex = document.getElementById('diceHex');
+      if(hex) hex.textContent = curMain;
+      var fpk = document.getElementById('diceFaceColorPicker');
+      if(fpk && fpk.value.toLowerCase() !== curFace.toLowerCase()) fpk.value = curFace;
+      var fhex = document.getElementById('diceFaceHex');
+      if(fhex) fhex.textContent = curFace;
+    }
+    function diceCustomApplied(){
+      applyDiceStyles(true);
+      refreshDicePreview();
+      refreshDiceCustomUI();
+    }
+    function diceCustomSetTarget(t){
+      if(!diceCustom) return;
+      diceCustom.target = t === 'num' ? 'num' : 'body';
+      refreshDiceCustomUI();
+    }
+    function diceCustomSetFaceTarget(t){
+      if(!diceCustom) return;
+      diceCustom.faceTarget = t === 'num' ? 'num' : 'body';
+      refreshDiceCustomUI();
+    }
+    function diceCustomSetFace(lb){
+      if(!diceCustom) return;
+      diceCustom.face = String(lb);
+      refreshDiceCustomUI();
+    }
+    function toggleDiceFaces(){
+      if(!diceCustom) return;
+      diceCustom.advanced = !diceCustom.advanced;
+      var panel = document.getElementById('diceFacesPanel');
+      var btn = document.getElementById('diceFacesBtn');
+      if(panel) panel.style.display = diceCustom.advanced ? '' : 'none';
+      if(btn){
+        btn.setAttribute('aria-expanded', diceCustom.advanced ? 'true' : 'false');
+        btn.textContent = 'Colorir faces ' + (diceCustom.advanced ? '▴' : '▾');
+      }
+      if(diceCustom.advanced && panel && panel.scrollIntoView)
+        panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    function diceCustomPick(scope, color){
+      if(!diceCustom || !validHex(color)) return;
+      color = color.toLowerCase();
+      var st = dieStyle(diceCustom.sides);
+      if(scope === 'face'){
+        var cur = st.faces[diceCustom.face] || {};
+        if(diceCustom.faceTarget === 'num') cur.n = color; else cur.b = color;
+        st.faces[diceCustom.face] = cur;
+      } else if(diceCustom.target === 'num') st.num = color;
+      else st.body = color;
+      saveDieStyle(diceCustom.sides, st);
+      diceCustomApplied();
+    }
+    function clearDiceFace(all){
+      if(!diceCustom) return;
+      var st = dieStyle(diceCustom.sides);
+      if(all) st.faces = {};
+      else delete st.faces[diceCustom.face];
+      saveDieStyle(diceCustom.sides, st);
+      diceCustomApplied();
+      toast(all ? 'Cores das faces removidas.' : 'Face ' + diceCustom.face + ' voltou à cor do dado.');
+    }
+    function resetDiceStyle(){
+      if(!diceCustom) return;
+      var sides = diceCustom.sides;
+      if(state.settings.diceStyles) delete state.settings.diceStyles[sides];
+      var c = char();
+      if(c && c.diceStyles) delete c.diceStyles[sides];
+      save();
+      diceCustomApplied();
+      toast(dieDef(sides).label + ' voltou às cores padrão.');
+    }
+    /* ================= FICHA ================= */
+    function classData(c){ return c && c.cls && CLASSES[c.cls] ? CLASSES[c.cls] : null; }
+    function saveProfs(c){ var cd = classData(c); return cd ? cd.saves : []; }
+    /* Área de PV isolada: dano/cura/temp. atualizam só os números e os
+       segmentos da barra NO LUGAR (renderPv), sem recriar os botões.
+       Recriar o botão no meio do segurar fazia o navegador cancelar o
+       toque (pointercancel) e a escalada de 10 em 10 morria no primeiro
+       passo — no celular e, às vezes, no PC.
+       Escala estilo LoL: a barra inteira vale PV máximo + temporário.
+       Vida e escudo ocupam larguras proporcionais aos pontos (1 ponto
+       de escudo = 1 ponto de vida de largura), o escudo branco colado
+       na ponta do verde; o que falta p/ o máximo fica vazio. Sem teto
+       p/ o temporário: quanto maior o escudo, mais a escala encolhe e
+       a barra continua cabendo na tela, no PC e no celular. */
+    function pvScale(c){ return Math.

@@ -1,0 +1,573 @@
+to no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',120],
+          [4,'Queda Lenta','Com sua reação, reduza o dano de queda em cinco vezes seu nível de monge.',120],
+          [5,'Ataque Extra','Você pode atacar duas vezes, em vez de uma, ao realizar a ação Atacar.',120],
+          [5,'Golpe Atordoante','Ao acertar um ataque corpo a corpo, gaste 1 ponto de ki: o alvo faz uma salvaguarda de Constituição ou fica atordoado até o fim do seu próximo turno.',120],
+          [6,'Golpes Potencializados com Ki','Seus golpes desarmados contam como mágicos para superar resistência e imunidade a ataques não mágicos.',120],
+          [6,'Característica de Tradição','Você recebe a característica da sua tradição correspondente ao 6º nível.',120],
+          [7,'Evasão','Ao fazer uma salvaguarda de Destreza contra dano, sucesso significa nenhum dano e falha significa apenas metade.',121],
+          [7,'Quietude da Mente','Com sua ação, encerre um efeito que o deixe amedrontado ou enfeitiçado.',121],
+          [8,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',121],
+          [9,'Movimento sem Armadura Aprimorado','Você pode se mover ao longo de superfícies verticais e sobre líquidos no seu turno, sem cair durante o movimento.',121],
+          [10,'Pureza do Corpo','Você é imune a doenças e venenos, e não sofre dano de veneno.',121],
+          [11,'Característica de Tradição','Você recebe a característica da sua tradição correspondente ao 11º nível.',121],
+          [12,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',121],
+          [13,'Língua do Sol e da Lua','Você entende todas as línguas faladas e qualquer criatura que entenda uma língua pode entender você.',121],
+          [14,'Alma de Diamante','Proficiência em todas as salvaguardas. Ao falhar em uma salvaguarda, gaste 1 ponto de ki para rolar novamente.',121],
+          [15,'Corpo Atemporal','Você não sofre as fragilidades da velhice e não pode ser envelhecido magicamente; não precisa de comida ou água.',121],
+          [16,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',121],
+          [17,'Característica de Tradição','Você recebe a característica da sua tradição correspondente ao 17º nível.',121],
+          [18,'Corpo Vazio','Gaste 4 pontos de ki para ficar invisível por 1 minuto com resistência a quase todo dano, ou 8 pontos para conjurar Projeção Astral.',121],
+          [19,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',121],
+          [20,'Eu Perfeito','Ao rolar iniciativa sem pontos de ki, recupere 4 pontos de ki.',121]
+        ]},
+      'Paladino': { die:10, saves:['SAB','CAR'],
+        prof:'Armaduras: Todas as armaduras e escudos\nArmas: Simples e marciais\nFerramentas: Nenhuma',
+        resource:{ name:'Mãos Consagradas', label:'Reserva', rest:'descanso longo', max:function(l){ return l*5; }, numeric:true },
+        path:{ label:'Juramento Sagrado', level:3, options:[
+          { name:'Juramento de Devoção', feats:[[3,'Canalizar: Arma Sagrada','Com sua ação, você canaliza Divindade para imbuir uma arma que esteja segurando com energia positiva. Por 1 minuto, você adiciona seu modificador de Carisma às jogadas de ataque realizadas com aquela arma (mínimo de +1). A arma também emite luz plena em um raio de 6 metros e penumbra por mais 6 metros. Se a arma ainda não for mágica, ela se torna mágica pela duração. Você pode encerrar esse efeito no seu turno como parte de qualquer outra ação. O efeito também termina se você não estiver mais segurando ou carregando a arma ou se cair inconsciente.',133],[3,'Canalizar: Expulsar o Profano','Com sua ação, você canaliza Divindade e cada corruptor ou morto-vivo a até 9 metros de você que possa ouvi-lo deve realizar uma salvaguarda de Sabedoria. Se a criatura falhar, ela é expulsa por 1 minuto ou até sofrer qualquer dano. Uma criatura expulsa deve gastar seus turnos tentando se mover para o mais longe possível de você e não pode se mover voluntariamente para um espaço a até 9 metros de você. Ela também não pode realizar reações. Para sua ação, ela só pode usar a ação Correr ou tentar escapar de um efeito que a impeça de se mover. Se não houver para onde se mover, ela pode usar a ação Esquivar.',133],[7,'Aura de Devoção','Você e criaturas amistosas a até 3 metros de você não podem ser enfeitiçados enquanto você estiver consciente. No 18º nível, o alcance desta aura aumenta para 9 metros.',133],[15,'Pureza de Espírito','Você está sempre sob os efeitos da magia proteção contra o bem e mal.',133],[20,'Nimbo Sagrado','Com sua ação, você pode exalar uma aura de luz solar. Por 1 minuto, luz plena brilha de você em um raio de 9 metros e penumbra brilha por mais 9 metros. Sempre que um inimigo começa seu turno nessa luz plena, ele sofre 10 de dano radiante. Além disso, você tem vantagem nas salvaguardas contra magias conjuradas por corruptores ou mortos-vivos. Depois de usar, precisa de um descanso longo.',133]] },
+          { name:'Juramento dos Anciões', feats:[[3,'Canalizar: Ira da Natureza','Com sua ação, você canaliza Divindade e faz com que vinhas espectrais brotem e alcancem uma criatura a até 3 metros de você que possa ver. A criatura deve ter sucesso em uma salvaguarda de Força ou Destreza (à escolha dela) ou ficar contida. Enquanto contida pelas vinhas, a criatura repete a salvaguarda no fim de cada um dos turnos dela. Em um sucesso, ela se liberta e as vinhas desaparecem.',135],[3,'Canalizar: Expulsar os Infiéis','Com sua ação, você canaliza Divindade e cada fada ou corruptor a até 9 metros de você que possa ouvi-lo deve realizar uma salvaguarda de Sabedoria. Se a criatura falhar, ela é expulsa por 1 minuto ou até sofrer qualquer dano, devendo se afastar de você o máximo possível e sem poder realizar reações.',135],[7,'Aura de Proteção','Você e criaturas amistosas a até 3 metros de você têm resistência ao dano de magias. No 18º nível, o alcance desta aura aumenta para 9 metros.',135],[15,'Guardião Imortal','Quando você é reduzido a 0 pontos de vida e não é morto imediatamente, pode escolher cair a 1 ponto de vida em vez disso. Depois de usar, precisa de um descanso longo. Além disso, você não sofre nenhum dos inconvenientes da velhice e não pode ser envelhecido magicamente.',135],[20,'Campeão Ancião','Com sua ação, você pode assumir a forma de um campeão ancião. Por 1 minuto, você ganha os seguintes benefícios: no início de cada um dos seus turnos, recupera 10 pontos de vida; sempre que conjura uma magia de paladino que normalmente tem um tempo de conjuração de 1 ação, você pode conjurá-la como uma ação bônus; e criaturas inimigas a até 3 metros de você têm desvantagem nas salvaguardas contra suas magias de paladino e características de Canalizar Divindade. Depois de usar, precisa de um descanso longo.',135]] },
+          { name:'Juramento de Vingança', feats:[[3,'Canalizar: Abjurar Inimigo','Com sua ação, você canaliza Divindade e escolhe uma criatura a até 18 metros de você que possa ver, ou uma que você possa sentir usando seu Sentido Divino. Aquela criatura deve ter sucesso em uma salvaguarda de Sabedoria ou ficar amedrontada por você por 1 minuto ou até sofrer qualquer dano. Enquanto amedrontada, a velocidade dela é 0 e ela não pode se beneficiar de qualquer bônus à sua velocidade. Se a criatura tiver sucesso na salvaguarda, a velocidade dela é reduzida pela metade por 1 minuto ou até sofrer qualquer dano. Corruptores e mortos-vivos têm desvantagem nesta salvaguarda.',137],[3,'Canalizar: Voto de Inimizade','Com uma ação bônus, você canaliza Divindade e pronuncia um voto de inimizade contra uma criatura a até 3 metros de você que possa ver, usando seu Canalizar Divindade. Você ganha vantagem nas jogadas de ataque contra aquela criatura por 1 minuto ou até ela cair a 0 pontos de vida ou ficar inconsciente.',137],[7,'Perseguidor Implacável','Quando você acerta uma criatura com um ataque de oportunidade, você pode se mover até metade do seu deslocamento imediatamente após o ataque e como parte da mesma reação. Esse movimento não provoca ataques de oportunidade.',137],[15,'Algoz de Almas','Quando uma criatura sob o efeito do seu Voto de Inimizade realiza um ataque, você pode usar sua reação para realizar um ataque corpo a corpo com arma contra aquela criatura, se ela estiver dentro do alcance.',137],[20,'Anjo Vingador','Com sua ação, você pode assumir a forma de um anjo vingador. Por 1 minuto, você ganha os seguintes benefícios: asas espectrais brotam das suas costas e lhe concedem um deslocamento de voo de 18 metros; e você exala uma aura de ameaça em um raio de 9 metros. Na primeira vez em que um inimigo entra na aura ou começa seu turno nela durante uma batalha, ele deve ter sucesso em uma salvaguarda de Sabedoria ou ficar amedrontado por você por 1 minuto ou até sofrer qualquer dano. Enquanto amedrontada, a velocidade da criatura é 0 e ela não pode se beneficiar de qualquer bônus à sua velocidade. Depois de usar, precisa de um descanso longo.',137]] } ] },
+        features:[
+          [1,'Sentido Divino','Com sua ação, detecte celestiais, corruptores e mortos-vivos a até 18 m, e lugares ou objetos consagrados ou profanados. Usos: 1 + mod. de Carisma por descanso longo.',129],
+          [1,'Mãos Consagradas','Seu toque abençoado cura: uma reserva de PV igual a 5 × seu nível de paladino por descanso longo. Gastando 5 pontos, também cura uma doença ou neutraliza um veneno.',129],
+          [2,'Estilo de Luta','Adote um estilo: Combate com Armas Grandes, Defesa, Duelo ou Proteção.',130],
+          [2,'Conjuração','Carisma é seu atributo de conjuração; você prepara magias da lista do paladino.',130],
+          [2,'Golpe Divino','Ao acertar um ataque corpo a corpo com arma, gaste um espaço de magia para causar dano radiante extra: 2d8 pelo espaço de 1º nível, +1d8 por nível acima (+1d8 contra mortos-vivos e corruptores).',130],
+          [3,'Saúde Divina','A graça divina o torna imune a doenças.',130],
+          [3,'Juramento Sagrado','Faça o juramento que o define: Devoção, Anciões ou Vingança, com características no 3º, 7º, 15º e 20º níveis e Canalizar Divindade próprio.',130],
+          [4,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',130],
+          [5,'Ataque Extra','Você pode atacar duas vezes, em vez de uma, ao realizar a ação Atacar.',131],
+          [6,'Aura de Proteção','Você e aliados amigáveis a até 3 m ganham bônus nas salvaguardas igual ao seu mod. de Carisma (mínimo +1). O alcance sobe para 9 m no 18º nível.',131],
+          [7,'Característica de Juramento','Você recebe a característica do seu juramento correspondente ao 7º nível (aura).',131],
+          [8,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',131],
+          [10,'Aura de Coragem','Você e aliados amigáveis a até 3 m não podem ser amedrontados enquanto você estiver consciente. Alcance de 9 m no 18º nível.',131],
+          [11,'Golpe Divino Aprimorado','Todos os seus ataques corpo a corpo carregam poder divino: 1d8 de dano radiante extra em cada acerto.',131],
+          [12,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',131],
+          [14,'Toque Purificador','Com sua ação, encerre uma magia que esteja afetando você ou um aliado voluntário ao toque. Usos: mod. de Carisma por descanso longo.',131],
+          [15,'Característica de Juramento','Você recebe a característica do seu juramento correspondente ao 15º nível.',131],
+          [16,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',131],
+          [19,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',131],
+          [20,'Característica de Juramento','Você recebe a transformação suprema do seu juramento.',131]
+        ]},
+      'Patrulheiro': { die:10, saves:['FOR','DES'],
+        prof:'Armaduras: Leves, médias e escudos\nArmas: Simples e marciais\nFerramentas: Nenhuma',
+        resource:null,
+        path:{ label:'Arquétipo de Patrulheiro', level:3, options:[
+          { name:'Caçador', feats:[[3,'Presa do Caçador','Você ganha uma das seguintes características à sua escolha. Assassino de Colossos: quando você acerta uma criatura com um ataque com arma, ela sofre 1d8 de dano extra se estiver abaixo dos pontos de vida máximos; você só pode causar esse dano extra uma vez por turno. Matador de Gigantes: quando uma criatura Grande ou maior a até 1,5 metro de você acerta ou erra você com um ataque, você pode usar sua reação para atacar aquela criatura imediatamente após o ataque dela, desde que possa vê-la. Rompedor de Horda: uma vez em cada um dos seus turnos, quando você realiza um ataque com arma, pode realizar outro ataque com a mesma arma contra uma criatura diferente que esteja a até 1,5 metro do alvo original e dentro do alcance da sua arma.',142],[7,'Táticas Defensivas','Você ganha uma das seguintes características à sua escolha. Defesa contra Múltiplos Ataques: quando uma criatura acerta você com um ataque, você ganha +4 de bônus na CA contra todos os ataques subsequentes realizados por aquela criatura pelo resto do turno. Escapar da Horda: ataques de oportunidade contra você são realizados com desvantagem. Defesa de Aço: você tem vantagem em salvaguardas contra ser amedrontado.',142],[11,'Ataque Múltiplo','Você ganha uma das seguintes características à sua escolha. Saraivada: com sua ação, você pode realizar um ataque à distância contra qualquer número de criaturas dentro de 3 metros de um ponto que possa ver dentro do alcance da sua arma; você deve ter munição para cada alvo e realiza uma jogada de ataque separada para cada alvo. Ataque Giratório: com sua ação, você pode realizar um ataque corpo a corpo contra qualquer número de criaturas a até 1,5 metro de você, com uma jogada de ataque separada para cada alvo.',142],[15,'Defesa Superior do Caçador','Você ganha uma das seguintes características à sua escolha. Evasão: quando você é submetido a um efeito que lhe permite realizar uma salvaguarda de Destreza para sofrer apenas metade do dano, você não sofre dano se tiver sucesso e apenas metade se falhar. Resistência à Magia: você tem vantagem nas salvaguardas contra magias. Esquiva Sobrenatural: quando um atacante que você possa ver o acerta com um ataque, você pode usar sua reação para reduzir o dano do ataque pela metade.',142]] },
+          { name:'Senhor das Feras', feats:[[3,'Companheiro do Patrulheiro','Você ganha um companheiro animal que o acompanha em suas aventuras e é treinado para lutar ao seu lado. Escolha uma besta que não seja maior que Média e que tenha Nível de Desafio 1/4 ou inferior. Adicione seu bônus de proficiência à CA, jogadas de ataque e jogadas de dano da besta, bem como a quaisquer salvaguardas ou perícias nas quais ela seja proficiente. Os pontos de vida máximos dela são iguais ao valor normal dela ou quatro vezes seu nível de patrulheiro, o que for maior. Como qualquer criatura, a besta pode gastar Dados de Vida durante um descanso curto. Você pode usar sua ação para comandar verbalmente a besta a se mover e pode usar sua ação para comandá-la a realizar a ação Atacar, Correr, Desengajar, Esquivar ou Ajudar. Se você ficar incapacitado ou ausente, a besta age por conta própria, focando em proteger você e a si mesma. Se a besta morrer, você pode obter outra passando 8 horas magicamente se ligando a outra besta que não seja hostil a você, seja de um tipo que você possa ter como companheiro ou de um tipo que o Mestre permita.',142],[7,'Treinamento Excepcional','Em qualquer um dos seus turnos em que seu companheiro animal não atacar, você pode usar uma ação bônus para comandar a besta a realizar a ação Correr, Desengajar ou Ajudar em seu turno. Além disso, os ataques do seu companheiro animal contam como mágicos para o propósito de superar resistência e imunidade a ataques e danos não mágicos.',142],[11,'Fúria Bestial','Seu companheiro animal pode realizar dois ataques quando você comanda que ele realize a ação Atacar.',142],[15,'Defesa Bestial','Quando uma criatura ataca seu companheiro animal, se você puder ver o atacante e estiver a até 1,5 metro do companheiro, você pode usar sua reação para impor desvantagem à jogada de ataque.',142],[15,'Compartilhar Magias','Quando você conjura uma magia tendo como alvo você mesmo, também pode afetar seu companheiro animal com a magia se ele estiver a até 9 metros de você.',142]] } ] },
+        features:[
+          [1,'Inimigo Favorito','Escolha um tipo de inimigo favorito: você tem vantagem em testes para rastreá-lo e recordar informações sobre ele, e aprende uma língua que ele fale.',139],
+          [1,'Explorador Natural','Em seu terreno favorito, o grupo não se perde, viaja despercebido, encontra o dobro de comida e você fica atento ao perigo mesmo em outra atividade. Novos terrenos no 6º e 10º níveis.',139],
+          [2,'Estilo de Luta','Adote um estilo: Arquearia, Combate com Duas Armas, Defesa ou Duelo.',140],
+          [2,'Conjuração','Sabedoria é seu atributo de conjuração; você conhece magias da lista do patrulheiro conforme sua tabela.',140],
+          [3,'Arquétipo de Patrulheiro','Escolha um arquétipo: Caçador ou Senhor das Feras, com características no 3º, 7º, 11º e 15º níveis.',140],
+          [3,'Consciência Primitiva','Gastando um espaço de magia, perceba a presença de tipos específicos de criaturas a até 1,6 km (9,6 km em terreno favorito) por 1 minuto por nível do espaço.',140],
+          [4,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',140],
+          [5,'Ataque Extra','Você pode atacar duas vezes, em vez de uma, ao realizar a ação Atacar.',140],
+          [8,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',140],
+          [8,'Passo sem Pegadas','Você pode se mover em velocidade normal em terreno difícil não mágico e não é retardado por ele.',141],
+          [10,'Esconder-se à Vista','Gastando 1 minuto criando camuflagem, ganhe +10 em Furtividade até se mover ou agir.',141],
+          [12,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',141],
+          [14,'Desvanecer','Com uma ação bônus, fique invisível até o início do seu próximo turno ou até atacar ou forçar uma salvaguarda.',141],
+          [16,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',141],
+          [18,'Sentidos Selvagens','Ao atacar uma criatura que não pode ver, sua invisibilidade não lhe causa desvantagem; você também sabe a localização de criaturas invisíveis a até 9 m.',141],
+          [19,'Incremento no Valor de Habilidade','Aumente um valor de habilidade em 2, ou dois valores em 1 cada (máximo 20).',141],
+          [20,'Matador de Inimigos','Uma vez por turno, some seu mod. de Sabedoria ao ataque ou ao dano contra um inimigo favorito.',141]
+        ]}
+    };
+    var FIGHTING_STYLES = [
+      ['Arquearia','Você ganha +2 de bônus nas jogadas de ataque com armas à distância.'],
+      ['Combate com Armas Grandes','Ao rolar 1 ou 2 no dado de dano de um ataque com arma corpo a corpo de duas mãos ou versátil empunhada com as duas mãos, você pode rolar novamente e usar o novo resultado.'],
+      ['Combate com Duas Armas','Ao lutar com duas armas, você pode adicionar seu modificador de habilidade ao dano do segundo ataque.'],
+      ['Defesa','Enquanto estiver vestindo armadura, você ganha +1 de bônus na CA.'],
+      ['Duelo','Ao empunhar uma arma corpo a corpo em uma mão e nenhuma outra arma, você ganha +2 de bônus nas jogadas de dano com ela.'],
+      ['Proteção','Quando uma criatura que você pode ver ataca um alvo que não seja você a até 1,5 m, use sua reação para impor desvantagem ao ataque. Você deve estar empunhando um escudo.']
+    ];
+    var MANEUVERS = ['Ataque Comandante','Ataque de Finta','Ataque de Manobra','Ataque de Precisão','Ataque Desarmante','Ataque Distrativo','Ataque Evasivo','Ataque Incitante','Ataque Lunging (Investida)','Ataque Provocante','Ataque de Empurrão','Ataque de Reposição','Contra-Ataque (Riposte)','Deslize','Reagrupar','Varredura'];
+    function learnLimit(level){ return level>=15?9:(level>=10?7:(level>=7?5:(level>=3?3:0))); }
+    /* CD automatico: atributo de conjuracao de cada classe (CD = 8 + proficiencia + modificador).
+       Monge usa Sabedoria no CD do ki. Cavaleiro Arcano e Trapaceiro Arcano usam Inteligencia. */
+    var CLASS_CD = { 'Bardo':'CAR', 'Bruxo':'CAR', 'Clérigo':'SAB', 'Druida':'SAB', 'Feiticeiro':'CAR', 'Mago':'INT', 'Monge':'SAB', 'Paladino':'CAR', 'Patrulheiro':'SAB' };
+    var PATH_CD = { 'Cavaleiro Arcano':'INT', 'Trapaceiro Arcano':'INT' };
+    /* Estilos de Luta disponiveis por classe (Guerreiro: os 6; Paladino e Patrulheiro: 4) */
+    var CLASS_STYLES = {
+      'Guerreiro':['Arquearia','Combate com Armas Grandes','Combate com Duas Armas','Defesa','Duelo','Proteção'],
+      'Paladino':['Combate com Armas Grandes','Defesa','Duelo','Proteção'],
+      'Patrulheiro':['Arquearia','Combate com Duas Armas','Defesa','Duelo']
+    };
+    /* instrucao curta da caixa do caminho, no padrao do original */
+    var PATH_HINT = {
+      'Bárbaro':'Escolha um caminho para ver as características dele.',
+      'Bardo':'Escolha um colégio para ver as características dele.',
+      'Bruxo':'Escolha um patrono para ver as características dele.',
+      'Clérigo':'Escolha um domínio para ver as características dele.',
+      'Druida':'Escolha um círculo para ver as características dele.',
+      'Feiticeiro':'Escolha uma origem para ver as características dela.',
+      'Guerreiro':'Escolha um arquétipo para ver as características dele.',
+      'Ladino':'Escolha uma especialidade para ver as características dela.',
+      'Mago':'Escolha uma escola para ver as características dela.',
+      'Monge':'Escolha uma tradição para ver as características dela.',
+      'Paladino':'Escolha um juramento para ver as características dele.',
+      'Patrulheiro':'Escolha um arquétipo para ver as características dele.'
+    };
+
+    /* ---------- Magias automáticas (classe / caminho / raça) ----------
+       Magia que a classe, o caminho (domínio, juramento, círculo,
+       escola, tradição...) ou a raça/sub-raça concede sozinha, sem
+       opção de escolha, entra automaticamente no grimório, marcada
+       com a origem — sem precisar aprender na folha 2. Magias de
+       domínio/juramento/círculo estão sempre preparadas e não contam
+       para o limite de preparadas do dia.
+       A lista é DERIVADA da ficha (classe, caminho, terreno, raça e
+       nível), nunca gravada por cima das listas manuais: trocar de
+       domínio/juramento/terreno/raça ou subir de nível recalcula na
+       hora, sem duplicar e sem apagar magia que o jogador aprendeu
+       à mão (se ele já conhecia a magia, ela aparece uma vez só, com
+       o selo de origem; ao perder a origem, continua conhecida).
+       O que é escolha não entra: truque do Domínio da Natureza e do
+       Círculo da Terra, lista expandida do patrono do bruxo, Segredos
+       Mágicos do bardo, magias do Cavaleiro Arcano (ele escolhe as
+       dele na lista do mago — nenhuma é fixa) etc. */
+    /* [nível do personagem, magia, magia] — magias de domínio do clérigo */
+    var DOMAIN_SPELLS = {
+      'Domínio do Conhecimento': [[1,'Comando','Identificação'],[3,'Augúrio','Sugestão'],[5,'Indetectável','Falar com os Mortos'],[7,'Olho Arcano','Confusão'],[9,'Conhecimento Lendário','Vidência']],
+      'Domínio da Enganação': [[1,'Enfeitiçar Pessoa','Disfarçar-se'],[3,'Duplicata Ilusória','Passo sem Pegadas'],[5,'Piscar','Dissipar Magia'],[7,'Porta Dimensional','Metamorfose'],[9,'Dominar Pessoa','Modificar Memória']],
+      'Domínio da Guerra': [[1,'Favor Divino','Escudo da Fé'],[3,'Arma Mágica','Arma Espiritual'],[5,'Manto do Cruzado','Guardiões Espirituais'],[7,'Movimentação Livre','Pele de Pedra'],[9,'Coluna de Chamas','Imobilizar Monstro']],
+      'Domínio da Luz': [[1,'Mãos Ardentes','Fogo das Fadas'],[3,'Esfera Flamejante','Raio Ardente'],[5,'Luz do Dia','Bola de Fogo'],[7,'Olho Arcano','Muralha de Fogo'],[9,'Coluna de Chamas','Vidência']],
+      'Domínio da Natureza': [[1,'Amizade Animal','Falar com Animais'],[3,'Pele de Árvore','Crescer Espinhos'],[5,'Ampliar Plantas','Muralha de Vento'],[7,'Dominar Besta','Vinha Agarradora'],[9,'Praga de Insetos','Passo Arbóreo']],
+      'Domínio da Tempestade': [[1,'Névoa Obscurecente','Onda Trovejante'],[3,'Rajada de Vento','Estilhaçar'],[5,'Invocar Relâmpago','Tempestade de Granizo'],[7,'Controle de Água','Tempestade de Gelo'],[9,'Onda Destrutiva','Praga de Insetos']],
+      'Domínio da Vida': [[1,'Bênção','Curar Ferimentos'],[3,'Restauração Menor','Arma Espiritual'],[5,'Farol da Esperança','Reviver'],[7,'Proteção contra a Morte','Guardião da Fé'],[9,'Curar Ferimentos em Massa','Reviver os Mortos']]
+    };
+    /* magias de juramento do paladino (3º, 5º, 9º, 13º e 17º níveis) */
+    var OATH_SPELLS = {
+      'Juramento de Devoção': [[3,'Proteção contra o Bem e o Mal','Santuário'],[5,'Restauração Menor','Zona da Verdade'],[9,'Farol da Esperança','Dissipar Magia'],[13,'Movimentação Livre','Guardião da Fé'],[17,'Comunhão','Coluna de Chamas']],
+      'Juramento dos Anciões': [[3,'Golpe Restritivo','Falar com Animais'],[5,'Brilho Lunar','Passo Nebuloso'],[9,'Ampliar Plantas','Proteção contra Energia'],[13,'Tempestade de Gelo','Pele de Pedra'],[17,'Comunhão com a Natureza','Passo Arbóreo']],
+      'Juramento de Vingança': [[3,'Perdição','Marca do Caçador'],[5,'Segurar Pessoa','Passo Nebuloso'],[9,'Velocidade','Proteção contra Energia'],[13,'Banimento','Porta Dimensional'],[17,'Imobilizar Monstro','Vidência']]
+    };
+    /* magias do Círculo da Terra, pelo terreno escolhido (3º, 5º, 7º e 9º) */
+    var CIRCLE_TERRAINS = ['Ártico','Costa','Deserto','Floresta','Pradaria','Montanha','Pântano','Subterrâneo'];
+    var CIRCLE_SPELLS = {
+      'Ártico': [[3,'Segurar Pessoa','Crescer Espinhos'],[5,'Tempestade de Granizo','Lentidão'],[7,'Movimentação Livre','Tempestade de Gelo'],[9,'Comunhão com a Natureza','Cone de Frio']],
+      'Costa': [[3,'Duplicata Ilusória','Passo Nebuloso'],[5,'Andar sobre Água','Respirar na Água'],[7,'Controle de Água','Movimentação Livre'],[9,'Conjuração de Elemental','Vidência']],
+      'Deserto': [[3,'Desfocar','Silêncio'],[5,'Criar Comida e Água','Proteção contra Energia'],[7,'Malogro','Terreno Alucinatório'],[9,'Praga de Insetos','Muralha de Pedra']],
+      'Floresta': [[3,'Pele de Árvore','Crescer Espinhos'],[5,'Invocar Relâmpago','Falar com Plantas'],[7,'Divinação','Movimentação Livre'],[9,'Comunhão com a Natureza','Passo Arbóreo']],
+      'Pradaria': [[3,'Invisibilidade','Passo sem Pegadas'],[5,'Luz do Dia','Velocidade'],[7,'Divinação','Movimentação Livre'],[9,'Sonho','Praga de Insetos']],
+      'Montanha': [[3,'Crescer Espinhos','Patas de Aranha'],[5,'Relâmpago','Fundir-se à Pedra'],[7,'Moldar Pedra','Pele de Pedra'],[9,'Passagem','Muralha de Pedra']],
+      'Pântano': [[3,'Escuridão','Dardos Ácidos'],[5,'Andar sobre Água','Nuvem Fétida'],[7,'Movimentação Livre','Localizar Criatura'],[9,'Praga de Insetos','Vidência']],
+      'Subterrâneo': [[3,'Teia','Patas de Aranha'],[5,'Forma Gasosa','Nuvem Fétida'],[7,'Invisibilidade Maior','Moldar Pedra'],[9,'Névoa Mortal','Praga de Insetos']]
+    };
+    /* Magias fixas de caminho fora das tabelas acima.
+       always: já nasce preparada/disponível. cast: 'ki' gasta 2 pontos
+       de ki em vez de espaço; 'ritual' só como ritual, sem espaço. */
+    var FIXED_PATH_SPELLS = [
+      { cls:'Clérigo', path:'Domínio da Luz', level:1, name:'Luz', short:'Domínio', always:true, note:'Truque bônus do domínio — não conta para os truques de clérigo conhecidos.' },
+      { cls:'Ladino', path:'Trapaceiro Arcano', level:3, name:'Mãos Mágicas', short:'Caminho', always:true, note:'Truque fixo do Trapaceiro Arcano (Prestidigitação de Mão Mágica).' },
+      { cls:'Monge', path:'Caminho da Sombra', level:3, name:'Ilusão Menor', short:'Caminho', always:true, note:'Truque das Artes Sombrias.' },
+      { cls:'Monge', path:'Caminho da Sombra', level:3, name:'Escuridão', short:'Caminho', always:true, cast:'ki', note:'Artes Sombrias: gaste 2 pontos de ki, sem componentes materiais.' },
+      { cls:'Monge', path:'Caminho da Sombra', level:3, name:'Visão no Escuro', short:'Caminho', always:true, cast:'ki', note:'Artes Sombrias: gaste 2 pontos de ki, sem componentes materiais.' },
+      { cls:'Monge', path:'Caminho da Sombra', level:3, name:'Passo sem Pegadas', short:'Caminho', always:true, cast:'ki', note:'Artes Sombrias: gaste 2 pontos de ki, sem componentes materiais.' },
+      { cls:'Monge', path:'Caminho da Sombra', level:3, name:'Silêncio', short:'Caminho', always:true, cast:'ki', note:'Artes Sombrias: gaste 2 pontos de ki, sem componentes materiais.' },
+      { cls:'Bárbaro', path:'Caminho do Guerreiro Totêmico', level:3, name:'Sentido Bestial', short:'Caminho', always:true, cast:'ritual', note:'Conselheiro Espiritual: só como ritual.' },
+      { cls:'Bárbaro', path:'Caminho do Guerreiro Totêmico', level:3, name:'Falar com Animais', short:'Caminho', always:true, cast:'ritual', note:'Conselheiro Espiritual: só como ritual.' },
+      { cls:'Bárbaro', path:'Caminho do Guerreiro Totêmico', level:10, name:'Comunhão com a Natureza', short:'Caminho', always:true, cast:'ritual', note:'Espírito Andarilho: só como ritual.' },
+      { cls:'Mago', path:'Escola de Necromancia', level:6, name:'Animar Mortos', short:'Escola', always:false, note:'Servos Mortos-Vivos: a magia entra no grimório; prepare normalmente para conjurar.' }
+    ];
+    /* Magias concedidas que não estão na lista fechada do SRD (319):
+       a ficha completa mora aqui e só aparece no grimório de quem a
+       ganha pela origem — a folha 2 continua com as 319 do SRD.
+       Mesmo formato de SPELLS. */
+    var AUTO_SPELL_DEFS = [
+      ['Manto do Cruzado', 3, 'Evocação', '1 ação · Pessoal', 'Você emite uma aura mágica num raio de 9 metros por até 1 minuto (concentração). Cada criatura não hostil na aura que acertar um ataque com arma causa 1d4 de dano radiante adicional.', '+1d4 radiante nos ataques com arma dos aliados na aura', 'Buff', 'Clérigo', 'V (verbal)', 'Concentração, até 1 minuto', 'Nenhum', 'Concentração', 'Raio de 9 metros'],
+      ['Vinha Agarradora', 4, 'Conjuração', '1 ação bônus · 9 metros', 'Uma vinha brota do chão num espaço desocupado a até 9 metros e dura até 1 minuto (concentração). Ao conjurar e com sua ação bônus nos turnos seguintes, a vinha faz um ataque corpo a corpo contra uma criatura a até 9 metros dela: se acertar, o alvo sofre 4d8 de dano de concussão e é puxado até 6 metros em direção à vinha.', 'Vinha que ataca (4d8) e puxa o alvo', 'Controle', 'Druida', 'V (verbal) · S (somático)', 'Concentração, até 1 minuto', 'Nenhum', 'Concentração', ''],
+      ['Onda Destrutiva', 5, 'Evocação', '1 ação · Pessoal', 'Você golpeia o chão e uma onda de energia divina se espalha num raio de 9 metros. Cada criatura na área faz uma salvaguarda de Constituição: se falhar, sofre 5d6 de dano trovejante e 5d6 de dano radiante ou necrótico (à sua escolha) e cai no chão; se passar, sofre metade e não cai.', '5d6 trovejante + 5d6 radiante/necrótico e derruba', 'Dano', 'Clérigo', 'V (verbal)', 'Instantânea', 'Constituição', '', 'Raio de 9 metros'],
+      ['Golpe Restritivo', 1, 'Conjuração', '1 ação bônus · Pessoal', 'Da próxima vez que você acertar uma criatura com um ataque com arma antes do fim da magia (concentração, até 1 minuto), vinhas espinhosas brotam e a envolvem: ela faz uma salvaguarda de Força ou fica contida. Enquanto contida, sofre 1d6 de dano perfurante no início de cada turno dela; ela ou um aliado pode usar a ação para tentar se libertar com um teste de Força contra a CD da magia.', 'Vinhas contêm o alvo e causam 1d6 por turno', 'Controle', 'Paladino, Patrulheiro', 'V (verbal)', 'Concentração, até 1 minuto', 'Força', 'Concentração', ''],
+      ['Sentido Bestial', 2, 'Adivinhação', '1 ação · Toque', 'Você toca uma besta voluntária e, por até 1 hora (concentração), pode usar sua ação para ver pelos olhos dela e ouvir pelos ouvidos dela, ficando cego e surdo quanto aos seus próprios sentidos enquanto durar. Pode ser conjurada como ritual.', 'Veja e ouça pelos sentidos de uma besta', 'Utilidade', 'Druida, Patrulheiro', 'S (somático) · M (material)', 'Concentração, até 1 hora', 'Nenhum', 'Concentração, Ritual', '']
+    ];
+    /* Mapa nome -> { origins:[], shorts:[], always, cast, notes:[] }
+       de tudo que a ficha atual ganha automaticamente. */
+    function autoSpellsFor(c){
+      var out = {};
+      if(!c) return out;
+      var lvl = +c.level || 1;
+      function add(name, origin, short, always, cast, note){
+        var e = out[name] || (out[name] = { origins:[], shorts:[], always:false, casts:[], notes:[] });
+        if(e.origins.indexOf(origin) < 0) e.origins.push(origin);
+        if(short && e.shorts.indexOf(short) < 0) e.shorts.push(short);
+        if(always) e.always = true;
+        if(cast && e.casts.indexOf(cast) < 0) e.casts.push(cast);
+        if(note && e.notes.indexOf(note) < 0) e.notes.push(note);
+      }
+      function addTable(table, origin, short, note){
+        (table || []).forEach(function(row){
+          if(lvl < row[0]) return;
+          add(row[1], origin, short, true, null, note);
+          add(row[2], origin, short, true, null, note);
+        });
+      }
+      if(c.cls === 'Clérigo' && DOMAIN_SPELLS[c.archetype])
+        addTable(DOMAIN_SPELLS[c.archetype], c.archetype, 'Domínio',
+          'Magia de domínio: sempre preparada e não conta para o número de magias preparadas por dia.');
+      if(c.cls === 'Paladino' && OATH_SPELLS[c.archetype])
+        addTable(OATH_SPELLS[c.archetype], c.archetype, 'Juramento',
+          'Magia de juramento: sempre preparada e não conta para o número de magias preparadas por dia.');
+      if(c.cls === 'Druida' && c.archetype === 'Círculo da Terra' && CIRCLE_SPELLS[c.circleTerrain])
+        addTable(CIRCLE_SPELLS[c.circleTerrain], 'Círculo da Terra · ' + c.circleTerrain, 'Círculo',
+          'Magia do círculo: sempre preparada e não conta para o número de magias preparadas por dia.');
+      FIXED_PATH_SPELLS.forEach(function(f){
+        if(c.cls === f.cls && c.archetype === f.path && lvl >= f.level)
+          add(f.name, f.path, f.short, f.always, f.cast || null, f.note);
+      });
+      /* raça/sub-raça aplicada: magia inata (Tiefling, Drow, Gnomo da
+         Floresta) e o truque de mago do Alto Elfo já escolhido na
+         seção de raça — o mesmo que syncRace já colocava nas listas,
+         agora também derivado aqui para ganhar o selo de origem. */
+      var entry = selectedRace(c);
+      if(entry && raceIsApplied(c, entry)){
+        innateSpells(c, entry).filter(function(x){ return lvl >= x.lvl; }).forEach(function(x){
+          add(x.name, 'Raça · ' + entry.name, 'Raça', true, null,
+            'Magia inata da raça' + (x.lvl > 1 ? ', 1× por dia' : '') + ' · atributo de conjuração: ' + x.ability + '.');
+        });
+      }
+      /* conjuração especial só vale se TODA origem for especial: se a
+         mesma magia também vem de domínio/raça, conjura normal. */
+      for(var name in out){
+        var e = out[name];
+        e.cast = e.casts.length === 1 ? e.casts[0] : null;
+        e.originText = e.origins.join(' · ');
+      }
+      return out;
+    }
+    function autoSpellInfo(c, name){
+      if(!c) return null;
+      return autoSpellsFor(c)[name] || null;
+    }
+    /* Atributo de conjuração p/ CD e ataque com magia no grimório:
+       caminho que conjura (Cavaleiro/Trapaceiro Arcano), classe
+       conjuradora, Artes Sombrias do monge ou magia inata da raça. */
+    function spellcastingAbility(c){
+      if(!c) return null;
+      var lvl = +c.level || 1;
+      if(PATH_CD[c.archetype] && lvl >= 3)
+        return { attr: PATH_CD[c.archetype], source: c.archetype };
+      if(c.cls === 'Monge'){
+        if(c.archetype === 'Caminho da Sombra' && lvl >= 3)
+          return { attr:'SAB', source:'Artes Sombrias' };
+      } else if(CLASS_CD[c.cls]){
+        if((c.cls === 'Paladino' || c.cls === 'Patrulheiro') && lvl < 2) return null;
+        return { attr: CLASS_CD[c.cls], source: c.cls };
+      }
+      var entry = selectedRace(c);
+      if(entry && raceIsApplied(c, entry)){
+        var innate = innateSpells(c, entry).filter(function(x){ return lvl >= x.lvl; });
+        if(innate.length){
+          var code = { 'Inteligência':'INT', 'Sabedoria':'SAB', 'Carisma':'CAR' }[innate[0].ability];
+          if(code) return { attr: code, source: entry.name };
+        }
+      }
+      return null;
+    }
+
+    /* ---------- Características de Raça (livro grátis / SRD) ----------
+       Todas as raças do livro: Anão, Elfo, Halfling, Humano, Draconato,
+       Gnomo, Meio-Elfo, Meio-Orc e Tiefling — com as sub-raças/variante
+       configuradas na seção da Ficha (Anão da Colina/Montanha, Alto
+       Elfo/Floresta/Drow, Pés-Leves/Robusto, Humano padrão/Variante,
+       Gnomo da Floresta/das Rochas). Cada entrada traz aumento de
+       atributo, idade, tamanho, deslocamento, idiomas e os traços da
+       raça + sub-raça; a descrição é o efeito da regra, com a página
+       do Livro do Jogador no selo discreto. */
+    var DWARF_TRAITS = [
+      ['Visão no Escuro','Você enxerga na penumbra a até 18 metros como se fosse luz plena, e no escuro como se fosse penumbra. No escuro, você só distingue tons de cinza.'],
+      ['Resistência Anã','Você tem vantagem nas salvaguardas contra veneno e resistência a dano de veneno.'],
+      ['Treinamento de Combate Anão','Você tem proficiência com machado de batalha, machadinha, martelo leve e martelo de guerra.'],
+      ['Proficiência com Ferramentas','Você tem proficiência com um tipo de ferramenta de artesão à sua escolha: ferramentas de ferreiro, suprimentos de cervejeiro ou ferramentas de pedreiro.'],
+      ['Especialização em Rochas','Sempre que fizer um teste de Inteligência (História) relacionado à origem de um trabalho em pedra, você é considerado proficiente em História e adiciona o dobro do seu bônus de proficiência ao teste, em vez do bônus normal.']
+    ];
+    var ELF_TRAITS = [
+      ['Sentidos Aguçados','Você tem proficiência na perícia Percepção.'],
+      ['Ancestralidade Feérica','Você tem vantagem nas salvaguardas contra ser enfeitiçado, e magia não pode colocá-lo para dormir.'],
+      ['Transe','Elfos não dormem. Em vez disso, meditam profundamente por 4 horas ao dia, semiconscientes — o chamado transe. Depois de descansar assim, você ganha o mesmo benefício que um humano ganha com 8 horas de sono.']
+    ];
+    var ELF_VISION = ['Visão no Escuro','Você enxerga na penumbra a até 18 metros como se fosse luz plena, e no escuro como se fosse penumbra. No escuro, você só distingue tons de cinza.'];
+    var HALFLING_TRAITS = [
+      ['Sortudo','Quando você rolar um 1 natural em uma jogada de ataque, teste de habilidade ou salvaguarda, você pode rolar o dado novamente e deve usar o novo resultado.'],
+      ['Bravura','Você tem vantagem nas salvaguardas contra ficar amedrontado.'],
+      ['Agilidade Halfling','Você pode se mover através do espaço de qualquer criatura que seja de um tamanho maior que o seu.']
+    ];
+    var GNOME_TRAITS = [
+      ['Visão no Escuro','Você enxerga na penumbra a até 18 metros como se fosse luz plena, e no escuro como se fosse penumbra. No escuro, você só distingue tons de cinza.'],
+      ['Astúcia Gnômica','Você tem vantagem em todas as salvaguardas de Inteligência, Sabedoria e Carisma contra magia.']
+    ];
+    var RACES = [
+      { key:'anao-colina', name:'Anão da Colina', base:'Anão', page:20, aliases:['anão colina','anao da colina','colina'],
+        ability:'Constituição +2, Sabedoria +1', age:'Adulto aos 50 anos; vive cerca de 350 anos',
+        size:'Médio — 1,2 a 1,5 m, cerca de 68 kg', speed:'7,5 m (armadura pesada ou carga excessiva não reduz seu deslocamento)',
+        languages:'Comum e Anão',
+        traits: DWARF_TRAITS.concat([
+          ['Tenacidade Anã','Seu máximo de pontos de vida aumenta em 1, e aumenta em 1 novamente cada vez que você ganha um nível.']
+        ]) },
+      { key:'anao-montanha', name:'Anão da Montanha', base:'Anão', page:20, aliases:['anão montanha','anao da montanha','montanha'],
+        ability:'Força +2, Constituição +2', age:'Adulto aos 50 anos; vive cerca de 350 anos',
+        size:'Médio — 1,2 a 1,5 m, cerca de 68 kg', speed:'7,5 m (armadura pesada ou carga excessiva não reduz seu deslocamento)',
+        languages:'Comum e Anão',
+        traits: DWARF_TRAITS.concat([
+          ['Treinamento com Armaduras Anãs','Você tem proficiência com armaduras leves e médias.']
+        ]) },
+      { key:'alto-elfo', name:'Alto Elfo', base:'Elfo', page:24, aliases:['elfo alto'],
+        ability:'Destreza +2, Inteligência +1', age:'Adulto por volta dos 100 anos; vive até cerca de 750 anos',
+        size:'Médio — 1,5 a 1,8 m, constituição esguia', speed:'9 m',
+        languages:'Comum, Élfico e um idioma adicional à sua escolha',
+        traits: [ELF_VISION].concat(ELF_TRAITS, [
+          ['Treinamento Élfico com Armas','Você tem proficiência com espada longa, espada curta, arco curto e arco longo.'],
+          ['Truque','Você conhece um truque à sua escolha da lista de magias do mago. Inteligência é seu atributo de conjuração para ele.'],
+          ['Idioma Adicional','Você pode falar, ler e escrever um idioma adicional à sua escolha.']
+        ]) },
+      { key:'elfo-floresta', name:'Elfo da Floresta', base:'Elfo', page:24, aliases:['elfo floresta','elfo silvestre'],
+        ability:'Destreza +2, Sabedoria +1', age:'Adulto por volta dos 100 anos; vive até cerca de 750 anos',
+        size:'Médio — 1,5 a 1,8 m, constituição esguia', speed:'10,5 m',
+        languages:'Comum e Élfico',
+        traits: [ELF_VISION].concat(ELF_TRAITS, [
+          ['Treinamento Élfico com Armas','Você tem proficiência com espada longa, espada curta, arco curto e arco longo.'],
+          ['Pés Ligeiros','Seu deslocamento base de caminhada aumenta para 10,5 metros.'],
+          ['Máscara da Natureza','Você pode tentar se esconder mesmo quando estiver apenas levemente obscurecido por folhagem, chuva forte, neve caindo, névoa ou outro fenômeno natural.']
+        ]) },
+      { key:'drow', name:'Drow', base:'Elfo', page:24, aliases:['elfo negro','elfo drow'],
+        ability:'Destreza +2, Carisma +1', age:'Adulto por volta dos 100 anos; vive até cerca de 750 anos',
+        size:'Médio — 1,5 a 1,8 m, constituição esguia', speed:'9 m',
+        languages:'Comum e Élfico',
+        traits: [
+          ['Visão no Escuro Superior','Sua visão no escuro tem alcance de 36 metros: você enxerga na penumbra como se fosse luz plena, e no escuro como se fosse penumbra. No escuro, você só distingue tons de cinza.']
+        ].concat(ELF_TRAITS, [
+          ['Sensibilidade à Luz Solar','Você tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que dependam da visão quando você, o alvo do ataque ou o que estiver tentando perceber estiver sob luz solar direta.'],
+          ['Magia Drow','Você conhece o truque luzes dançantes. Ao alcançar o 3º nível, pode conjurar fogo das fadas uma vez por dia. Ao alcançar o 5º nível, pode conjurar escuridão uma vez por dia. Carisma é seu atributo de conjuração para essas magias.'],
+          ['Treinamento Drow com Armas','Você tem proficiência com rapieira, espada curta e besta de mão.']
+        ]) },
+      { key:'halfling-pes-leves', name:'Halfling Pés-Leves', base:'Halfling', page:28, aliases:['pés-leves','pes leves','halfling pes leves'],
+        ability:'Destreza +2, Carisma +1', age:'Adulto aos 20 anos; vive cerca de 150 anos',
+        size:'Pequeno — cerca de 90 cm, cerca de 18 kg', speed:'7,5 m',
+        languages:'Comum e Halfling',
+        traits: HALFLING_TRAITS.concat([
+          ['Furtividade Natural','Você pode tentar se esconder mesmo quando estiver obscurecido apenas por uma criatura que seja pelo menos um tamanho maior que você.']
+        ]) },
+      { key:'halfling-robusto', name:'Halfling Robusto', base:'Halfling', page:28, aliases:['robusto'],
+        ability:'Destreza +2, Constituição +1', age:'Adulto aos 20 anos; vive cerca de 150 anos',
+        size:'Pequeno — cerca de 90 cm, cerca de 18 kg', speed:'7,5 m',
+        languages:'Comum e Halfling',
+        traits: HALFLING_TRAITS.concat([
+          ['Resiliência Robusta','Você tem vantagem nas salvaguardas contra veneno e resistência a dano de veneno.']
+        ]) },
+      { key:'humano', name:'Humano Padrão', base:'Humano', page:31, aliases:['humano comum'],
+        ability:'+1 em todos os atributos (Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma)',
+        age:'Adulto no fim da adolescência; vive menos de 100 anos',
+        size:'Médio — 1,5 a 1,8 m ou mais', speed:'9 m',
+        languages:'Comum e um idioma adicional à sua escolha',
+        traits: [
+          ['Versatilidade Humana','Seus valores de habilidade aumentam em 1 cada um: Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma.'],
+          ['Idiomas','Você pode falar, ler e escrever Comum e um idioma adicional à sua escolha.']
+        ] },
+      { key:'humano-variante', name:'Humano Variante', base:'Humano', page:31, aliases:['variante','humano var'],
+        ability:'+1 em dois atributos diferentes à sua escolha',
+        age:'Adulto no fim da adolescência; vive menos de 100 anos',
+        size:'Médio — 1,5 a 1,8 m ou mais', speed:'9 m',
+        languages:'Comum e um idioma adicional à sua escolha',
+        traits: [
+          ['Aumento no Valor de Habilidade','Dois valores de habilidade diferentes à sua escolha aumentam em 1 cada um.'],
+          ['Perícia','Você ganha proficiência em uma perícia à sua escolha.'],
+          ['Talento','Você ganha um talento à sua escolha.'],
+          ['Idiomas','Você pode falar, ler e escrever Comum e um idioma adicional à sua escolha.']
+        ] },
+      { key:'draconato', name:'Draconato', base:'Draconato', page:34, aliases:['dragonborn','dracônico','draconico'],
+        ability:'Força +2, Carisma +1', age:'Cresce rápido: adulto aos 15 anos; vive cerca de 80 anos',
+        size:'Médio — mais de 1,8 m, cerca de 113 kg', speed:'9 m',
+        languages:'Comum e Dracônico',
+        traits: [
+          ['Herança Dracônica','Você tem herança de um tipo de dragão: escolha um — preto ou cobre (ácido), azul ou bronze (elétrico), latão, dourado ou vermelho (fogo), verde (veneno), prata ou branco (frio). Seu ataque de sopro e sua resistência a dano são do tipo associado a esse dragão.'],
+          ['Ataque de Sopro','Você pode usar sua ação para exalar energia destrutiva da sua herança: linha de 1,5 × 9 metros (ácido ou elétrico, salvaguarda de Destreza) ou cone de 4,5 metros (fogo, salvaguarda de Destreza; veneno, salvaguarda de Constituição; frio, salvaguarda de Constituição). Cada criatura na área faz a salvaguarda (CD 8 + seu modificador de Constituição + seu bônus de proficiência): sofre 2d6 de dano do tipo da herança se falhar, ou metade se passar. O dano aumenta para 3d6 no 6º nível, 4d6 no 11º e 5d6 no 16º. Depois de usar, você precisa de um descanso curto ou longo para usar de novo.'],
+          ['Resistência a Dano','Você tem resistência ao tipo de dano associado à sua herança dracônica.']
+        ] },
+      { key:'gnomo-floresta', name:'Gnomo da Floresta', base:'Gnomo', page:37, aliases:['gnomo floresta'],
+        ability:'Inteligência +2, Destreza +1', age:'Adulto aos 40 anos; vive de 350 a quase 500 anos',
+        size:'Pequeno — 90 cm a 1,2 m, cerca de 18 kg', speed:'7,5 m',
+        languages:'Comum e Gnômico',
+        traits: GNOME_TRAITS.concat([
+          ['Ilusionista Natural','Você conhece o truque ilusão menor. Inteligência é seu atributo de conjuração para ele.'],
+          ['Falar com Bestas Pequenas','Por meio de sons e gestos, você pode comunicar ideias simples a bestas Pequenas ou menores. Gnomos da floresta adoram animais e costumam manter esquilos, texugos, coelhos, toupeiras, pica-paus e outras criaturas como bichos de estimação.']
+        ]) },
+      { key:'gnomo-rochas', name:'Gnomo das Rochas', base:'Gnomo', page:37, aliases:['gnomo rochas','gnomo da rocha','gnomo pedra'],
+        ability:'Inteligência +2, Constituição +1', age:'Adulto aos 40 anos; vive de 350 a quase 500 anos',
+        size:'Pequeno — 90 cm a 1,2 m, cerca de 18 kg', speed:'7,5 m',
+        languages:'Comum e Gnômico',
+        traits: GNOME_TRAITS.concat([
+          ['Conhecimento de Artífice','Sempre que fizer um teste de Inteligência (História) relacionado a itens mágicos, objetos alquímicos ou dispositivos tecnológicos, você adiciona o dobro do seu bônus de proficiência ao teste, em vez do bônus normal.'],
+          ['Engenhoqueiro','Você tem proficiência com ferramentas de funileiro. Usando essas ferramentas, pode gastar 1 hora e 10 po em materiais para construir um dispositivo mecânico Miúdo (CA 5, 1 PV): um brinquedo de corda que se move 1,5 m por rodada em direção aleatória, um acendedor de fogo ou uma caixinha de música que toca uma canção. O dispositivo para de funcionar após 24 horas (a menos que você gaste 1 hora para repará-lo) ou quando você usar sua ação para desmontá-lo e recuperar os materiais. Você pode ter até três dispositivos ativos ao mesmo tempo.']
+        ]) },
+      { key:'meio-elfo', name:'Meio-Elfo', base:'Meio-Elfo', page:39, aliases:['meio elfo','semi-elfo','semielfo'],
+        ability:'Carisma +2, e +1 em outros dois atributos à sua escolha',
+        age:'Adulto por volta dos 20 anos; vive bem mais de 180 anos',
+        size:'Médio — 1,5 a 1,8 m', speed:'9 m',
+        languages:'Comum, Élfico e um idioma adicional à sua escolha',
+        traits: [
+          ELF_VISION,
+          ['Ancestralidade Feérica','Você tem vantagem nas salvaguardas contra ser enfeitiçado, e magia não pode colocá-lo para dormir.'],
+          ['Versatilidade em Perícia','Você ganha proficiência em duas perícias à sua escolha.']
+        ] },
+      { key:'meio-orc', name:'Meio-Orc', base:'Meio-Orc', page:41, aliases:['meio orc','semiorc','semi-orc'],
+        ability:'Força +2, Constituição +1', age:'Adulto por volta dos 14 anos; raramente vive mais de 75 anos',
+        size:'Médio — 1,5 a 1,8 m ou mais, constituição robusta', speed:'9 m',
+        languages:'Comum e Orc',
+        traits: [
+          ELF_VISION,
+          ['Ameaçador','Você ganha proficiência na perícia Intimidação.'],
+          ['Resistência Implacável','Quando você é reduzido a 0 pontos de vida, mas não é morto imediatamente, você pode cair para 1 ponto de vida em vez disso. Depois de usar, você precisa de um descanso longo para usar de novo.'],
+          ['Ataques Selvagens','Quando você acerta um acerto crítico com um ataque de arma corpo a corpo, pode rolar um dos dados de dano da arma mais uma vez e adicioná-lo ao dano extra do crítico.']
+        ] },
+      { key:'tiefling', name:'Tiefling', base:'Tiefling', page:43, aliases:['tiflin','tifling'],
+        ability:'Inteligência +1, Carisma +2', age:'Amadurece na mesma idade que um humano; vive alguns anos a mais',
+        size:'Médio — altura e constituição parecidas com as de um humano', speed:'9 m',
+        languages:'Comum e Infernal',
+        traits: [
+          ELF_VISION,
+          ['Resistência Infernal','Você tem resistência a dano de fogo.'],
+          ['Legado Infernal','Você conhece o truque taumaturgia. Ao alcançar o 3º nível, pode conjurar repreensão infernal uma vez por dia como magia de 2º nível. Ao alcançar o 5º nível, pode conjurar escuridão uma vez por dia. Carisma é seu atributo de conjuração para essas magias.']
+        ] }
+    ];
+
+    /* O que cada raça/sub-raça aplica automaticamente na ficha ao ser
+       escolhida: bônus de atributo somam direto nos atributos,
+       perícias raciais acendem nas Perícias, proficiências/idiomas/
+       talento entram na caixa de Proficiências (linha automática),
+       deslocamento e PV extra ajustam os campos, e magia inata entra
+       nas magias conhecidas. Trocar de raça recalcula a partir do que
+       foi aplicado (raceApplied), sem duplicar nem deixar resíduo —
+       edição manual dos atributos continua valendo por cima. */
+    var RACE_LANGUAGES = ['Abissal','Anão','Celestial','Dracônico','Élfico','Gigante','Gnômico','Goblin','Halfling','Infernal','Orc','Primordial','Silvestre','Subterrâneo'];
+    var RACE_TOOLS = ['Ferramentas de ferreiro','Suprimentos de cervejeiro','Ferramentas de pedreiro'];
+    var WIZARD_CANTRIPS = ['Ataque Certeiro','Consertar','Espirro Ácido','Ilusão Menor','Luz','Luzes Dançantes','Mãos Mágicas','Mensagem','Prestidigitação','Raio de Fogo','Raio de Gelo','Rajada de Veneno','Toque Arrepiante','Toque Chocante'];
+    var DRAGON_ANCESTRIES = [
+      { name:'Preto', damage:'ácido', shape:'linha de 1,5 × 9 m', save:'Destreza' },
+      { name:'Azul', damage:'elétrico', shape:'linha de 1,5 × 9 m', save:'Destreza' },
+      { name:'Latão', damage:'fogo', shape:'cone de 4,5 m', save:'Destreza' },
+      { name:'Bronze', damage:'elétrico', shape:'linha de 1,5 × 9 m', save:'Destreza' },
+      { name:'Cobre', damage:'ácido', shape:'linha de 1,5 × 9 m', save:'Destreza' },
+      { name:'Dourado', damage:'fogo', shape:'cone de 4,5 m', save:'Destreza' },
+      { name:'Verde', damage:'veneno', shape:'cone de 4,5 m', save:'Constituição' },
+      { name:'Vermelho', damage:'fogo', shape:'cone de 4,5 m', save:'Destreza' },
+      { name:'Prata', damage:'frio', shape:'cone de 4,5 m', save:'Constituição' },
+      { name:'Branco', damage:'frio', shape:'cone de 4,5 m', save:'Constituição' }
+    ];
+    var RACE_APPLY = {
+      'anao-colina': { bonus:{CON:2,SAB:1}, speed:7.5, hpPerLevel:1, toolChoice:true,
+        profs:['machado de batalha','machadinha','martelo leve','martelo de guerra'],
+        mech:'Visão no escuro 18 m · resistência a veneno · +1 PV máximo por nível' },
+      'anao-montanha': { bonus:{FOR:2,CON:2}, speed:7.5, toolChoice:true,
+        profs:['machado de batalha','machadinha','martelo leve','martelo de guerra','armaduras leves','armaduras médias'],
+        mech:'Visão no escuro 18 m · resistência a veneno' },
+      'alto-elfo': { bonus:{DES:2,INT:1}, speed:9, skills:['Percepção'], languageChoice:true, cantripChoice:true,
+        profs:['espada longa','espada curta','arco curto','arco longo'],
+        mech:'Visão no escuro 18 m · vantagem contra ser enfeitiçado · magia não coloca para dormir · transe de 4 h' },
+      'elfo-floresta': { bonus:{DES:2,SAB:1}, speed:10.5, skills:['Percepção'],
+        profs:['espada longa','espada curta','arco curto','arco longo'],
+        mech:'Visão no escuro 18 m · vantagem contra ser enfeitiçado · magia não coloca para dormir · transe de 4 h · Máscara da Natureza' },
+      'drow': { bonus:{DES:2,CAR:1}, speed:9, skills:['Percepção'],
+        profs:['rapieira','espada curta','besta de mão'],
+        innate:[[1,'Luzes Dançantes'],[3,'Fogo das Fadas'],[5,'Escuridão']],
+        mech:'Visão no escuro superior 36 m · sensibilidade à luz solar · vantagem contra ser enfeitiçado · magia não coloca para dormir · transe de 4 h' },
+      'halfling-pes-leves': { bonus:{DES:2,CAR:1}, speed:7.5,
+        mech:'Sortudo (rola de novo um 1 natural) · vantagem contra ficar amedrontado · Furtividade Natural' },
+      'halfling-robusto': { bonus:{DES:2,CON:1}, speed:7.5,
+        mech:'Sortudo (rola de novo um 1 natural) · vantagem contra ficar amedrontado · resistência a veneno' },
+      'humano': { bonus:{FOR:1,DES:1,CON:1,INT:1,SAB:1,CAR:1}, speed:9, languageChoice:true, mech:'' },
+      'humano-variante': { bonus:{}, bonusChoice:{count:2,exclude:[]}, speed:9, skillChoice:1, languageChoice:true, featChoice:true, mech:'' },
+      'draconato': { bonus:{FOR:2,CAR:1}, speed:9, ancestryChoice:true, mech:'' },
+      'gnomo-floresta': { bonus:{INT:2,DES:1}, speed:7.5, innate:[[1,'Ilusão Menor']],
+        mech:'Visão no escuro 18 m · vantagem em salvaguardas de INT, SAB e CAR contra magia · fala com bestas pequenas' },
+      'gnomo-rochas': { bonus:{INT:2,CON:1}, speed:7.5, profs:['ferramentas de funileiro'],
+        mech:'Visão no escuro 18 m · vantagem em salvaguardas de INT, SAB e CAR contra magia · Conhecimento de Artífice · Engenhoqueiro' },
+      'meio-elfo': { bonus:{CAR:2}, bonusChoice:{count:2,exclude:['CAR']}, speed:9, skillChoice:2, languageChoice:true,
+        mech:'Visão no escuro 18 m · vantagem contra ser enfeitiçado · magia não coloca para dormir' },
+      'meio-orc': { bonus:{FOR:2,CON:1}, speed:9, skills:['Intimidação'],
+        mech:'Visão no escuro 18 m · Resistência Implacável (cai para 1 PV, 1×/descanso longo) · Ataques Selvagens' },
+      'tiefling': { bonus:{INT:1,CAR:2}, speed:9,
+        innate:[[1,'Taumaturgia'],[3,'Repreensão Infernal'],[5,'Escuridão']],
+        mech:'Visão no escuro 18 m · resistência a dano de fogo' }
+    };
+
+    /* ---------- Alinhamentos (Livro do Jogador) ---------- */
+    var ALIGNMENTS = ['Leal e Bom','Neutro e Bom','Caótico e Bom',
+      'Leal e Neutro','Neutro','Caótico e Neutro',
+      'Leal e Mau','Neutro e Mau','Caótico e Mau'];
+
+    /* ---------- Antecedentes (Livro do Jogador) ----------
+       Os 13 antecedentes do livro. Ao escolher no cabeçalho da Ficha,
+       tudo entra automaticamente: perícias acendem nas Perícias,
+       ferramentas/idiomas vão para a caixa de Proficiências (linha
+       automática) e equipamento e moedas vão para o Inventário.
+       Sem caixa permanente na Ficha: as escolhas manuais (idioma,
+       ferramenta, instrumento) são pedidas numa janela na hora de
+       escolher o antecedente, e a característica fica explicada na
+       janela que abre ao segurar em cima do seletor. Trocar de
+       antecedente recalcula a partir do que foi aplicado
+       (bgApplied), sem duplicar nem deixar resíduo. Segurar em cima
+       do seletor abre a janela explicando o antecedente e o que
+       ganha, igual à janela da exaustão. A descrição é o efeito da
+       regra, com a página no selo discreto. */
+    var ARTISAN_TOOLS = ['Ferramentas de alquimista','Suprimentos de cervejeiro','Suprimentos de calígrafo','Ferramentas de carpinteiro','Ferramentas de cartógrafo','Ferramentas de coureiro','Ferramentas de entalhador','Ferramentas de ferreiro','Ferramentas de funileiro','Ferramentas de joalheiro','Ferramentas de oleiro','Ferramentas de pedreiro','Suprimentos de pintor','Ferramentas de sapateiro','Ferramentas de tecelão','Ferramentas de vidraceiro'];
+    var MUSICAL_INSTRUMENTS = ['Alaúde','Charamela','Flauta','Flauta de pã','Gaita de foles','Lira','Saltério','Tambor','Trompa','Viola'];
+    var GAMING_SETS = ['Baralho','Baralho de três dragões','Conjunto de dados','Xadrez do dragão'];
+    /* items: [nome, peso em kg, categoria do inventário] */
+    var BACKGROUNDS = [
+      { key:'acolito', name:'Acólito', page:127, aliases:['acolito'],
+        desc:'Você passou a vida a serviço de um templo de um deus ou panteão específico, como intermediário entre o reino dos mortais e os poderes divinos: realizava ritos sagrados, oferecia sacrifícios e conduzia os fiéis em oração.',
+        skills:['Intuição','Religião'], tools:[], languages:2, coinsPo:15,
+        items:[['Símbolo sagrado',0.5,'Tesouro'],['Livro de preces',2.3,'Outro'],['Varetas de incenso (5)',0,'Outro'],['Vestes',1.8,'Outro'],['Roupas comuns',1.4,'Outro'],['Algibeira',0.5,'Outro']],
+        feature:['Abrigo dos Fiéis','Como acólito, você comanda o respeito daqueles que compartilham sua fé e pode realizar as cerimônias religiosas da sua divindade. Você e seus companheiros de aventura podem esperar receber cura e cuidados gratuitos em um templo, santuário ou outra presença estabelecida da sua fé, embora devam fornecer qualquer material necessário para as magias. Quem compartilha sua religião pode sustentá-lo (mas só a você) em um estilo de vida modesto. Você também pode ter laços com um templo específico dedicado à sua divindade ou panteão, com moradia lá; ao visitar, pode pedir ajuda dos sacerdotes, desde que a ajuda não seja perigosa e você permaneça em bons termos com o templo.'] },
+      { key:'artesao-guilda', name:'Artesão de Guilda', page:132, aliases:['artesão','artesao de guilda','membro de guilda'],
+        desc:'Você é membro de uma guilda de artesãos, especializado em um ofício e próximo de outros artesãos. Foi aprendiz de um mestre, sob o patrocínio da guilda, até se tornar um artesão por direito próprio.',
+        skills:['Intuição','Persuasão'], tools:[],
+        toolChoice:{ label:'Ferramenta de artesão', options:ARTISAN_TOOLS, itemName:'Ferramentas de artesão', toolItem:true },
+        languages:1, coinsPo:15,
+        items:[['Carta de apresentação da guilda',0,'Outro'],['Roupas de viajante',1.8,'Outro'],['Algibeira',0.5,'Outro']],
+        feature:['Associação à Guilda','Como membro estabelecido e respeitado de uma guilda, você pode contar com certos benefícios que a associação proporciona: seus colegas de guilda lhe oferecem hospedagem e comida, se necessário, e pagam pelo seu funeral, se preciso. Em algumas cidades e vilas, um salão da guilda oferece um lugar central para conhecer outros membros do ofício, o que pode ser um bom lugar para conhecer patronos, aliados ou empregados em potencial. As guildas costumam exercer um poder político considerável: se você for acusado de um crime, a guilda o apoiará se um bom argumento puder ser feito pela sua inocência ou o crime for justificável. Você também pode ter acesso a figuras políticas poderosas através da guilda, se for um membro de boa reputação. Esses benefícios exigem o pagamento de taxas de 5 po por mês à guilda.'] },
+      { key:'artista', name:'Artista', page:130, aliases:['entretainer','gladiador'],
+        desc:'Você prospera diante de um público: sabe como entretê-lo, encantá-lo e até inspirá-lo. Sua poesia pode tocar o coração de quem a ouve, despertando tristeza ou alegria, riso ou raiva. Sua música levanta o ânimo ou capta a dor. Seus passos de dança cativam, seu humor corta como uma lâmina. Qualquer que seja a técnica, sua arte é a sua vida. (Variante: Gladiador.)',
+        skills:['Acrobacia','Atuação'], tools:['kit de disfarce'],
+        toolChoice:{ label:'Instrumento musical', options:MUSICAL_INSTRUMENTS, itemName:'Instrumento musical', toolItem:true },
+        languages:0, coinsPo:15,
+        items:[['Presente de um admirador',0.5,'Tesouro'],['Traje',1.8,'Outro'],['Algibeira',0.5,'Outro']],
+        feature:['Pela Demanda Popular','Você sempre pode encontrar um lugar para se apresentar, geralmente em uma estalagem ou taverna, mas possivelmente em um circo, um teatro ou até na corte de um nobre. Em tal lugar, você recebe hospedagem e comida gratuitas de padrão modesto ou confortável (dependendo da qualidade do estabelecimento), desde que se apresente a cada noite. Além disso, sua atuação o torna uma figura local: quando estranhos o reconhecem em uma cidade onde você já se apresentou, eles costumam gostar de você.'] },
+      { key:'charlatao', name:'Charlatão', page:128, aliases:['charlatao'],
+        desc:'Você sempre teve jeito com as pessoas: sabe o que elas querem e como oferecer, seja uma poção de cura duvidosa, um investimento seguro ou o segredo da juventude eterna. Você adora pregar peças em pessoas que estão dispostas a acreditar em qualquer coisa.',
+        skills:['Enganação','Prestidigitação'], tools:['kit de disfarce','kit de falsificação'], languages:0, coinsPo:15,
+        items:[['Roupas finas',2.7,'Outro'],['Kit de disfarce',1.4,'Ferramenta'],['Ferramentas de trapaça',0.5,'Ferramenta'],['Algibeira',0.5,'Outro']],
+        feature:['Identidade Falsa','Você criou uma segunda identidade que inclui documentos, conhecidos estabelecidos e disfarces que permitem que você assuma essa persona. Além disso, você pode falsificar documentos, incluindo papéis oficiais e cartas pessoais, desde que tenha visto um exemplo do tipo de documento ou da caligrafia que está tentando copiar.'] },
+      { key:'criminoso', name:'Criminoso', page:129, aliases:['espião','espiao'],
+        desc:'Você é um criminoso experiente com um histórico de quebrar a lei. Passou muito tempo entre outros criminosos e ainda tem contatos no submundo do crime. Você está muito mais perto do que a maioria das pessoas do mundo do assassinato, do roubo e da violência que permeia a barriga da civilização, e sobreviveu até agora desafiando as regras e regulamentos da sociedade. (Variante: Espião.)',
+        skills:['Enganação','Furtividade'], tools:['ferramentas de ladrão'],
+        toolChoice:{ label:'Ferramenta de jogo', options:GAMING_SETS, itemName:'Ferramenta de jogo' },
+        languages:0, coinsPo:15,
+        items:[['Pé de cabra',2.3,'Ferramenta'],['Roupas comuns escuras com capuz',1.4,'Outro'],['Algibeira',0.5,'Outro']],
+        feature:['Contato Criminoso','Você tem um contato confiável e fidedigno que age como seu elo com uma rede de outros criminosos. Você sabe como enviar e receber mensagens do seu contato, mesmo a grandes distâncias: especificamente, você conhece os mensageiros locais, os mestres de caravanas corruptos e os marinheiros obscuros que podem entregar mensagens para você.'] },
+      { key:'eremita', name:'Eremita', page:134, aliases:[],
+        desc:'Você viveu em reclusão — em uma comunidade protegida, como um mosteiro, ou completamente sozinho — por um período formativo da sua vida. Nesse tempo, longe do clamor da sociedade, você encontrou quietude, solidão e talvez algumas das respostas que procurava.',
+        skills:['Medicina','Religião'], tools:['kit de herbalismo'], languages:1, coinsPo:5,
+        items:[['Estojo de pergaminhos com suas notas',0.5,'Outro'],['Cobertor de inverno',1.4,'Outro'],['Roupas comuns',1.4,'Outro'],['Kit de herbalismo',1.4,'Ferramenta']],
+        feature:['Descoberta','A quietude da sua reclusão lhe deu acesso a uma descoberta única e poderosa. A natureza exata dessa revelação depende da natureza da sua reclusão: pode ser uma grande verdade sobre o cosmos, os deuses, os poderes exteriores da existência ou as forças da natureza; pode ser um local que ninguém mais conhece, ou um fato há muito esquecido, uma relíquia do passado que poderia reescrever a história. Cabe a você e ao Mestre decidirem os detalhes da sua descoberta e seu impacto na campanha.'] },
+      { key:'forasteiro', name:'Forasteiro', page:136, aliases:['andarilho'],
+        desc:'Você cresceu na natureza, longe da civilização e dos confortos da cidade e da tecnologia. A natureza está no seu sangue, seja você um nômade, um explorador, um recluso, um caçador-coletor ou mesmo um saqueador. Seja onde for, você sobreviveu em lugares onde outros pereceriam.',
+        skills:['Atletismo','Sobrevivência'], tools:[],
+        toolChoice:{ label:'Instrumento musical', options:MUSICAL_INSTRUMENTS, itemName:'Instrumento musical' },
+        languages:1, coinsPo:10,
+        items:[['Bordão',1.8,'Arma'],['Armadilha de caça',11.3,'Ferramenta'],['Troféu de animal',0.5,'Outro'],['Roupas de viajante',1.8,'Outro'],['Algibeira',0.5,'Outro']],
+        feature:['Andarilho','Você tem uma memória excelente para mapas e geografia e sempre pode se lembrar do layout geral do terreno, dos assentamentos e de outras características ao seu redor. Além disso, você pode encontrar comida e água fresca para si e até cinco outras pessoas a cada dia, desde que a terra ofereça bagas, caça pequena, água e coisas do tipo.'] },
+      { key:'heroi-povo', name:'Herói do Povo', page:131, aliases:['herói','heroi do povo'],
+        desc:'Você vem de uma posição social humilde, mas está destinado a muito mais. Já o povo da sua cidade natal o considera um campeão, e seu destino o chama a se levantar contra os tiranos e monstros que ameaçam o povo comum em todos os lugares.',
+        skills:['Lidar com Animais','Sobrevivência'], tools:['veículos terrestres'],
+        toolChoice:{ label:'Ferramenta de artesão', options:ARTISAN_TOOLS, itemName:'Ferramentas de artesão', toolItem:true },
+        languages:0, coinsPo:10,
+        items:[['Pá',2.3,'Ferramenta'],['Pote de ferro',4.5,'Outro'],['Roupas comuns',1.4,'Outro'],['Algibeira',0.5,'Outro']],
+        feature:['Hospitalidade Rústica','Como você vem das fileiras do povo comum, você se encaixa entre eles com facilidade. Você pode encontrar um lugar para se esconder, descansar ou se recuperar entre outros plebeus, a menos que tenha mostrado ser um perigo para eles. Eles o protegerão dos agentes da lei ou de qualquer outra pessoa que o esteja procurando, embora não arrisquem suas vidas por você.'] },
+      { key:'marinheiro', name:'Marinheiro', page:139, aliases:['pirata'],
+        desc:'Você navegou em um navio oceânico por anos. Nesse tempo, enfrentou tempestades poderosas, monstros das profundezas e aqueles que queriam afundar sua embarcação até o fundo sem luz. Seu primeiro amor é a linha distante do horizonte, mas chegou a hora de tentar algo novo. (Variante: Pirata.)',
+        skills:['Atletismo','Percepção'], tools:['ferramentas de navegador','veículos aquáticos'], languages:0, coinsPo:10,
+        items:[['Malho de marinheiro',0.9,'Arma'],['Corda de seda (15 m)',4.5,'Ferramenta'],['Amuleto da sorte',0,'Tesouro'],['Roupas comuns',1.4,'Outro'],['Algibeira',0.5,'Outro']],
+        feature:['Passagem de Navio','Quando precisar, você pode garantir passagem gratuita em um navio de vela para si e seus companheiros de aventura. Você pode navegar no navio em que serviu ou em outro com o qual tenha boas relações (talvez capitaneado por um ex-companheiro de tripulação). Como você es

@@ -1,0 +1,1259 @@
+restaura os marcadores. */
+    function raceActiveAbilities(c, entry){
+      var data = raceApplyData(entry), list = [];
+      if(entry.key === 'draconato'){
+        var anc = ancestryData(c);
+        var dice = c.level >= 16 ? 5 : (c.level >= 11 ? 4 : (c.level >= 6 ? 3 : 2));
+        var cd = 8 + mod(c.attrs.CON) + profBonus(c.level);
+        list.push({
+          key:'sopro', name:'Sopro Dracônico', max:1, rest:'descanso curto ou longo',
+          desc: anc
+            ? 'Com sua ação, você exala energia de ' + anc.damage + ' em ' + anc.shape + '. Cada criatura na área faz uma salvaguarda de ' + anc.save + ' (CD ' + cd + ' = 8 + modificador de Constituição + bônus de proficiência): sofre ' + dice + 'd6 de dano de ' + anc.damage + ' se falhar, ou metade se passar. O dano sobe para 3d6 no 6º nível, 4d6 no 11º e 5d6 no 16º. Você também tem resistência a dano de ' + anc.damage + '.'
+            : 'Escolha sua herança dracônica acima para definir tipo de dano, área e salvaguarda do sopro. Dano atual pelo nível: ' + dice + 'd6 (CD ' + cd + ').'
+        });
+      }
+      innateSpells(c, entry).forEach(function(s){
+        var limited = s.lvl > 1;
+        list.push({
+          key:'inata-' + normText(s.name).replace(/ /g, '-'),
+          name:s.name, max: limited ? 1 : 0, rest:'descanso longo',
+          locked: c.level < s.lvl ? s.lvl : 0,
+          desc: (spellDesc(s.name) || 'Magia inata da raça.')
+            + ' Atributo de conjuração: ' + s.ability + '.'
+            + (limited ? ' Você pode conjurar uma vez por dia, sem gastar espaço de magia; recupera ao terminar um descanso longo.' : ' Truque: pode conjurar à vontade.')
+        });
+      });
+      if(entry.key === 'gnomo-floresta'){
+        list.push({ key:'bestas', name:'Falar com Bestas Pequenas', max:0,
+          desc:'Por meio de sons e gestos, você comunica ideias simples a bestas Pequenas ou menores, sem limite de usos.' });
+      }
+      if(entry.key === 'meio-orc'){
+        list.push({ key:'implacavel', name:'Resistência Implacável', max:1, rest:'descanso longo',
+          desc:'Quando você é reduzido a 0 pontos de vida, mas não é morto imediatamente, você pode cair para 1 ponto de vida em vez disso. Marque o uso aqui; recupera ao terminar um descanso longo.' });
+      }
+      if(entry.base === 'Halfling'){
+        list.push({ key:'sortudo', name:'Sortudo', max:0,
+          desc:'Quando você rolar um 1 natural em uma jogada de ataque, teste de habilidade ou salvaguarda, pode rolar o dado novamente e deve usar o novo resultado. Sem limite de usos.' });
+      }
+      return list;
+    }
+    function raceActiveHtml(c, entry){
+      var list = raceActiveAbilities(c, entry);
+      if(!list.length) return '';
+      var cards = list.map(function(ab){
+        var use = '';
+        if(ab.locked){
+          use = '<div class="ause"><span class="usolab">Desbloqueia no ' + ab.locked + 'º nível</span></div>';
+        } else if(ab.max > 0){
+          var used = Math.min(ab.max, c.raceUses[ab.key] || 0);
+          var dots = '';
+          for(var i = 0; i < ab.max; i++)
+            dots += '<button type="button" class="dot' + (used > i ? ' used' : ' avail') + '" aria-label="Uso ' + (i + 1) + ' de ' + esc(ab.name) + '" data-act="toggleRaceUse" data-a1="' + esc(ab.key) + '" data-n2="' + i + '"></button>';
+          use = '<div class="ause"><span class="usolab">Uso</span><span class="dotgrp">' + dots + '</span>'
+            + '<span class="small muted">' + (ab.max - used) + ' de ' + ab.max + ' · recupera com ' + esc(ab.rest) + '</span></div>';
+        } else {
+          use = '<div class="ause"><span class="usolab">Sem limite de usos</span></div>';
+        }
+        return '<div class="active-card' + (ab.locked ? ' locked' : '') + '"><span class="aname">' + esc(ab.name) + '</span>'
+          + '<p class="adesc">' + esc(ab.desc) + '</p>' + use + '</div>';
+      }).join('');
+      return '<div class="race-active"><h3>Habilidades ativas</h3>'
+        + '<p>O que a raça permite fazer — toque na bolinha para gastar/devolver o uso.</p>' + cards + '</div>';
+    }
+    function raceAppliedHtml(c, entry){
+      var data = raceApplyData(entry);
+      if(!raceIsApplied(c, entry)){
+        return '<div class="race-applied">Esta raça já estava na ficha antes desta seção existir, então os bônus dela ainda <strong>não</strong> foram somados automaticamente (para não duplicar o que você já tenha ajustado na mão).'
+          + '<div class="race-foot" style="margin-top:9px"><button type="button" class="btn goldbtn sm" data-act="applyRace">Aplicar ' + esc(entry.name) + ' na ficha</button></div></div>';
+      }
+      var desired = desiredRaceAttrs(c, entry);
+      var bonusTxt = ATTRS.filter(function(a){ return desired[a]; })
+        .map(function(a){ return ATTR_NAMES[a] + ' +' + desired[a]; }).join(', ');
+      var bits = [];
+      if(bonusTxt) bits.push('atributos: ' + bonusTxt);
+      if(data.bonusChoice && (c.raceChoices.attrs || []).length < data.bonusChoice.count)
+        bits.push('faltam escolher ' + (data.bonusChoice.count - (c.raceChoices.attrs || []).length) + ' atributo(s) abaixo');
+      bits.push('deslocamento ' + fmtN(data.speed || 9) + ' m');
+      if(data.hpPerLevel) bits.push('+' + (data.hpPerLevel * c.level) + ' PV máximo');
+      var skills = (data.skills || []).concat(data.skillChoice ? (c.raceChoices.skills || []).filter(Boolean) : []);
+      if(skills.length) bits.push('perícias: ' + skills.join(', '));
+      if(data.profs && data.profs.length) bits.push('proficiências na caixa de Proficiências');
+      var innate = innateSpells(c, entry).filter(function(s){ return c.level >= s.lvl; });
+      if(innate.length) bits.push('magia inata nas magias conhecidas: ' + innate.map(function(s){ return s.name; }).join(', '));
+      if(data.mech) bits.push(data.mech);
+      return '<div class="race-applied"><strong>Aplicado na ficha:</strong> ' + esc(bits.join(' · ')) + '.</div>';
+    }
+    function raceSectionHtml(c){
+      ensureRaceState(c);
+      var open = state.tablesOpen.caracteristicasRaca !== false;
+      var entry = selectedRace(c);
+      var pending = pendingRaceBase(c);
+      var bannerName = entry ? entry.name : (pending ? pending.base : 'Raça');
+      var label = 'Características de ' + bannerName;
+      var h = '<div class="hab-zone race-zone collapsible-zone' + (open ? '' : ' section-closed') + '">';
+      h += sectionBannerHtml({
+        sub:'Características de', name:bannerName, icon:raceIcon(), cls:'race-banner',
+        key:'caracteristicasRaca', bodyId:'raceSectionBody', label:label, open:open
+      });
+      h += '<div class="section-body" id="raceSectionBody"' + (open ? '' : ' style="display:none"') + '>';
+      if(entry){
+        h += '<div class="race-summary">'
+          + '<div class="race-stat wide"><span class="rlab">Aumento de atributo</span><span class="rval">' + esc(entry.ability) + '</span></div>'
+          + '<div class="race-stat"><span class="rlab">Idade</span><span class="rval">' + esc(entry.age) + '</span></div>'
+          + '<div class="race-stat"><span class="rlab">Tamanho</span><span class="rval">' + esc(entry.size) + '</span></div>'
+          + '<div class="race-stat"><span class="rlab">Deslocamento</span><span class="rval">' + esc(entry.speed) + '</span></div>'
+          + '<div class="race-stat"><span class="rlab">Idiomas</span><span class="rval">' + esc(raceLanguages(c, entry)) + '</span></div>'
+          + '</div>';
+        h += raceAppliedHtml(c, entry);
+        h += raceChoicesHtml(c, entry);
+        h += raceActiveHtml(c, entry);
+        h += '<div class="race-traits-label">Traços raciais</div>';
+        h += entry.traits.map(function(t, i){
+          var id = 'raceTrait' + i;
+          return '<div class="feat"><button type="button" class="head" data-act="toggleFeat" data-a1="' + id + '" aria-expanded="false" aria-controls="' + id + '"><span class="fname">' + esc(t[0]) + '</span></button>'
+            + '<div class="fbody" id="' + id + '" style="display:none">' + esc(t[1]) + pgRef('Livro do Jogador', entry.page) + '</div></div>';
+        }).join('');
+        h += '<div class="race-foot"><button type="button" class="race-opts-link" aria-expanded="' + (raceOptsOpen ? 'true' : 'false') + '" aria-controls="raceOpts" data-act="toggleRaceOpts">'
+          + (raceOptsOpen ? 'Fechar opções de raça' : 'Trocar raça') + '</button></div>';
+        h += '<div class="race-opts-panel" id="raceOpts"' + (raceOptsOpen ? '' : ' style="display:none"') + '>'
+          + '<p class="small muted" style="margin:0 0 10px">Escolha a nova raça — os bônus da atual saem da ficha e os da nova entram, sem duplicar.</p>'
+          + raceBaseOptionsHtml() + '</div>';
+      } else if(pending){
+        h += '<div class="race-choice"><h3>Escolha a sub-raça</h3>'
+          + '<p>Você escolheu <strong>' + esc(pending.base) + '</strong>. Agora configure a sub-raça aqui: '
+          + esc(pending.entries.map(function(r){ return r.name; }).join(', ')) + '. Os traços e bônus da sub-raça escolhida entram na ficha automaticamente.</p>'
+          + raceSubOptionsHtml(pending) + '</div>';
+      } else {
+        var typed = String(c.race || '').trim();
+        h += '<div class="race-choice"><h3>Escolha a raça</h3>'
+          + '<p>' + (typed
+              ? '“' + esc(typed) + '” não está entre as raças do livro grátis. Escolha uma abaixo para preencher a seção — raça com sub-raça pede a sub-raça em seguida, aqui mesmo.'
+              : 'Todas as raças do livro grátis estão aqui. Escolha uma — raça com sub-raça (Anão, Elfo, Halfling, Humano, Gnomo) pede a sub-raça em seguida, aqui mesmo. Bônus, proficiências e traços entram na ficha automaticamente.')
+          + '</p>' + raceBaseOptionsHtml() + '</div>';
+      }
+      h += '</div></div>';
+      return h;
+    }
+
+    /* ================= Talentos na Ficha =================
+       Caixa própria, só aparece com talento escolhido: o do Humano
+       Variante (configurado na seção de raça) e/ou os aprendidos na
+       tabela de Talentos em Anotações (ex.: Incremento no Valor de
+       Habilidade trocado por talento). Sem talento, nada de caixa. */
+    function featByName(name){
+      for(var i = 0; i < FEATS.length; i++) if(FEATS[i][0] === name) return FEATS[i];
+      return null;
+    }
+    function charFeats(c){
+      ensureRaceState(c);
+      var out = [], seen = {};
+      function add(name, source){
+        if(!name) return;
+        if(seen[name]){ seen[name].sources.push(source); return; }
+        var entry = { name:name, sources:[source] };
+        seen[name] = entry; out.push(entry);
+      }
+      var entry = selectedRace(c);
+      if(entry && entry.key === 'humano-variante' && c.raceChoices.feat)
+        add(c.raceChoices.feat, 'Humano Variante');
+      (c.feats || []).forEach(function(name){ add(name, 'Aprendido'); });
+      return out;
+    }
+    function featBoxHtml(c){
+      var list = charFeats(c);
+      if(!list.length) return '';
+      var cards = list.map(function(item){
+        var f = featByName(item.name);
+        var desc = f ? f[2] : 'Talento escolhido pelo personagem.';
+        var prereq = f && f[1] && f[1] !== '—' ? '<p class="adesc" style="margin:0"><strong>Pré-requisito:</strong> ' + esc(f[1]) + '</p>' : '';
+        return '<div class="feat-card"><span class="fname2">' + esc(item.name) + '</span>'
+          + ' <span class="feat-src">· ' + esc(item.sources.join(' + ')) + '</span>'
+          + prereq
+          + '<p class="fdesc">' + esc(desc) + '</p>'
+          + (f ? pgRef('Livro do Jogador', f[3]) : '')
+          + '<div class="ffoot"><button type="button" class="btn sm danger" data-act="removeFeat" data-a1="' + esc(item.name) + '">Remover talento</button></div>'
+          + '</div>';
+      }).join('');
+      return '<div class="feat-box"><h2>Talentos</h2>'
+        + '<p class="small muted" style="margin:0 0 11px">Talentos escolhidos pelo personagem e o que cada um faz. Novos talentos entram pela tabela de Talentos em Anotações.</p>'
+        + cards + '</div>';
+    }
+    function removeFeat(name){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      c.feats = c.feats.filter(function(x){ return x !== name; });
+      if(c.raceChoices.feat === name){
+        c.raceChoices.feat = '';
+        syncRaceIfApplied(c);
+      }
+      save(); renderFicha(); renderTables();
+      toast('Talento removido: ' + name);
+    }
+    /* ================= Antecedente =================
+       Seletor no cabeçalho igual ao da Classe. Ao escolher, tudo que
+       o antecedente dá entra automaticamente na ficha: perícias,
+       ferramentas/idiomas (linha automática em Proficiências) e
+       equipamento e moedas no Inventário. NÃO há caixa permanente
+       do antecedente na Ficha: o que é escolha manual (idioma,
+       ferramenta, instrumento) é pedido numa janela que abre na
+       hora de escolher, e a característica fica explicada na janela
+       que abre ao segurar em cima do seletor (onde as escolhas
+       também podem ser revistas). Trocar recalcula a partir do que
+       foi aplicado (bgApplied) — perícias que ele acendeu apagam,
+       itens que ele trouxe saem (só a quantidade que ele trouxe) e
+       as moedas dele são descontadas — sem duplicar nem deixar
+       resíduo. Segurar em cima do seletor (mouse ou dedo) abre a
+       janela explicando o antecedente e o que ganha, igual à
+       janela da exaustão. */
+    var bgModalMode = ''; /* 'choices' | 'info' | '' — janela do antecedente aberta */
+    function backgroundByKey(key){
+      for(var i = 0; i < BACKGROUNDS.length; i++) if(BACKGROUNDS[i].key === key) return BACKGROUNDS[i];
+      return null;
+    }
+    function backgroundByText(text){
+      var n = normText(text);
+      if(!n) return null;
+      for(var i = 0; i < BACKGROUNDS.length; i++){
+        var b = BACKGROUNDS[i];
+        if(normText(b.name) === n) return b;
+        var aliases = b.aliases || [];
+        for(var j = 0; j < aliases.length; j++) if(normText(aliases[j]) === n) return b;
+      }
+      return null;
+    }
+    function selectedBackground(c){
+      var exact = backgroundByText(c.bg);
+      if(exact) return exact;
+      var byKey = backgroundByKey(c.bgKey);
+      if(byKey && !String(c.bg || '').trim()) return byKey;
+      return null;
+    }
+    function ensureBgState(c){
+      if(!c.bgChoices || typeof c.bgChoices !== 'object') c.bgChoices = { languages:[], tool:'' };
+      if(!Array.isArray(c.bgChoices.languages)) c.bgChoices.languages = [];
+      if(!c.bgApplied || typeof c.bgApplied !== 'object') c.bgApplied = { key:'', everApplied:false, skills:[], coinsPo:0, items:[] };
+      if(!Array.isArray(c.bgApplied.skills)) c.bgApplied.skills = [];
+      if(!Array.isArray(c.bgApplied.items)) c.bgApplied.items = [];
+      if(!Array.isArray(c.skillProf)) c.skillProf = [];
+      if(!Array.isArray(c.skillExp)) c.skillExp = [];
+      if(!Array.isArray(c.items)) c.items = [];
+      if(!c.coins || typeof c.coins !== 'object') c.coins = { po:0, pp:0, pc:0, pe:0, pl:0 };
+    }
+    function bgIsApplied(c, entry){
+      return !!(entry && c.bgApplied && c.bgApplied.key === entry.key);
+    }
+    function bgToolsText(c, entry){
+      var parts = (entry.tools || []).slice();
+      if(entry.toolChoice)
+        parts.push(c.bgChoices.tool || (entry.toolChoice.label.toLowerCase() + ' à escolha'));
+      return parts.join(', ');
+    }
+    function bgLanguagesText(c, entry){
+      if(!entry.languages) return '';
+      var chosen = (c.bgChoices.languages || []).filter(Boolean).slice(0, entry.languages);
+      var missing = entry.languages - chosen.length;
+      var parts = chosen.slice();
+      if(missing > 0) parts.push(missing + (missing > 1 ? ' idiomas à escolha' : ' idioma à escolha'));
+      return parts.join(', ');
+    }
+    function bgItemsList(c, entry){
+      var list = (entry.items || []).map(function(it){ return { name:it[0], weight:it[1], cat:it[2] }; });
+      if(entry.toolChoice && entry.toolChoice.toolItem)
+        list.unshift({ name:(c.bgChoices.tool || entry.toolChoice.itemName), weight:1, cat:'Ferramenta' });
+      return list;
+    }
+    function bgEquipmentText(c, entry){
+      var names = bgItemsList(c, entry)
+        .filter(function(it){ return !(entry.coinsPo && it.name === 'Algibeira'); })
+        .map(function(it){ return it.name.toLowerCase(); });
+      return names.join(', ')
+        + (entry.coinsPo ? (names.length ? ' e ' : '') + 'algibeira com ' + entry.coinsPo + ' po' : '');
+    }
+    /* Perícias que a raça aplicada concede (fixas + escolhidas): se
+       raça e antecedente dão a mesma perícia, ela só apaga quando os
+       dois saírem — a posse passa para quem ficou. */
+    function raceGrantedSkills(c){
+      var entry = selectedRace(c);
+      if(!entry || !raceIsApplied(c, entry)) return [];
+      var data = raceApplyData(entry), out = (data.skills || []).slice();
+      if(data.skillChoice)
+        (c.raceChoices.skills || []).filter(Boolean).slice(0, data.skillChoice)
+          .forEach(function(s){ if(out.indexOf(s) < 0) out.push(s); });
+      return out;
+    }
+    function syncBackground(c, entry){
+      ensureBgState(c);
+      ensureRaceState(c);
+      var old = c.bgApplied;
+      /* perícias do antecedente anterior saem, salvo as que a raça
+         também concede (a posse passa para a raça) */
+      var raceGranted = raceGrantedSkills(c);
+      c.skillProf = c.skillProf.filter(function(s){
+        return old.skills.indexOf(s) < 0 || raceGranted.indexOf(s) >= 0;
+      });
+      raceGranted.forEach(function(s){
+        if(old.skills.indexOf(s) >= 0 && c.raceApplied.skills.indexOf(s) < 0
+          && c.skillProf.indexOf(s) >= 0) c.raceApplied.skills.push(s);
+      });
+      /* moedas do antecedente anterior são descontadas (sem ficar
+         negativo se o jogador já gastou) */
+      if(old.coinsPo) c.coins.po = Math.max(0, (c.coins.po || 0) - old.coinsPo);
+      /* itens que ele trouxe saem, só na quantidade que ele trouxe:
+         o que o jogador juntou por cima continua no inventário */
+      (old.items || []).forEach(function(rec){
+        var it = c.items.filter(function(x){ return x.id === rec.id; })[0];
+        if(!it) return;
+        it.qty = (it.qty || 1) - (rec.qty || 1);
+        if(it.qty <= 0) c.items = c.items.filter(function(x){ return x.id !== rec.id; });
+      });
+      var addedSkills = [], addedItems = [], addedCoins = 0;
+      if(entry){
+        addedSkills = entry.skills.filter(function(s){
+          return c.skillProf.indexOf(s) < 0 && c.skillExp.indexOf(s) < 0;
+        });
+        addedSkills.forEach(function(s){ c.skillProf.push(s); });
+        bgItemsList(c, entry).forEach(function(spec){
+          var existing = c.items.filter(function(x){
+            return x.name.toLowerCase() === spec.name.toLowerCase() && !x.slot;
+          })[0];
+          if(existing){
+            existing.qty = (existing.qty || 1) + 1;
+            addedItems.push({ id:existing.id, qty:1 });
+          } else {
+            var bprops = Object.assign({}, guessProps(spec.name, spec.cat), tableProps(spec.name, spec.cat));
+            var it = { id:uid(), name:spec.name, cat:spec.cat, qty:1,
+              weight:spec.weight, desc:genItemDesc(spec.name, spec.cat, bprops),
+              props:bprops, twoHand:false, slot:null };
+            c.items.push(it);
+            addedItems.push({ id:it.id, qty:1 });
+          }
+        });
+        addedCoins = entry.coinsPo || 0;
+        c.coins.po = (c.coins.po || 0) + addedCoins;
+      }
+      c.bgApplied = {
+        key: entry ? entry.key : '', everApplied:true,
+        skills:addedSkills, coinsPo:addedCoins, items:addedItems
+      };
+      syncProfLines(c);
+    }
+    function renderBackgroundChange(){
+      save(); renderFicha(); renderInv(); renderTables();
+    }
+    function bgHasChoices(entry){
+      return !!(entry && (entry.languages || entry.toolChoice));
+    }
+    function applyBackground(){
+      var c = char(); if(!c) return;
+      ensureBgState(c);
+      var entry = selectedBackground(c); if(!entry) return;
+      c.bg = entry.name; c.bgKey = entry.key;
+      syncBackground(c, entry);
+      renderBackgroundChange();
+      /* Aplicou: se o antecedente pede escolha manual (idioma,
+         ferramenta...), a janela de escolhas abre na hora, no lugar
+         da explicação; sem escolha, só o aviso. */
+      if(!openBackgroundChoices()){
+        closeModal();
+        toast(entry.name + ' aplicado na ficha: perícias, equipamento e moedas somados.');
+      }
+    }
+    function chooseBgLanguage(idx, val){
+      var c = char(); if(!c) return;
+      ensureBgState(c);
+      c.bgChoices.languages[idx] = val || '';
+      syncProfLines(c);
+      save(); renderFicha();
+      refreshBgModal();
+    }
+    function updBgChoice(field, val){
+      var c = char(); if(!c) return;
+      ensureBgState(c);
+      var prev = c.bgChoices[field] || '';
+      c.bgChoices[field] = val || '';
+      /* A ferramenta/instrumento escolhido é o item que o antecedente
+         trouxe pro Inventário: renomeia o item aplicado (só se ele
+         ainda estiver com o nome anterior/genérico — nome editado na
+         mão pelo jogador não é tocado). */
+      var entry = selectedBackground(c);
+      if(field === 'tool' && entry && entry.toolChoice && entry.toolChoice.toolItem
+          && bgIsApplied(c, entry)){
+        var rec = (c.bgApplied.items || [])[0];
+        var it = rec && c.items.filter(function(x){ return x.id === rec.id; })[0];
+        var prevName = prev || entry.toolChoice.itemName;
+        if(it && it.name.toLowerCase() === prevName.toLowerCase())
+          it.name = val || entry.toolChoice.itemName;
+      }
+      syncProfLines(c);
+      save(); renderFicha(); renderInv();
+      refreshBgModal();
+    }
+    /* Redesenha a janela do antecedente aberta (escolhas ou
+       explicação) depois de uma escolha, mantendo a rolagem — assim
+       o idioma já escolhido sai das outras listas na hora. */
+    function refreshBgModal(){
+      if(!modalEl.open) return;
+      var top = modalEl.scrollTop;
+      if(bgModalMode === 'choices') openBackgroundChoices();
+      else if(bgModalMode === 'info') openBackgroundInfo();
+      else return;
+      modalEl.scrollTop = top;
+    }
+    function bgGainsHtml(c, entry){
+      var rows = '';
+      rows += '<li><strong>Perícias:</strong> ' + esc(entry.skills.join(', ')) + '</li>';
+      var tools = bgToolsText(c, entry);
+      if(tools) rows += '<li><strong>Proficiências com ferramentas:</strong> ' + esc(tools) + '</li>';
+      var langs = bgLanguagesText(c, entry);
+      if(langs) rows += '<li><strong>Idiomas:</strong> ' + esc(langs) + '</li>';
+      rows += '<li><strong>Equipamento:</strong> ' + esc(bgEquipmentText(c, entry)) + '</li>';
+      rows += '<li><strong>Característica — ' + esc(entry.feature[0]) + ':</strong> ' + esc(entry.feature[1]) + '</li>';
+      return '<ul class="bg-gains">' + rows + '</ul>';
+    }
+    /* Janela do antecedente (segurar no seletor ou tocar no "i"):
+       mesma janela da exaustão — explicação, o que ganha e a página
+       no selo discreto. */
+    function openBackgroundInfo(){
+      var c = char(); if(!c) return;
+      ensureBgState(c);
+      bgModalMode = 'info';
+      var entry = selectedBackground(c);
+      if(!entry){
+        openModal('<h2>Antecedente</h2>'
+          + '<p class="small muted" style="margin:0">Escolha um antecedente no seletor do cabeçalho da Ficha: as perícias, ferramentas, idiomas, equipamento e moedas dele entram automaticamente na ficha — e, se ele pedir alguma escolha sua (idioma, ferramenta, instrumento), a janela de escolhas abre na hora. Depois, segure em cima do antecedente escolhido para ver esta explicação de novo.</p>'
+          + '<div class="rowflex" style="margin-top:12px"><button type="button" class="btn goldbtn" data-act="closeModal">Fechar</button></div>');
+        return;
+      }
+      var applied = bgIsApplied(c, entry);
+      var choices = bgChoicesHtml(c, entry);
+      openModal('<h2>Antecedente: ' + esc(entry.name) + '</h2>'
+        + '<p class="small muted" style="margin:0 0 10px">' + esc(entry.desc) + '</p>'
+        + '<p class="small" style="margin:0 0 8px"><strong>O que você ganha</strong></p>'
+        + bgGainsHtml(c, entry)
+        + (choices
+            ? '<p class="small" style="margin:12px 0 8px"><strong>Suas escolhas</strong></p>' + choices
+            : '')
+        + pgRef('Livro do Jogador', entry.page)
+        + (applied
+            ? '<p class="small muted" style="margin:10px 0 0">Já aplicado na ficha: perícias acesas, equipamento e moedas no Inventário, ferramentas e idiomas em Proficiências.</p>'
+            : '<p class="small muted" style="margin:10px 0 0">Este antecedente já estava na ficha antes de ele aplicar automaticamente, então o que ele dá ainda não foi somado (para não duplicar o que você já tenha ajustado na mão). Toque em Aplicar para somar.</p>')
+        + '<div class="rowflex" style="margin-top:12px">'
+        + (applied ? '' : '<button type="button" class="btn goldbtn" data-act="applyBackground">Aplicar na ficha</button>')
+        + '<button type="button" class="btn" data-act="closeModal">Fechar</button></div>');
+    }
+    /* Segurar em cima do seletor de antecedente (mouse ou dedo) abre
+       a janela sem trocar a escolha: o clique que vem ao soltar é
+       suprimido e o seletor perde o foco, para a lista de opções não
+       abrir por cima da janela. Toque rápido continua abrindo o
+       seletor normalmente. */
+    var bgSuppressUntil = 0;
+    function bindBackgroundHold(){
+      var sel = document.getElementById('bgSelect');
+      if(!sel || sel._bgBound) return;
+      sel._bgBound = true;
+      var timer = null;
+      function cancel(){ if(timer){ clearTimeout(timer); timer = null; } }
+      sel.addEventListener('pointerdown', function(){
+        cancel();
+        timer = setTimeout(function(){
+          timer = null;
+          bgSuppressUntil = Date.now() + 700;
+          if(sel.blur) sel.blur();
+          openBackgroundInfo();
+        }, 480);
+      });
+      sel.addEventListener('pointerup', cancel);
+      sel.addEventListener('pointerleave', cancel);
+      sel.addEventListener('pointercancel', cancel);
+      sel.addEventListener('click', function(e){
+        if(Date.now() < bgSuppressUntil){ e.preventDefault(); e.stopPropagation(); }
+      }, true);
+      sel.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    }
+    function bgChoicesHtml(c, entry){
+      var rows = '';
+      if(entry.languages){
+        var sels = '';
+        for(var i = 0; i < entry.languages; i++){
+          var cur = (c.bgChoices.languages || [])[i] || '';
+          sels += '<select aria-label="Idioma do antecedente ' + (i + 1) + '" data-act="change:chooseBgLanguage" data-n1="' + i + '">'
+            + '<option value="">— Idioma ' + (i + 1) + ' —</option>'
+            + RACE_LANGUAGES.map(function(lang){
+                /* já escolhido no antecedente ou já dado pela raça
+                   (fixo ou adicional): não dá para duplicar */
+                var raceKnown = knownRaceLanguages(c, selectedRace(c)).real;
+                var taken = ((c.bgChoices.languages || []).indexOf(lang) >= 0
+                  || raceKnown.indexOf(lang) >= 0) && lang !== cur;
+                return '<option value="' + esc(lang) + '"' + (lang === cur ? ' selected' : '') + (taken ? ' disabled' : '') + '>' + esc(lang) + '</option>';
+              }).join('')
+            + '</select>';
+        }
+        rows += '<div class="bg-choice-row"><span class="bclab">Idioma' + (entry.languages > 1 ? 's' : '') + ' à escolha (' + entry.languages + ')</span>'
+          + '<div class="bg-choice-grid">' + sels + '</div></div>';
+      }
+      if(entry.toolChoice){
+        rows += '<div class="bg-choice-row"><span class="bclab">' + esc(entry.toolChoice.label) + ' à escolha</span>'
+          + '<select aria-label="' + esc(entry.toolChoice.label) + ' do antecedente" data-act="change:updBgChoice" data-a1="tool">'
+          + '<option value="">— Escolha —</option>'
+          + entry.toolChoice.options.map(function(o){
+              return '<option value="' + esc(o) + '"' + (o === c.bgChoices.tool ? ' selected' : '') + '>' + esc(o) + '</option>';
+            }).join('')
+          + '</select></div>';
+      }
+      if(!rows) return '';
+      return '<div class="bg-choices">' + rows + '</div>';
+    }
+    /* Janela de escolhas do antecedente: abre NA HORA de escolher o
+       antecedente no seletor (e ao aplicar um antigo pela janela de
+       explicação), só com o que é escolha manual — idioma,
+       ferramenta, instrumento. O resto já entrou automaticamente;
+       não há caixa permanente do antecedente na Ficha. Para rever
+       depois, segurar em cima do antecedente abre a explicação com
+       as mesmas escolhas. Retorna false se não há o que escolher. */
+    function openBackgroundChoices(){
+      var c = char(); if(!c) return false;
+      ensureBgState(c);
+      var entry = selectedBackground(c);
+      if(!bgHasChoices(entry)) return false;
+      bgModalMode = 'choices';
+      openModal('<h2>Antecedente: ' + esc(entry.name) + '</h2>'
+        + '<p class="small muted" style="margin:0 0 12px">Perícias, equipamento e moedas já entraram na ficha automaticamente, e a característica <strong>' + esc(entry.feature[0]) + '</strong> fica na explicação — segure em cima do antecedente no cabeçalho para ver. Só falta o que é escolha sua:</p>'
+        + bgChoicesHtml(c, entry)
+        + '<div class="rowflex" style="margin-top:4px"><button type="button" class="btn goldbtn" data-act="closeModal">Concluir</button></div>');
+      return true;
+    }
+
+    /* ---------- CD automatico clicavel ---------- */
+    function cdAuto(c, key){
+      if(key === 'manobras') return 8 + profBonus(c.level) + Math.max(mod(c.attrs.FOR), mod(c.attrs.DES));
+      var ab = spellcastingAbility(c);
+      var at = ab ? ab.attr : ((key === 'magias' && PATH_CD[c.archetype]) ? PATH_CD[c.archetype] : CLASS_CD[c.cls]);
+      if(key === 'ataque') return profBonus(c.level) + mod(c.attrs[at] || 10);
+      return 8 + profBonus(c.level) + mod(c.attrs[at] || 10);
+    }
+    /* valor exibido do CD/ataque: manual (toque p/ editar) ou automático */
+    function cdValue(c, key){
+      var ov = c.cdOverrides ? c.cdOverrides[key] : null;
+      return ov != null ? ov : cdAuto(c, key);
+    }
+    function cdChipHtml(c, key, label){
+      var ov = c.cdOverrides ? c.cdOverrides[key] : null;
+      var v = ov != null ? ov : cdAuto(c, key);
+      return '<span class="cdchip"><span class="usolab">' + esc(label) + '</span>'
+        + '<button class="btn sm cdval" title="Toque para editar o CD" data-act="editCD" data-a1="' + esc(key) + '"><strong>' + v + '</strong></button></span>';
+    }
+    function classCdRow(c, cd){
+      var at = CLASS_CD[c.cls]; if(!at) return '';
+      if((c.cls === 'Paladino' || c.cls === 'Patrulheiro') && c.level < 2) return '';
+      var key = c.cls === 'Monge' ? 'ki' : 'magias';
+      var label = c.cls === 'Monge' ? 'CD do ki' : 'CD das magias';
+      return '<div class="cdrow">' + cdChipHtml(c, key, label)
+        + '<span class="tiny muted">8 + proficiência + mod. de ' + ATTR_NAMES[at] + ' · toque no número para editar</span></div>';
+    }
+    /* ---------- marcador de uso da classe (Fúria, Ki, Canalizar...) ---------- */
+    function resourceHtml(c, cd, f){
+      var r = cd.resource, max = r.max(c.level, c.attrs);
+      var out = '<div class="feat rescard"><button class="head" data-act="toggleFeat" data-a1="resBody"><span class="fname">' + esc(f[1]) + '</span><span class="flvl">' + f[0] + 'º nível</span></button>'
+        + '<div class="fbody" id="resBody" style="display:none">' + esc(f[2]) + pgRef('Livro do Jogador', f[3]) + '</div>';
+      if(r.numeric){
+        out += '<div class="usorow"><span class="usolab">' + esc(r.label || 'Reserva') + '</span><button class="btn sm" data-act="poolAdj" data-n1="-5">−5</button><button class="btn sm" data-act="poolAdj" data-n1="-1">−1</button>'
+          + '<strong class="gold" style="font-size:1.1rem">' + Math.max(0, max - (c.pool || 0)) + ' / ' + max + '</strong>'
+          + '<button class="btn sm" data-act="poolAdj" data-n1="1">+1</button><button class="btn sm" data-act="poolAdj" data-n1="5">+5</button></div>'
+          + '<p class="tiny muted" style="margin:2px 14px 10px">Toque para gastar ou recuperar · recupera com ' + esc(r.rest || 'descanso longo') + '.</p></div>';
+        return out;
+      }
+      if(max >= 99){
+        out += '<div class="usorow"><span class="usolab">' + esc(r.label || 'Uso') + '</span><span class="green" style="font-weight:700">Ilimitado</span></div><div style="height:10px"></div></div>';
+        return out;
+      }
+      var avail = Math.max(0, max - c.resUsed);
+      out += '<div class="usorow"><span class="usolab">' + esc(r.label || 'Uso') + '</span><span class="dotgrp' + (max > 10 ? ' many' : '') + '">';
+      for(var i = 0; i < max; i++){
+        out += '<button class="dot' + (c.resUsed > i ? ' used' : ' avail') + '" aria-label="Uso ' + (i+1) + '" data-act="toggleRes" data-n1="' + i + '"></button>';
+      }
+      out += '</span><span class="small muted">' + avail + ' de ' + max + '</span>'
+        + (avail > 0 ? '<span class="green" style="font-weight:700">Disponível</span>' : '<span class="red" style="font-weight:700">Usado</span>') + '</div>'
+        + '<p class="tiny muted" style="margin:2px 14px 10px">Toque numa bolinha para gastar/devolver · recupera com ' + esc(r.rest || 'descanso curto ou longo') + '.</p></div>';
+      return out;
+    }
+    /* ---------- caminho da classe (arquétipo, domínio, escola...) ---------- */
+    function pathOption(c, cd){
+      if(!cd || !cd.path || !c.archetype) return null;
+      return cd.path.options.filter(function(o){ return o.name === c.archetype; })[0] || null;
+    }
+    /* Superioridade em Combate e a base do Mestre de Batalha: nao conta no limite */
+    function learnedCount(c){
+      return c.learned.filter(function(x){ return x !== 'Superioridade em Combate'; }).length;
+    }
+    function pathLearnLimit(c, cd, opt){
+      /* Guerreiro: limite do original (3 no 3º, 5 no 7º, 7 no 10º, 9 no 15º),
+         contando características do arquétipo + manobras juntas. */
+      if(c.cls === 'Guerreiro') return learnLimit(c.level);
+      /* Demais classes: pode aprender tudo que o nível já desbloqueou do caminho. */
+      return opt.feats.filter(function(f){ return f[0] <= c.level; }).length;
+    }
+    /* Painel "Opções do arquétipo/caminho" aberto ou fechado (estado da
+       tela, não da ficha: ao reabrir o app ele volta fechado, igual ao
+       original, mostrando só as aprendidas). */
+    var pathOptsOpen = false;
+    var pathOptsAnim = null;
+    /* Abre/fecha a janela de opcoes com transicao suave (~320ms abrindo,
+       ~280ms fechando): ela expande deslizando e desvanecendo a partir
+       do botao "Opcoes do arquétipo/caminho", logo abaixo dele, em vez
+       de aparecer inteira de uma vez (a lista e enorme e o salto
+       instantaneo confundia). O botao nao sai do lugar e nada abaixo
+       pula — o conteudo seguinte e empurrado aos poucos. Clicar de novo
+       no meio da animacao inverte o movimento da altura atual, sem
+       salto. Com prefers-reduced-motion (ou sem Web Animations), volta
+       ao abre/fecha direto. So mexe na apresentacao: pathOptsOpen e o
+       estado, e redesenhar a ficha (aprender etc.) mantem a janela como
+       estava, sem repetir a animacao. */
+    function togglePathOpts(el){
+      var p = document.getElementById('pathOpts');
+      pathOptsOpen = !pathOptsOpen;
+      if(el) el.setAttribute('aria-expanded', pathOptsOpen ? 'true' : 'false');
+      if(!p) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce || !p.animate){
+        if(pathOptsAnim){ pathOptsAnim.onfinish = null; pathOptsAnim.cancel(); pathOptsAnim = null; }
+        p.classList.remove('is-animating'); p.classList.remove('is-closing');
+        p.style.display = pathOptsOpen ? 'block' : 'none';
+        return;
+      }
+      /* Altura/estilo de onde partir: se uma animacao esta no meio,
+         parte do ponto atual dela (inversao sem salto). */
+      var wasVisible = p.style.display !== 'none';
+      var csBefore = wasVisible ? window.getComputedStyle(p) : null;
+      var from = {
+        height: (wasVisible ? p.getBoundingClientRect().height : 0) + 'px',
+        marginTop: csBefore ? csBefore.marginTop : '0px',
+        paddingTop: csBefore ? csBefore.paddingTop : '0px',
+        opacity: csBefore ? csBefore.opacity : '0',
+        transform: (csBefore && csBefore.transform !== 'none') ? csBefore.transform : 'translateY(-8px)'
+      };
+      if(pathOptsAnim){ pathOptsAnim.onfinish = null; pathOptsAnim.cancel(); pathOptsAnim = null; }
+      var to;
+      if(pathOptsOpen){
+        p.style.display = 'block';
+        p.classList.remove('is-closing');
+        /* Altura natural ja com a animacao anterior cancelada:
+           scrollHeight traz conteudo + respiro; soma a borda de cima. */
+        var cs = window.getComputedStyle(p);
+        to = {
+          height: (p.scrollHeight + (parseFloat(cs.borderTopWidth) || 0)) + 'px',
+          marginTop: cs.marginTop,
+          paddingTop: cs.paddingTop,
+          opacity: '1',
+          transform: 'translateY(0px)'
+        };
+      } else {
+        p.classList.add('is-closing');
+        to = { height:'0px', marginTop:'0px', paddingTop:'0px', opacity:'0', transform:'translateY(-8px)' };
+      }
+      p.classList.add('is-animating');
+      var anim = p.animate([from, to], {
+        duration: pathOptsOpen ? 320 : 280,
+        easing: pathOptsOpen ? 'cubic-bezier(.22,.61,.21,1)' : 'cubic-bezier(.4,0,.2,1)',
+        fill: 'forwards'
+      });
+      pathOptsAnim = anim;
+      anim.onfinish = function(){
+        if(pathOptsAnim !== anim) return;
+        pathOptsAnim = null;
+        anim.onfinish = null;
+        /* Estado final primeiro, depois solta o fill da animacao:
+           aberto volta ao tamanho natural (igual ao fim da animacao,
+           sem salto); fechado some de vez. */
+        if(!pathOptsOpen) p.style.display = 'none';
+        p.classList.remove('is-animating'); p.classList.remove('is-closing');
+        anim.cancel();
+      };
+    }
+    function pathOptsLabel(c){
+      return c.cls === 'Guerreiro' || c.cls === 'Patrulheiro' ? 'Opções do arquétipo' : 'Opções do caminho';
+    }
+    function pathCdHtml(c, key){
+      var ov = c.cdOverrides ? c.cdOverrides[key] : null;
+      var v = ov != null ? ov : cdAuto(c, key);
+      return '<span class="path-cd"><span class="path-cd-lab">CD</span>'
+        + '<button class="path-cd-val" title="Toque para editar o CD" aria-label="CD ' + v + ', toque para editar" data-act="editCD" data-a1="' + esc(key) + '">' + v + '</button></span>';
+    }
+    function supDiceHtml(c){
+      var size = c.level >= 18 ? 12 : (c.level >= 10 ? 10 : 8);
+      var out = '<span class="supdice">';
+      for(var i = 0; i < 3; i++){
+        var used = c.supUsed > i;
+        out += '<button class="supdie' + (used ? ' used' : '') + '" title="Dado de superioridade d' + size + (used ? ' gasto — toque para devolver' : ' — toque para gastar') + '" aria-label="Dado de superioridade ' + (i+1) + ' de 3, d' + size + (used ? ', gasto' : ', disponível') + '" data-act="toggleSup" data-n1="' + i + '"><span>' + size + '</span></button>';
+      }
+      return out + '</span>';
+    }
+    /* Cartao largo de aprendida, igual ao original: nome a esquerda,
+       pilula "✓ Aprendido" a direita, descricao ao tocar (sem Aprender/
+       Desaprender aqui — isso fica nas opcoes). */
+    function learnedCardHtml(name, desc, id){
+      return '<div class="learned-card"><button class="head" data-act="toggleFeat" data-a1="' + esc(id) + '" aria-expanded="false" aria-controls="' + esc(id) + '">'
+        + '<span class="lname">' + esc(name) + '</span><span class="aprendido-pill">✓ Aprendido</span></button>'
+        + '<div class="fbody" id="' + esc(id) + '" style="display:none">' + desc + '</div></div>';
+    }
+    /* Linha compacta das opcoes: descricao ao tocar + Aprender/Desaprender. */
+    function pathOptRowHtml(name, right, desc, id, btnHtml){
+      return '<div class="feat"><button class="head" data-act="toggleFeat" data-a1="' + esc(id) + '">'
+        + '<span class="fname">' + esc(name) + '</span>' + right + '</button>'
+        + '<div class="fbody" id="' + esc(id) + '" style="display:none">' + desc + btnHtml + '</div></div>';
+    }
+    function learnBtnHtml(c, name, lim, count){
+      if(c.learned.indexOf(name) >= 0)
+        return '<button class="btn sm" style="margin-top:8px" data-act="unlearnFeat" data-a1="' + esc(name) + '">Desaprender</button>';
+      return '<button class="btn goldbtn sm" style="margin-top:8px" ' + (count >= lim ? 'disabled' : '') + ' data-act="learnFeat" data-a1="' + esc(name) + '">Aprender</button>';
+    }
+    function pathHtml(c, cd, f){
+      var p = cd.path; if(!p) return '';
+      if(c.level < p.level) return lockedFeatHtml(p.label, p.level);
+      var opt = pathOption(c, cd);
+      var out = '<div class="feat pathcard"><div class="path-inner">';
+      if(!opt){
+        /* instrucao curta + botoes das opcoes, cabecalho unico */
+        out += '<div class="path-title-row"><span class="path-title">' + esc(p.label) + ':</span>'
+          + '<span class="path-lvl">' + p.level + 'º nível</span></div>'
+          + '<p class="small muted" style="margin:10px 0">' + esc(PATH_HINT[c.cls] || 'Escolha uma opção para ver as características dela.') + '</p>'
+          + '<div class="pathopts">'
+          + p.options.map(function(o){ return '<button class="btn optbtn" data-act="choosePath" data-a1="' + esc(o.name) + '">' + esc(o.name) + '</button>'; }).join('')
+          + '</div></div></div>';
+        return out;
+      }
+      var lim = pathLearnLimit(c, cd, opt), count = learnedCount(c);
+      var isMestre = c.cls === 'Guerreiro' && c.archetype === 'Mestre de Batalha';
+      /* cabecalho unico: titulo + opcao escolhida em pilula + nivel */
+      out += '<div class="path-title-row"><span class="path-title">' + esc(p.label) + ':</span>'
+        + '<button class="path-pill" data-act="toggleFeat" data-a1="pathDesc" aria-expanded="false" aria-controls="pathDesc" aria-label="' + esc(c.archetype) + ' — toque para ver a descrição">' + esc(c.archetype) + '<span class="pill-chev" aria-hidden="true">›</span></button>'
+        + '<span class="path-lvl">' + p.level + 'º nível</span></div>'
+        + '<div class="path-desc" id="pathDesc" style="display:none">' + esc(f[2]) + pgRef('Livro do Jogador', f[3]) + '</div>';
+      /* aprendidas, na ordem em que foram aprendidas */
+      var descByName = {};
+      opt.feats.forEach(function(ft){ descByName[ft[1]] = esc(ft[2]) + pgRef('Livro do Jogador', ft[3]); });
+      if(isMestre) MANEUVERS.forEach(function(m){ descByName[m] = esc(maneuverDesc(m)) + pgRef('Livro do Jogador', 85); });
+      var learnedNames = c.learned.filter(function(n){ return descByName[n] && n !== 'Superioridade em Combate'; });
+      out += '<div class="path-learned-label">' + (isMestre ? 'Manobras aprendidas:' : 'Características aprendidas:') + '</div>';
+      if(learnedNames.length){
+        out += learnedNames.map(function(n, i){ return learnedCardHtml(n, descByName[n], 'learned' + i); }).join('');
+      } else {
+        out += '<p class="path-empty">Nenhuma aprendida ainda.</p>';
+      }
+      /* rodape: opcoes a esquerda; CD + marcador de uso a direita */
+      out += '<div class="path-foot"><button class="path-opts-link" aria-expanded="' + (pathOptsOpen ? 'true' : 'false') + '" aria-controls="pathOpts" data-act="togglePathOpts">' + pathOptsLabel(c) + '</button>'
+        + '<span class="path-foot-right">';
+      if(isMestre) out += pathCdHtml(c, 'manobras') + supDiceHtml(c);
+      else if(PATH_CD[c.archetype]) out += pathCdHtml(c, 'magias');
+      out += '</span></div>';
+      /* opcoes: trocar de opcao, aprender/desaprender, trancadas por nivel */
+      out += '<div class="path-opts-panel" id="pathOpts"' + (pathOptsOpen ? '' : ' style="display:none"') + '>'
+        + '<div class="pathopts">'
+        + p.options.map(function(o){
+            return '<button class="btn optbtn' + (o.name === c.archetype ? ' on' : '') + '" data-act="choosePath" data-a1="' + esc(o.name) + '">' + esc(o.name) + '</button>';
+          }).join('')
+        + '</div>'
+        + '<p class="path-opts-count">Aprendidas: <strong class="gold">' + count + ' / ' + lim + '</strong></p>';
+      opt.feats.forEach(function(ft, i){
+        var lvl = ft[0], name = ft[1];
+        if(lvl > c.level){
+          out += '<div class="feat locked"><div class="fhead"><span class="fname">' + esc(name) + '</span>'
+            + '<span class="flvl">' + lockSvg(15) + ' ' + lvl + 'º nível</span></div></div>';
+          return;
+        }
+        var isL = c.learned.indexOf(name) >= 0;
+        var isBase = name === 'Superioridade em Combate';
+        var right = isBase ? '<span class="flvl green">base</span>'
+          : (isL ? '<span class="aprendido-pill">✓ Aprendido</span>' : '<span class="flvl">' + lvl + 'º nível</span>');
+        out += pathOptRowHtml(name, right, descByName[name], 'arch' + i,
+          isBase ? '' : learnBtnHtml(c, name, lim, count));
+      });
+      if(isMestre){
+        out += '<div class="path-sub-label">Manobras</div>';
+        MANEUVERS.forEach(function(m, i){
+          var isL = c.learned.indexOf(m) >= 0;
+          out += pathOptRowHtml(m, isL ? '<span class="aprendido-pill">✓ Aprendido</span>' : '',
+            esc(maneuverDesc(m)) + pgRef('Livro do Jogador', 85), 'man' + i, learnBtnHtml(c, m, lim, count));
+        });
+      }
+      out += '</div></div></div>';
+      return out;
+    }
+    function maneuverDesc(m){
+      var d = {
+        'Ataque Comandante':'Ao realizar a ação Atacar, renuncie a um ataque e use uma ação bônus para que um aliado que o ouça faça um ataque com a reação dele, somando seu dado de superioridade ao dano.',
+        'Ataque de Finta':'Com uma ação bônus, finte um alvo a até 1,5 m: vantagem no próximo ataque contra ele neste turno e, se acertar, some o dado de superioridade ao dano.',
+        'Ataque de Manobra':'Ao acertar, some o dado ao dano e um aliado pode se mover até metade do deslocamento sem provocar ataques de oportunidade do alvo.',
+        'Ataque de Precisão':'Ao fazer um ataque com arma, gaste o dado antes ou depois da rolagem e some o resultado à jogada de ataque.',
+        'Ataque Desarmante':'Ao acertar, some o dado ao dano e o alvo faz uma salvaguarda de Força contra seu CD ou larga o objeto que você escolher.',
+        'Ataque Distrativo':'Ao acertar, some o dado ao dano e o próximo ataque de um aliado contra o alvo (antes do seu próximo turno) tem vantagem.',
+        'Ataque Evasivo':'Ao se mover, gaste o dado e some o resultado à sua CA até o fim do movimento.',
+        'Ataque Incitante':'Ao acertar, some o dado ao dano e o alvo faz uma salvaguarda de Sabedoria contra seu CD ou terá desvantagem em ataques contra qualquer um que não seja você.',
+        'Ataque Lunging (Investida)':'Ao atacar corpo a corpo, aumente seu alcance em 1,5 m neste ataque e, se acertar, some o dado ao dano.',
+        'Ataque Provocante':'Ao acertar, some o dado ao dano e o alvo faz uma salvaguarda de Sabedoria contra seu CD ou será forçado a focar seus ataques em você.',
+        'Ataque de Empurrão':'Ao acertar, some o dado ao dano e, se o alvo for Grande ou menor, ele faz uma salvaguarda de Força contra seu CD ou é empurrado até 4,5 m.',
+        'Ataque de Reposição':'Ao errar um ataque, gaste o dado e some o resultado à jogada: se transformar em acerto, o dano é apenas o do dado.',
+        'Contra-Ataque (Riposte)':'Quando uma criatura errar um ataque corpo a corpo contra você, use sua reação para atacar de volta e, se acertar, some o dado ao dano.',
+        'Deslize':'Ao acertar, some o dado ao dano e role o dado duas vezes para empurrar ou derrubar o alvo conforme a manobra de deslize.',
+        'Reagrupar':'Com uma ação bônus, conceda PV temporários a um aliado iguais ao dado de superioridade + seu mod. de Carisma.',
+        'Varredura':'Ao acertar uma criatura, gaste o dado: outra criatura a até 1,5 m de você e ao alcance sofre dano igual ao dado, se sua jogada de ataque também a acertaria.'
+      };
+      return d[m] || 'Manobra do Mestre de Batalha: gaste 1 dado de superioridade ao usá-la.';
+    }
+    /* ---- ações da ficha ---- */
+    function createChar(){
+      /* Se o guardado estiver mais novo que esta abertura (outra tela
+         gravou depois), adota ele ANTES de criar: assim a blindagem
+         do save() nunca descarta o personagem recém-criado ao adotar
+         o estado guardado por cima dele. Guardado vazio mais novo só
+         atualiza o carimbo conhecido. */
+      try{
+        var stored = readStoredState();
+        if(stored && (stored._savedAt || 0) > lastKnownSavedAt){
+          if(isEmptyState(stored)) lastKnownSavedAt = stored._savedAt || 0;
+          else adoptStored(stored);
+        }
+      }catch(e){}
+      var c = newChar(); state.chars.push(c); state.activeId = c.id;
+      /* Abre a ficha ANTES de salvar: mesmo se o armazenamento falhar
+         nesta visualização, o personagem aparece na tela (o aviso de
+         salvamento/backup cobre a persistência). Cada aba redesenha
+         isolada (renderAll): erro em outra aba não impede a ficha. */
+      goTab('ficha');
+      renderAll();
+      try{ save(); }catch(e){ setSaveWarning(true); }
+      /* Garantia final: se o save adotou outro estado e o personagem
+         novo sumiu no caminho, ele volta e grava de novo já
+         sincronizado com o guardado (que já está incorporado). */
+      var present = false;
+      for(var i = 0; i < state.chars.length; i++) if(state.chars[i].id === c.id) present = true;
+      if(!present){
+        state.chars.push(c); state.activeId = c.id;
+        try{
+          var st2 = readStoredState();
+          if(st2 && (st2._savedAt || 0) > lastKnownSavedAt) lastKnownSavedAt = st2._savedAt || 0;
+        }catch(e){}
+        goTab('ficha');
+        renderAll();
+        try{ save(); }catch(e){ setSaveWarning(true); }
+      }
+      toast('Personagem criado. Preencha a ficha!');
+    }
+    function setActive(id){ state.activeId = id; save(); renderAll(); }
+    /* Ao trocar de classe, caminho/estilo/aprendidas da classe antiga nao
+       podem ficar presos na ficha (era um caminho pra o seletor sumir). */
+    function onClassChange(c){
+      var cd = classData(c);
+      if(cd && !c.profCustom) c.profText = cd.prof;
+      /* as linhas automáticas da raça e do antecedente voltam por
+         cima do padrão da classe */
+      syncRaceIfApplied(c);
+      syncProfLines(c);
+      if(!cd || !cd.path || !cd.path.options.some(function(o){ return o.name === c.archetype; })){
+        c.archetype = ''; c.learned = []; c.supUsed = 0;
+      }
+      if(!CLASS_STYLES[c.cls] || CLASS_STYLES[c.cls].indexOf(c.style) < 0) c.style = '';
+      c.resUsed = 0; c.pool = 0;
+    }
+    function updChar(key, val){
+      var c = char(); if(!c) return;
+      var clsChanged = key === 'cls' && c.cls !== val;
+      c[key] = val;
+      if(key === 'cls'){
+        if(clsChanged) onClassChange(c);
+        save(); renderFicha(); renderInv(); renderSpells();
+        return;
+      }
+      if(key === 'race'){
+        /* Raça escolhida no seletor do cabeçalho liga com a seção de
+           raça: raça/sub-raça do livro aplica na hora; só a raça
+           base pede a sub-raça na seção; limpar ou texto livre
+           remove a anterior sem resíduo. */
+        ensureRaceState(c);
+        if(!String(val || '').trim()){
+          c.raceKey = ''; c.raceUses = {};
+          syncRace(c, null);
+          renderRaceChange();
+          return;
+        }
+        var exact = raceByText(val);
+        var baseGroup = raceGroups().filter(function(g){
+          return g.base === val && g.entries.length > 1;
+        })[0];
+        if(!exact && baseGroup){
+          c.raceKey = ''; c.raceUses = {};
+          syncRace(c, null);
+          renderRaceChange();
+          toast('Agora escolha a sub-raça de ' + baseGroup.base + ' na seção de raça.');
+          return;
+        }
+        if(exact){
+          if(c.raceApplied.key !== exact.key) c.raceUses = {};
+          c.raceKey = exact.key;
+          syncRace(c, exact);
+        } else if(selectedRace(c)){
+          /* encurtou para a raça base da sub-raça já aplicada: mantém */
+        } else {
+          c.raceKey = ''; c.raceUses = {};
+          syncRace(c, null);
+        }
+        renderRaceChange();
+        return;
+      }
+      if(key === 'bg'){
+        /* Antecedente escolhido no seletor entra automaticamente na
+           ficha (perícias, ferramentas/idiomas, equipamento e
+           moedas); trocar recalcula sem duplicar e limpar remove
+           tudo que ele tinha trazido. Se ele pede escolha manual
+           (idioma, ferramenta, instrumento), a janela de escolhas
+           abre na hora — sem caixa permanente na Ficha. */
+        ensureBgState(c);
+        var bgEntry = backgroundByText(val);
+        if(bgEntry){
+          if(c.bgApplied.key !== bgEntry.key) c.bgChoices = { languages:[], tool:'' };
+          c.bg = bgEntry.name; c.bgKey = bgEntry.key;
+          syncBackground(c, bgEntry);
+          renderBackgroundChange();
+          if(!openBackgroundChoices())
+            toast(bgEntry.name + ' aplicado na ficha. Segure em cima do antecedente para ver o que ganha.');
+        } else {
+          c.bgKey = '';
+          syncBackground(c, null);
+          renderBackgroundChange();
+        }
+        return;
+      }
+      save();
+    }
+    function updCharNum(key, val){
+      var c = char(); if(!c) return;
+      c[key] = Math.max(0, parseNum(val));
+      if(key === 'level'){
+        c.level = Math.max(1, Math.min(20, c.level || 1));
+        /* PV extra por nível e magia inata por nível recalculam */
+        syncRaceIfApplied(c);
+      }
+      save(); renderFicha(); renderInv(); renderSpells();
+    }
+    function updAttr(a, val){
+      var c = char(); if(!c) return;
+      c.attrs[a] = Math.max(1, Math.min(30, parseNum(val) || 10));
+      save(); renderFicha(); renderInv(); renderSpells();
+    }
+    function updHpMax(val, el){
+      var c = char(); if(!c) return;
+      c.hpMax = Math.max(1, parseNum(val) || 1);
+      if(c.hp > c.hpMax) c.hp = c.hpMax;
+      save();
+      if(el) el.value = c.hpMax;
+      /* Só a área de PV, sem renderFicha(): confirmar o PV Máximo e
+         tocar na Inspiração ao lado não pode recriar a ficha no meio
+         do toque (engolia o clique e jogava a página para o topo). */
+      renderPv();
+    }
+    function updProfText(val){
+      var c = char(); if(!c) return;
+      c.profText = val;
+      var cd = classData(c);
+      /* Editou e ficou diferente do padrão da classe = personalizado,
+         e o botão "Reaplicar padrão" aparece na hora; voltou a ficar
+         igual ao padrão, o botão some de novo. Sem redesenhar a
+         ficha, pra não perder o cursor no meio da digitação. */
+      /* a linha automática da raça não conta como personalização */
+      c.profCustom = cd ? (profTextBase(c) !== cd.prof) : true;
+      save();
+      var btn = document.getElementById('resetProfBtn');
+      if(btn) btn.style.display = (cd && profTextBase(c) !== cd.prof) ? '' : 'none';
+    }
+    /* Editar abre a caixa de texto completa das Proficiências;
+       Fechar redesenha a ficha para os blocos refletirem o texto
+       editado (a digitação em si já salvou a cada tecla). */
+    function toggleProfEdit(btn){
+      var wrap = document.getElementById('profEditWrap');
+      if(!wrap) return;
+      var open = wrap.style.display === 'none';
+      if(open){
+        wrap.style.display = '';
+        if(btn){ btn.textContent = 'Fechar'; btn.setAttribute('aria-expanded', 'true'); }
+      } else {
+        renderFicha();
+        var b = document.getElementById('profEditBtn');
+        if(b && b.focus){ try{ b.focus({ preventScroll:true }); }catch(e){ b.focus(); } }
+      }
+    }
+    function resetProf(){ var c = char(); var cd = classData(c); if(!c || !cd) return; c.profText = cd.prof; c.profCustom = false; syncRaceIfApplied(c); syncProfLines(c); save(); renderFicha(); toast('Proficiências padrão de ' + c.cls + ' aplicadas.'); }
+    function toggleInsp(el){
+      var c = char(); if(!c) return;
+      c.inspiration = !c.inspiration; save();
+      /* Alterna só o botão, no lugar, SEM renderFicha(): recriar a ficha
+         inteira destruía o botão focado sob o clique e o navegador
+         jogava a rolagem para o topo da página. */
+      var btn = (el && el.classList && el.classList.contains('inspbox')) ? el : document.querySelector('.inspbox');
+      if(btn){
+        btn.classList.toggle('on', !!c.inspiration);
+        btn.setAttribute('aria-pressed', c.inspiration ? 'true' : 'false');
+        var v = btn.querySelector('.sv2');
+        if(v) v.textContent = c.inspiration ? '1' : '0';
+      }
+    }
+    /* Versões "quietas" das edições: gravam a cada tecla (evento input),
+       sem redesenhar a ficha — redesenhar destruiria o campo em edição
+       e perderia o cursor. Antes, os campos só salvavam no change (ao
+       sair do campo): digitar e trocar de app/chat sem sair do campo
+       perdia a edição se a tela recarregasse em segundo plano. O change
+       continua redesenhando e normalizando. Campo numérico vazio no
+       meio da digitação não apaga o valor anterior. */
+    function updCharQuiet(key, val){
+      var c = char(); if(!c) return;
+      var clsChanged = key === 'cls' && c.cls !== val;
+      c[key] = val;
+      if(key === 'cls' && clsChanged) onClassChange(c);
+      save();
+    }
+    function updCharNumQuiet(key, val){
+      var c = char(); if(!c || String(val).trim() === '') return;
+      c[key] = Math.max(0, parseNum(val)); save();
+    }
+    function updAttrQuiet(a, val){
+      var c = char(); if(!c || String(val).trim() === '') return;
+      c.attrs[a] = Math.max(1, Math.min(30, parseNum(val) || 10)); save();
+    }
+    function updHpMaxQuiet(val){
+      var c = char(); if(!c || String(val).trim() === '') return;
+      /* Sem limitar o PV atual aqui: digitando "20" por cima de "10", o
+         primeiro "2" não pode derrubar o PV; o change faz o limite. */
+      c.hpMax = Math.max(1, parseNum(val) || 1); save();
+    }
+    function updCoinQuiet(k, val){
+      var c = char(); if(!c || String(val).trim() === '') return;
+      c.coins[k] = Math.max(0, Math.floor(parseNum(val))); save();
+    }
+    /* Confirma, sem redesenhar, o campo em edição (usado ao sair da tela). */
+    function commitFieldQuiet(el){
+      var specs = el.getAttribute('data-act').split(' ');
+      for(var i = 0; i < specs.length; i++){
+        if(specs[i].indexOf('change:') !== 0) continue;
+        var name = specs[i].slice(7), a1 = actArg(el, 1), a2 = actArg(el, 2);
+        if(name === 'updChar' && a1 === 'bg'){
+          var cb = char(), bgExact = backgroundByText(el.value);
+          if(cb && bgExact && (!cb.bgApplied || cb.bgApplied.key !== bgExact.key)) updChar(a1, el.value);
+          else updCharQuiet(a1, el.value);
+        }
+        else if(name === 'updChar' && a1 === 'race'){
+          /* sair da tela com a raça digitada: aplica igual ao change */
+          var c0 = char(), exact0 = raceByText(el.value);
+          if(c0 && exact0 && (!c0.raceApplied || c0.raceApplied.key !== exact0.key)) updChar(a1, el.value);
+          else updCharQuiet(a1, el.value);
+        }
+        else if(name === 'updChar') updCharQuiet(a1, el.value);
+        else if(name === 'updCharNum' && a1 === 'level'){
+          var c1 = char();
+          if(c1 && parseNum(el.value) !== c1.level) updCharNum(a1, el.value);
+          else updCharNumQuiet(a1, el.value);
+        }
+        else if(name === 'updCharNum') updCharNumQuiet(a1, el.value);
+        else if(name === 'updAttr') updAttrQuiet(a1, el.value);
+        else if(name === 'updHpMax') updHpMaxQuiet(el.value);
+        else if(name === 'updCoin') updCoinQuiet(a1, el.value);
+        else if(name === 'updProfText') updProfText(el.value);
+        else if(name === 'setActive'){ state.activeId = el.value; save(); }
+        return;
+      }
+    }
+    function cycleSkill(name){
+      var c = char(); if(!c) return;
+      var pi = c.skillProf.indexOf(name), ei = c.skillExp.indexOf(name);
+      if(ei >= 0){ c.skillExp.splice(ei,1); }
+      else if(pi >= 0){ c.skillProf.splice(pi,1); c.skillExp.push(name); }
+      else c.skillProf.push(name);
+      save(); renderFicha();
+    }
+    function updTemp(d){ var c = char(); if(!c) return; c.hpTemp = Math.max(0, c.hpTemp + d); save(); renderPv(); }
+    function setDS(kind, i){
+      var c = char(); if(!c) return;
+      if(kind === 'S') c.dsS = (c.dsS === i + 1) ? i : i + 1;
+      else c.dsF = (c.dsF === i + 1) ? i : i + 1;
+      if(c.dsF >= 3) sndDeath();
+      save(); renderPv();
+    }
+    function applyDamage(n){
+      var c = char(); if(!c) return;
+      var wasUp = c.hp > 0;
+      var left = n;
+      if(c.hpTemp > 0){ var absorbed = Math.min(c.hpTemp, left); c.hpTemp -= absorbed; left -= absorbed; }
+      c.hp -= left;
+      var floor = -Math.floor(c.hpMax / 2);
+      if(c.hp < floor) c.hp = floor;
+      sndDmg();
+      if(wasUp && c.hp === 0){ sndTension(); c.dsS = 0; c.dsF = 0; }
+      if(c.hp <= floor){
+        openModal('<h2>Morte instantânea</h2><p>O dano foi massivo: ' + esc(c.name || 'o personagem') + ' atingiu o piso de PV (' + floor + '). Pela regra, isso é morte instantânea, sem salvaguardas.</p><div class="rowflex"><button class="btn goldbtn" data-act="closeModal">Entendi</button><button class="btn" data-act="closeGoSom">Ir ao Cemitério</button></div>');
+      }
+      save(); renderPv();
+    }
+    function applyHeal(n){
+      var c = char(); if(!c) return;
+      var wasDown = c.hp <= 0;
+      c.hp = Math.min(c.hpMax, c.hp + n);
+      if(wasDown && c.hp > 0){ c.dsS = 0; c.dsF = 0; }
+      sndHeal(); save(); renderPv();
+    }
+    /* Segurar dano, cura ou PV temporário, igual ao app original: toque
+       rápido é 1; segurar aplica 10 de uma vez e, continuando a segurar,
+       +20, +30, +40... (cura sem passar do PV máximo; dano até o piso de
+       morte instantânea; temporário sem teto p/ cima e sem ficar abaixo
+       de zero p/ baixo). Antes só a cura tinha segurar — o dano era só
+       clique de 1 em 1 — e a escalada da cura morria porque cada cura
+       recriava o botão sob o dedo e o toque era cancelado. Agora renderPv
+       atualiza no lugar e o estado do segurar vive fora do botão, com o
+       fim ouvido na janela (soltar fora do botão também encerra). */
+    var hpHold = { active:false, held:false, step:0, dir:0, kind:'hp', timer:null, escTimer:null, pointerId:null };
+    function hpHoldClear(){
+      if(hpHold.timer){ clearTimeout(hpHold.timer); hpHold.timer = null; }
+      if(hpHold.escTimer){ clearInterval(hpHold.escTimer); hpHold.escTimer = null; }
+    }
+    /* Rótulo do botão acompanha a escalada enquanto segura: parado
+       "+1 cura"/"-1 dano" (temporário: "+1"/"-1"); segurando "+10",
+       "+20", "+30"... (ou "-10", "-20"...) a cada passo aplicado; ao
+       soltar — ou ao bater no PV máximo/piso/zero do temporário — volta
+       para o rótulo parado. renderPv atualiza a área no lugar, sem
+       recriar os botões, então o rótulo trocado aqui permanece sob o
+       dedo/mouse. */
+    function hpHoldLabel(){
+      var heal = document.getElementById('btnHeal');
+      var dmg = document.getElementById('btnDmg');
+      var tempUp = document.getElementById('btnTempUp');
+      var tempDown = document.getElementById('btnTempDown');
+      var holding = hpHold.active && hpHold.held && hpHold.step > 0;
+      var holdHp = holding && hpHold.kind === 'hp';
+      var holdTemp = holding && hpHold.kind === 'temp';
+      if(heal){
+        heal.textContent = (holdHp && hpHold.dir > 0) ? '+' + (10 * hpHold.step) : '+1 cura';
+        heal.setAttribute('aria-label', (holdHp && hpHold.dir > 0)
+          ? 'Curando +' + (10 * hpHold.step) + ' pontos de vida'
+          : 'Curar 1 ponto de vida (segure para curar de 10 em 10)');
+      }
+      if(dmg){
+        dmg.textContent = (holdHp && hpHold.dir < 0) ? '-' + (10 * hpHold.step) : '-1 dano';
+        dmg.setAttribute('aria-label', (holdHp && hpHold.dir < 0)
+          ? 'Causando -' + (10 * hpHold.step) + ' pontos de vida'
+          : 'Causar 1 de dano (segure para causar de 10 em 10)');
+      }
+      if(tempUp){
+        tempUp.textContent = (holdTemp && hpHold.dir > 0) ? '+' + (10 * hpHold.step) : '+1';
+        tempUp.setAttribute('aria-label', (holdTemp && hpHold.dir > 0)
+          ? 'Adicionando +' + (10 * hpHold.step) + ' pontos de vida temporários'
+          : 'Adicionar 1 ponto de vida temporário (segure para adicionar de 10 em 10)');
+      }
+      if(tempDown){
+        tempDown.textContent = (holdTemp && hpHold.dir < 0) ? '-' + (10 * hpHold.step) : '-1';
+        tempDown.setAttribute('aria-label', (holdTemp && hpHold.dir < 0)
+          ? 'Tirando -' + (10 * hpHold.step) + ' pontos de vida temporários'
+          : 'Tirar 1 ponto de vida temporário (segure para tirar de 10 em 10)');
+      }
+    }
+    function hpHoldStop(){
+      hpHoldClear();
+      hpHold.active = false; hpHold.held = false; hpHold.step = 0; hpHold.dir = 0; hpHold.kind = 'hp'; hpHold.pointerId = null;
+      hpHoldLabel();
+    }
+    function hpHoldAdd(){
+      var c = char();
+      if(!c){ hpHoldStop(); return; }
+      hpHold.step++;
+      var n = 10 * hpHold.step;
+      hpHoldLabel();
+      if(hpHold.kind === 'temp'){
+        updTemp(hpHold.dir * n); /* updTemp já trava em zero p/ baixo; p/ cima não há teto */
+        if(hpHold.dir < 0 && c.hpTemp <= 0) hpHoldStop(); /* zerou: para a escalada */
+      } else if(hpHold.dir > 0){
+        applyHeal(n);
+        if(c.hp >= c.hpMax) hpHoldStop(); /* cheio: para a escalada */
+      } else {
+        applyDamage(n);
+        if(c.hp <= -Math.floor(c.hpMax / 2)) hpHoldStop(); /* piso: para (o aviso já abriu) */
+      }
+    }
+    function hpHoldStart(e, btn, dir, kind){
+      if(e.button != null && e.button !== 0) return;
+      if(hpHold.active) return; /* segundo dedo/mouse não reinicia */
+      hpHoldClear();
+      hpHold.active = true; hpHold.held = false; hpHold.step = 0;
+      hpHold.dir = dir; hpHold.kind = kind || 'hp'; hpHold.pointerId = (e.pointerId != null ? e.pointerId : null);
+      hpHoldLabel();
+      hpHold.timer = setTimeout(function(){
+        if(!hpHold.active) return;
+        hpHold.held = true;
+        hpHoldAdd();
+        if(hpHold.active) hpHold.escTimer = setInterval(hpHoldAdd, 600);
+      }, 480);
+      function cleanup(){
+        window.removeEventListener('pointerup', wup);
+        window.removeEventListener('pointercancel', wcancel);
+      }
+      function wup(ev){
+        if(hpHold.pointerId != null && ev.pointerId != null && ev.pointerId !== hpHold.pointerId) return;
+        cleanup();
+        if(!hpHold.active) return; /* já parou no teto/piso/zero: soltar não soma 1 */
+        var wasHeld = hpHold.held, d = hpHold.dir, kind = hpHold.kind;
+        hpHoldStop();
+        if(!wasHeld){
+          /* Toque rápido = 1, só se soltou sobre o botão (com o mouse,
+             arrastar para fora e soltar cancela; no toque, a captura
+             implícita mantém o alvo no botão). */
+          var t = ev.target;
+          if(!t || t === btn || (btn.contains && btn.contains(t))){
+            if(kind === 'temp') updTemp(d);
+            else if(d > 0) applyHeal(1); else applyDamage(1);
+          }
+        }
+      }
+      function wcancel(ev){
+        if(hpHold.pointerId != null && ev.pointerId != null && ev.pointerId !== hpHold.pointerId) return;
+        cleanup();
+        hpHoldStop();
+      }
+      window.addEventListener('pointerup', wup);
+      window.addEventListener('pointercancel', wcancel);
+    }
+    window.addEventListener('blur', function(){ if(hpHold.active) hpHoldStop(); });
+    function bindHpButtons(){
+      bindExhaustion();
+      bindBackgroundHold();
+      var pair = [
+        [document.getElementById('btnDmg'), -1, 'hp'],
+        [document.getElementById('btnHeal'), 1, 'hp'],
+        [document.getElementById('btnTempDown'), -1, 'temp'],
+        [document.getElementById('btnTempUp'), 1, 'temp']
+      ];
+      pair.forEach(function(pr){
+        var btn = pr[0], dir = pr[1], kind = pr[2];
+        if(!btn) return;
+        btn.addEventListener('pointerdown', function(e){ hpHoldStart(e, btn, dir, kind); });
+        /* Clique de teclado/acessibilidade (detail 0) vale 1; o clique
+           que segue o toque/mouse já foi tratado no pointerup. */
+        btn.addEventListener('click', function(e){
+          if(e.detail !== 0) return;
+          if(kind === 'temp') updTemp(dir);
+          else if(dir > 0) applyHeal(1); else applyDamage(1);
+        });
+        btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+      });
+    }
+    function longRest(){
+      var c = char(); if(!c) return;
+      c.hp = c.hpMax; c.hpTemp = 0; c.dsS = 0; c.dsF = 0; c.resUsed = 0; c.supUsed = 0; c.pool = 0; c.raceUses = {};
+      /* Regra da exaustão: descanso longo reduz 1 nível. */
+      var exhBefore = exhLevel(c);
+      if(exhBefore > 0) c.exhaustion = exhBefore - 1;
+      sndHeal(); save(); renderFicha();
+      toast(exhBefore > 0
+        ? 'Descanso longo: PV e recursos restaurados, exaustão −1 (nível ' + c.exhaustion + ').'
+        : 'Descanso longo: PV e recursos restaurados.');
+    }
+    function toggleRes(i){ var c = char(); if(!c) return; c.resUsed = (c.resUsed === i + 1) ? i : i + 1; save(); renderFicha(); }
+    function poolAdj(d){ var c = char(); var cd = classData(c); if(!c || !cd || !cd.resource) return; var max = cd.resource.max(c.level, c.attrs); c.pool = Math.max(0, Math.min(max, (c.pool || 0) - d)); save(); renderFicha(); }
+    function toggleSup(i){ var c = char(); if(!c) return; c.supUsed = (c.supUsed === i + 1) ? i : i + 1; save(); renderFicha(); }
+    function editCD(key){
+      var c = char(); if(!c) return;
+      key = key || 'manobras';
+      var auto = cdAut

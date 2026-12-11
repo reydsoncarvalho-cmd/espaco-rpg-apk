@@ -1,0 +1,1128 @@
+& slotAllowed(it, dragPtr.slot) ? 'dragover' : 'dragbad');
+        }
+      };
+      var up = function(){
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        if(cell) cell.classList.remove('dragging');
+        clearSlots();
+        var d = dragPtr; dragPtr = null;
+        if(d && d.active){
+          suppressItemClickUntil = Date.now() + 350;
+          if(d.slot) equipItem(d.id, d.slot);
+        }
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    }
+    function pickForSlot(slot){
+      var c = char(); if(!c) return;
+      /* só itens do tipo certo p/ este slot entram na lista */
+      var free = c.items.filter(function(x){ return !x.slot && slotAllowed(x, slot); });
+      if(!free.length){ toast('Nenhum item para ' + slotName(slot) + ' na grade.'); return; }
+      var btns = free.map(function(it){
+        return '<button class="btn optbtn" data-act="equipItem" data-a1="' + esc(it.id) + '" data-a2="' + esc(slot) + '">' + esc(it.name) + '</button>';
+      }).join('');
+      openModal('<h2>Equipar em: ' + esc(slotName(slot)) + '</h2><p class="small muted">Escolha um item da grade:</p><div class="rowflex">' + btns + '</div>'
+        + '<div class="rowflex" style="margin-top:8px"><button class="btn" data-act="closeModal">Cancelar</button></div>');
+    }
+    function equipPrompt(id){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      var btns = SLOTS.map(function(s){
+        var dis = '';
+        /* slot de tipo errado fica desativado: arma só nas mãos,
+           escudo só na secundária, capacete só na cabeça... */
+        if(!slotAllowed(it, s[0])) dis = 'disabled';
+        if(it.twoHand && s[0] !== 'maoP') dis = 'disabled';
+        if(s[0] === 'maoS'){ var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0]; if(main && main.twoHand && main.id !== id) dis = 'disabled'; }
+        return '<button class="btn optbtn" ' + dis + ' data-act="equipItem" data-a1="' + esc(id) + '" data-a2="' + esc(s[0]) + '">' + s[1] + '</button>';
+      }).join('');
+      openModal('<h2>Equipar: ' + esc(it.name) + '</h2><p class="small muted">' + esc(slotHint(it)) + ' Escolha onde equipar:</p><div class="rowflex">' + btns + '</div>'
+        + (it.slot ? '<div class="rowflex" style="margin-top:8px"><button class="btn danger" data-act="unequip" data-a1="' + esc(id) + '">Desequipar</button></div>' : '')
+        + '<div class="rowflex" style="margin-top:8px"><button class="btn" data-act="closeModal">Cancelar</button></div>');
+    }
+    function equipItem(id, slot){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      /* cada slot só aceita o tipo certo, independente das
+         propriedades: arma (leve, acuidade etc.) não vai p/ pé,
+         cabeça, torso nem pescoço/amuleto; slot errado não equipa
+         e avisa curto onde o item vai */
+      if(!slotAllowed(it, slot)){ toast(slotHint(it)); return; }
+      if(slot === 'maoS' && !it.twoHand){
+        var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0];
+        if(main && main.twoHand && main.id !== id){ toast('A mão principal segura uma arma de duas mãos.'); return; }
+      }
+      if(it.twoHand){
+        /* ocupa as duas mãos: quem estava nelas volta p/ a grade */
+        c.items.forEach(function(x){ if((x.slot === 'maoP' || x.slot === 'maoS') && x.id !== id) x.slot = null; });
+        slot = 'maoP';
+      } else {
+        c.items.forEach(function(x){ if(x.slot === slot && x.id !== id) x.slot = null; });
+      }
+      it.slot = slot;
+      figJustEquipped = id; /* entra animado na figura; pose transiciona no motor */
+      save(); closeModal(); renderInv();
+      toast(it.name + ' equipado em ' + (it.twoHand ? 'duas mãos' : slotName(slot)) + '.');
+    }
+    function unequip(id){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it || !it.slot) return;
+      if(figUnequipping === id) return;
+      closeModal();
+      var commit = function(){
+        figUnequipping = null;
+        it.slot = null;
+        save(); renderInv();
+      };
+      var els = document.querySelectorAll('.fig-root [data-fig-item="' + id + '"]');
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(els.length && !reduced){
+        figUnequipping = id;
+        for(var i = 0; i < els.length; i++) els[i].classList.add('fig-out');
+        setTimeout(commit, 340);
+      } else commit();
+    }
+    function slotInfo(slot){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.slot === slot; })[0];
+      if(slot === 'maoS' && !it){
+        var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0];
+        if(main && main.twoHand) it = main;
+      }
+      if(!it){ pickForSlot(slot); return; }
+      openModal('<div class="item-head"><span class="item-art">' + itemArt(it) + '</span><div><h2>' + esc(it.name) + '</h2>'
+        + '<p class="small muted" style="margin:0">Equipado em: ' + esc(slotName(it.slot)) + (it.twoHand ? ' (duas mãos)' : '') + ' · ' + esc(it.cat || 'Outro') + ' · ' + fmtKg(it.weight || 0) + ' kg</p></div></div>'
+        + itemPropsHtml(it)
+        + itemDescHtml(it)
+        + '<div class="rowflex"><button class="btn" data-act="editItem" data-a1="' + esc(it.id) + '">Editar</button><button class="btn danger" data-act="unequip" data-a1="' + esc(it.id) + '">Desequipar</button><button class="btn" data-act="closeModal">Fechar</button></div>');
+    }
+    function buyItem(kind, idx){
+      var c = char();
+      if(!c){ toast('Crie um personagem na aba Ficha antes de comprar.'); return; }
+      var name, price, coin, weight, cat, two = false;
+      if(kind === 'arma'){ var w = WEAPONS[idx]; name = w[0]; price = +w[1]; coin = w[2]; weight = w[4]; cat = 'Arma'; two = !!w[6]; }
+      else if(kind === 'armadura'){ var a = ARMORS[idx]; name = a[0]; price = +a[1]; coin = a[2]; weight = a[6]; cat = name === 'Escudo' ? 'Escudo' : 'Armadura'; }
+      else { var g = GEAR[idx]; name = g[0]; price = +g[1]; coin = g[2]; weight = g[3]; cat = classifyItem(name).cat; }
+      var props = Object.assign({}, guessProps(name, cat), tableProps(name, cat));
+      var desc = genItemDesc(name, cat, props);
+      if((c.coins[coin] || 0) < price){ toast(coin.toUpperCase() + ' insuficiente: custa ' + price + ' ' + coin + ' e a bolsa tem ' + (c.coins[coin] || 0) + ' ' + coin + '.'); return; }
+      if(totalWeight(c) + weight > carryLimit(c)){ toast('Muito peso: ' + name + ' passaria do limite de ' + fmtN(carryLimit(c)) + ' kg.'); return; }
+      c.coins[coin] -= price;
+      var existing = c.items.filter(function(x){ return x.name === name && !x.slot; })[0];
+      if(existing){ existing.qty = (existing.qty || 1) + 1;
+        if(!existing.props || !Object.keys(existing.props).length) existing.props = props;
+        if(!existing.desc) existing.desc = desc; }
+      else c.items.push({ id: uid(), name: name, cat: cat, qty: 1, weight: weight, desc: desc, props: props, twoHand: two, slot: null });
+      save(); sndCoin(); renderInv(); renderTables();
+      toast('Comprou ' + name + ' por ' + price + ' ' + coin + '. Está no inventário.');
+    }
+
+    /* ================= MAGIAS ================= */
+    var CLASS_LIST = ['Bardo','Bruxo','Clérigo','Druida','Feiticeiro','Mago','Paladino','Patrulheiro'];
+    var TYPE_LIST = ['Dano','Buff','Cura','Controle','Utilidade'];
+    var spellQuery = '', spellFClass = 'all', spellFLevel = 'all', spellFSchool = 'all', spellFType = 'all';
+    /* Grimório: folha atual, seções de nível minimizadas na folha 2
+       (truques e 1º nível abrem expandidos) e magia em edição na 3. */
+    var grimPage = 1, editingCustom = null;
+    var grimCollapsed = { 2:true, 3:true, 4:true, 5:true, 6:true, 7:true, 8:true, 9:true };
+
+    function allSpells(){ return SPELLS.concat(state.customSpells); }
+    function spellMeta(s){
+      var parts = String(s[3] || '').split('·').map(function(x){ return x.trim(); });
+      var time = parts[0] || '1 ação';
+      var range = parts.length > 1 ? parts.slice(1).join(' · ') : '';
+      range = range.replace(/(\d+(?:,\d+)?) m(?![a-záéíóú])/g, '$1 metros');
+      return {
+        type: s[6] || 'Utilidade',
+        effect: s[5] || shortEffect(s[4]),
+        time: time, range: range,
+        comps: s[8] || '', duration: s[9] || '', save: s[10] || '',
+        classes: s[7] || '', flags: s[11] || '', area: s[12] || ''
+      };
+    }
+    function shortEffect(desc){
+      var d = String(desc || '');
+      var cut = d.split(/[.;]/)[0];
+      if(cut.length > 68) cut = cut.slice(0, 68).replace(/\s+\S*$/, '') + '…';
+      return cut;
+    }
+    function starSVG(on){
+      return '<svg viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.5l-5.1 2.8L8 13.6 3.7 9.6l5.8-.7z"/></svg>';
+    }
+    function wandSVG(){
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20 17 9"/><path d="M15 4l.7 1.8 1.8.7-1.8.7L15 9l-.7-1.8L12.5 6.5l1.8-.7z"/><path d="M19.5 11l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>';
+    }
+
+    /* ----- espaços de magia (por personagem; sem personagem, ficam no aparelho) ----- */
+    function slotsOwner(){ return char() || state; }
+    function slotsOf(o){
+      if(!o.slotsMax) o.slotsMax = [0,0,0,0,0,0,0,0,0,0];
+      if(!o.slotsUsed) o.slotsUsed = [0,0,0,0,0,0,0,0,0,0];
+      return o;
+    }
+    function slotsTotal(o){ return slotsOf(o).slotsMax.reduce(function(a,b){ return a + (+b || 0); }, 0); }
+    /* ----- espaços de magia: X = gasto, O = restante (por personagem;
+       sem personagem, ficam no aparelho) ----- */
+    function renderSlots(){
+      var o = slotsOf(slotsOwner());
+      var box = document.getElementById('slotsBody');
+      if(!slotsTotal(o)){
+        box.innerHTML = '<p class="slots-none">Nenhum espaço definido ainda. Toque em <strong>Ajustar espaços</strong> e coloque os espaços da sua classe e nível — sem eles, só truques podem ser preparados e conjurados.</p>';
+        return;
+      }
+      var html = '';
+      for(var lv = 1; lv <= 9; lv++){
+        var max = +o.slotsMax[lv] || 0; if(!max) continue;
+        var used = Math.min(+o.slotsUsed[lv] || 0, max);
+        var xos = '';
+        for(var i = 0; i < max; i++){
+          var gasto = i < used;
+          xos += '<button class="slot-xo ' + (gasto ? 'used' : 'open') + '" data-act="toggleSlot" data-n1="' + lv + '" data-n2="' + i + '" aria-label="Espaço de ' + lv + 'º nível ' + (i + 1) + (gasto ? ' (gasto — toque para recuperar)' : ' (restante — toque para gastar)') + '">' + (gasto ? 'X' : 'O') + '</button>';
+        }
+        html += '<div class="slot-row"><span class="sl-lab">Nível ' + lv + ':</span><span class="slot-xos">' + xos + '</span>'
+          + '<span class="sl-count">' + (max - used) + ' de ' + max + ' restantes</span></div>';
+      }
+      box.innerHTML = html;
+    }
+    function toggleSlot(lv, idx){
+      var o = slotsOf(slotsOwner());
+      var used = +o.slotsUsed[lv] || 0;
+      o.slotsUsed[lv] = (idx < used) ? idx : idx + 1;
+      save(); renderSlots();
+    }
+    function openSlotsAdjust(){
+      var o = slotsOf(slotsOwner());
+      var rows = '';
+      for(var lv = 1; lv <= 9; lv++){
+        rows += '<div class="grid2" style="align-items:center; margin-bottom:8px"><label class="flabel" style="margin:0" for="slMax' + lv + '">Espaços de ' + lv + 'º nível</label>'
+          + '<input type="number" inputmode="numeric" id="slMax' + lv + '" min="0" max="9" step="1" value="' + (+o.slotsMax[lv] || 0) + '" /></div>';
+      }
+      openModal('<div class="sd-head"><h2>Ajustar espaços de magia</h2><button class="sd-x" data-act="closeModal" aria-label="Fechar">✕</button></div>'
+        + '<p class="sd-sub">Coloque quantos espaços de cada nível a sua classe e nível dão (tabela de conjuração da classe). Na folha do grimório, <strong>X</strong> é espaço gasto e <strong>O</strong> é espaço restante — toque para gastar ou recuperar.</p>'
+        + rows
+        + '<button class="sd-cast" data-act="saveSlots">Salvar espaços</button>');
+    }
+    function saveSlots(){
+      var o = slotsOf(slotsOwner());
+      for(var lv = 1; lv <= 9; lv++){
+        var v = parseInt(document.getElementById('slMax' + lv).value, 10);
+        o.slotsMax[lv] = isNaN(v) ? 0 : Math.max(0, Math.min(9, v));
+        o.slotsUsed[lv] = Math.min(+o.slotsUsed[lv] || 0, o.slotsMax[lv]);
+      }
+      /* renderSpells (não só renderSlots): ganhar espaços libera o
+         preparar das conhecidas na hora, sem recarregar a folha */
+      save(); closeModal(); renderSpells(); toast('Espaços de magia atualizados.');
+    }
+    /* Nome próprio: chamar de longRest sobrescrevia o descanso da Ficha
+       (PV/recursos/exaustão) e o botão de lá chamava esta aqui. */
+    function slotsLongRest(){
+      var o = slotsOf(slotsOwner());
+      if(!slotsTotal(o)){ toast('Nenhum espaço definido ainda — ajuste os espaços primeiro.'); return; }
+      o.slotsUsed = [0,0,0,0,0,0,0,0,0,0];
+      save(); renderSlots(); sndHeal(); toast('Descanso longo concluído: todos os espaços restaurados.');
+    }
+    document.getElementById('slotsAdjust').addEventListener('click', openSlotsAdjust);
+    document.getElementById('slotsRest').addEventListener('click', slotsLongRest);
+
+    /* ----- conhecidas x preparadas (listas separadas por personagem).
+       Ficha antiga tinha uma lista só (conhecidas/preparadas juntas):
+       na primeira abertura do grimório ela vira as duas, sem perder
+       nenhuma magia — depois dá para despreparar sem esquecer. ----- */
+    function ensureSpellLists(c){
+      if(!c) return null;
+      if(!Array.isArray(c.spells)) c.spells = [];
+      if(!Array.isArray(c.preparedSpells)) c.preparedSpells = c.spells.slice();
+      c.preparedSpells.forEach(function(n){ if(c.spells.indexOf(n) < 0) c.spells.push(n); });
+      return c;
+    }
+    function unionNames(manual, extra){
+      var out = manual.slice();
+      extra.forEach(function(n){ if(out.indexOf(n) < 0) out.push(n); });
+      return out;
+    }
+    function autoNames(c, onlyAlways){
+      var auto = autoSpellsFor(c), out = [];
+      for(var name in auto) if(!onlyAlways || auto[name].always) out.push(name);
+      return out;
+    }
+    function knownNames(){
+      var c = ensureSpellLists(char());
+      return c ? unionNames(c.spells, autoNames(c, false)) : [];
+    }
+    function preparedNames(){
+      var c = ensureSpellLists(char());
+      return c ? unionNames(c.preparedSpells, autoNames(c, true)) : [];
+    }
+    function isKnownName(name){ return knownNames().indexOf(name) >= 0; }
+    function isPreparedName(name){ return preparedNames().indexOf(name) >= 0; }
+    function setCircleTerrain(val){
+      var c = char(); if(!c) return;
+      c.circleTerrain = CIRCLE_TERRAINS.indexOf(val) >= 0 ? val : '';
+      save(); renderSpells();
+      if(c.circleTerrain) toast('Terreno do círculo: ' + c.circleTerrain + ' — as magias do círculo entram sozinhas no grimório.');
+    }
+    function toggleKnown(name){
+      var c = ensureSpellLists(char());
+      if(!c){ toast('Crie um personagem na aba Ficha para aprender magias.'); return; }
+      var auto = autoSpellInfo(c, name);
+      if(auto){
+        toast(name + ' já vem automática de ' + auto.originText + ' — não precisa aprender, e ela sai sozinha se a origem mudar.');
+        return;
+      }
+      if(c.spells.indexOf(name) >= 0){
+        c.spells = c.spells.filter(function(x){ return x !== name; });
+        c.preparedSpells = c.preparedSpells.filter(function(x){ return x !== name; });
+        toast('Esqueceu a magia: ' + name);
+      } else {
+        c.spells.push(name);
+        toast('Magia aprendida: ' + name);
+      }
+      save(); renderSpells();
+    }
+    /* Preparar exige espaço correspondente ao nível da magia: truque
+       é livre; magia de nível N só prepara se o personagem tiver
+       espaço de N ou maior (o mesmo espaço que conjuraria ela).
+       Vale o total de espaços, não os restantes — espaço gasto hoje
+       não impede preparar. Sem espaço, a magia fica só conhecida e
+       o preparar bloqueia com aviso, sem mover nada; ganhar espaços
+       depois libera. Despreparar é sempre livre. */
+    function hasSlotForLevel(spellLv){
+      if(spellLv <= 0) return true;
+      var o = slotsOf(slotsOwner());
+      for(var lv = spellLv; lv <= 9; lv++) if((+o.slotsMax[lv] || 0) > 0) return true;
+      return false;
+    }
+    function canPrepareSpell(s){ return !!s && hasSlotForLevel(s[1]); }
+    function prepareBlockMsg(s){
+      return slotsTotal(slotsOf(slotsOwner()))
+        ? 'Sem espaço de ' + s[1] + 'º nível ou maior: ' + s[0] + ' não pode ser preparada e continua só conhecida. Ao ganhar espaços desse nível, o preparar libera.'
+        : 'Nenhum espaço de magia definido: ' + s[0] + ' precisa de um espaço de ' + s[1] + 'º nível ou maior para ser preparada. Ajuste os espaços na folha 1.';
+    }
+    function togglePrepared(name){
+      var c = ensureSpellLists(char());
+      if(!c){ toast('Crie um personagem na aba Ficha para preparar magias.'); return; }
+      var auto = autoSpellInfo(c, name);
+      if(auto && auto.always){
+        toast(name + ' está sempre preparada (' + auto.originText + ') — não precisa preparar nem dá para despreparar.');
+        return;
+      }
+      if(c.preparedSpells.indexOf(name) >= 0){
+        c.preparedSpells = c.preparedSpells.filter(function(x){ return x !== name; });
+        toast('Despreparou: ' + name);
+      } else {
+        var sp = findSpell(name);
+        if(sp && !canPrepareSpell(sp)){ toast(prepareBlockMsg(sp)); return; }
+        var learnedNow = c.spells.indexOf(name) < 0;
+        if(learnedNow) c.spells.push(name);
+        c.preparedSpells.push(name);
+        toast(learnedNow ? 'Aprendida e preparada: ' + name : 'Magia preparada: ' + name);
+      }
+      save(); renderSpells();
+    }
+    function learnSpell(name){ toggleKnown(name); }
+    function forgetSpell(name){ toggleKnown(name); }
+
+    /* ----- virar a folha do grimório ----- */
+    function grimGo(page){
+      page = Math.max(1, Math.min(3, page || 1));
+      var book = document.getElementById('grimBook');
+      if(!book) return;
+      var dir = page > grimPage ? 'next' : (page < grimPage ? 'prev' : '');
+      grimPage = page;
+      for(var i = 1; i <= 3; i++)
+        document.getElementById('grimPage' + i).classList.toggle('on', i === page);
+      var tabs = document.querySelectorAll('.grim-tabs button');
+      for(var t = 0; t < tabs.length; t++){
+        var on = +tabs[t].getAttribute('data-n1') === page;
+        tabs[t].classList.toggle('on', on);
+        if(on) tabs[t].setAttribute('aria-current', 'page'); else tabs[t].removeAttribute('aria-current');
+      }
+      document.getElementById('grimPrev').disabled = page <= 1;
+      document.getElementById('grimNext').disabled = page >= 3;
+      if(dir){
+        try{ noiseBurst(.14, .07); }catch(e){}
+        book.classList.remove('flip-next', 'flip-prev');
+        void book.offsetWidth; /* reinicia a animação de virar folha */
+        book.classList.add('flip-' + dir);
+        clearTimeout(grimGo._t);
+        grimGo._t = setTimeout(function(){ book.classList.remove('flip-next', 'flip-prev'); }, 560);
+        var cover = book.parentNode;
+        var top = cover.getBoundingClientRect().top + window.scrollY - 8;
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
+
+    /* ----- folha 1: preparadas e conhecidas por nível ----- */
+    function spellLvLabel(lv){ return lv === 0 ? 'Truques' : 'Nível ' + lv; }
+    function spellsByNames(names){
+      var out = [];
+      names.forEach(function(n){ var s = findSpell(n); if(s) out.push(s); });
+      out.sort(function(a, b){ return a[1] - b[1] || a[0].localeCompare(b[0], 'pt-BR'); });
+      return out;
+    }
+    function grimGroupHTML(names, mode){
+      var list = spellsByNames(names);
+      if(!list.length) return '';
+      var html = '', lastLv = -1;
+      list.forEach(function(s){
+        if(s[1] !== lastLv){
+          if(lastLv !== -1) html += '</span></div>';
+          html += '<div class="grim-lvrow"><span class="grim-lvlab">' + spellLvLabel(s[1]) + ':</span><span class="grim-chips">';
+          lastLv = s[1];
+        }
+        var nm = esc(s[0]).replace(/'/g, '&#39;');
+        var prep = isPreparedName(s[0]);
+        var auto = autoSpellInfo(char(), s[0]);
+        /* Sem espaço do nível, o + vira ⊘ bloqueado: tocar só avisa
+           (togglePrepared barra sem mover a magia de faixa). */
+        var blocked = !prep && !canPrepareSpell(s);
+        var act = (auto && auto.always)
+          ? '<span class="gc-act auto" role="img" aria-label="Sempre preparada — ' + esc(auto.originText) + '" title="Sempre preparada · ' + esc(auto.originText) + '">✦</span>'
+          : mode === 'prep'
+          ? '<button class="gc-act" data-act="togglePreparedStop" data-a1="' + esc(nm) + '" aria-label="Despreparar ' + esc(s[0]) + '" title="Despreparar">✕</button>'
+          : blocked
+            ? '<button class="gc-act blocked" data-act="togglePreparedStop" data-a1="' + esc(nm) + '" aria-disabled="true" aria-label="Preparar ' + esc(s[0]) + ' (bloqueado: sem espaço de ' + s[1] + 'º nível ou maior)" title="Sem espaço de ' + s[1] + 'º nível ou maior — não pode preparar">⊘</button>'
+            : '<button class="gc-act' + (prep ? ' on' : '') + '" data-act="togglePreparedStop" data-a1="' + esc(nm) + '" aria-label="' + (prep ? 'Despreparar ' : 'Preparar ') + esc(s[0]) + '" title="' + (prep ? 'Preparada — toque para despreparar' : 'Preparar') + '">' + (prep ? '✓' : '+') + '</button>';
+        html += '<span class="grim-chip' + (prep ? ' prep' : '') + '">'
+          + '<button class="gc-name" data-act="openSpell" data-a1="' + esc(nm) + '" data-n2="1"'
+          + (auto ? ' title="Automática · ' + esc(auto.originText) + '"' : '') + '>' + esc(s[0])
+          + (auto ? '<span class="gc-origin">' + esc(auto.shorts.join(' · ')) + '</span>' : '')
+          + '</button>' + act + '</span>';
+      });
+      html += '</span></div>';
+      return html;
+    }
+    function grimStatsHTML(c){
+      if(!c) return '';
+      var html = '';
+      var ab = spellcastingAbility(c);
+      if(ab){
+        var formula = '8 + prof. ' + fmtMod(profBonus(c.level)) + ' + ' + ATTR_NAMES[ab.attr] + ' ' + fmtMod(mod(c.attrs[ab.attr] || 10));
+        html += '<span class="grim-stat"><span class="gs-lab">CD de magias<small>' + esc(formula) + ' · ' + esc(ab.source) + '</small></span>'
+          + '<button class="gs-val" data-act="editCD" data-a1="magias" title="Toque para editar o CD" aria-label="CD de magias ' + cdValue(c, 'magias') + ', toque para editar">' + cdValue(c, 'magias') + '</button></span>'
+          + '<span class="grim-stat"><span class="gs-lab">Ataque com magia<small>proficiência ' + fmtMod(profBonus(c.level)) + ' + mod. de ' + ATTR_NAMES[ab.attr] + ' ' + fmtMod(mod(c.attrs[ab.attr] || 10)) + '</small></span>'
+          + '<button class="gs-val" data-act="editCD" data-a1="ataque" title="Toque para editar o bônus de ataque com magia" aria-label="Bônus de ataque com magia ' + fmtMod(cdValue(c, 'ataque')) + ', toque para editar">' + fmtMod(cdValue(c, 'ataque')) + '</button></span>';
+      } else {
+        html += '<p class="grim-stat-note">CD de magias e bônus de ataque aparecem aqui quando a classe, o caminho ou a raça conceder conjuração.</p>';
+      }
+      if(c.cls === 'Druida' && c.archetype === 'Círculo da Terra'){
+        html += '<span class="grim-terrain"><label for="grimTerrain">Terreno do círculo</label>'
+          + '<select id="grimTerrain" data-act="change:setCircleTerrain" aria-label="Terreno do Círculo da Terra">'
+          + '<option value="">— Escolha o terreno —</option>'
+          + CIRCLE_TERRAINS.map(function(t){
+              return '<option value="' + esc(t) + '"' + (c.circleTerrain === t ? ' selected' : '') + '>' + esc(t) + '</option>';
+            }).join('')
+          + '</select><span class="gt-hint">'
+          + (c.circleTerrain
+              ? 'Magias do círculo de ' + esc(c.circleTerrain) + ' entram sozinhas, sempre preparadas.'
+              : 'Escolha o terreno para as magias do círculo entrarem sozinhas no grimório.')
+          + '</span></span>';
+      }
+      return html;
+    }
+    function renderGrimPage1(){
+      var c = ensureSpellLists(char());
+      var head = document.getElementById('grimChar');
+      if(c){
+        head.textContent = 'Grimório de ' + (c.name || 'personagem sem nome')
+          + (c.cls ? ' · ' + c.cls + ' nível ' + c.level : '')
+          + (c.archetype ? ' · ' + c.archetype : '');
+      } else head.textContent = 'Sem personagem — crie um na aba Ficha para guardar magias aqui.';
+      document.getElementById('grimStats').innerHTML = grimStatsHTML(c);
+      /* Preparar MOVE a magia: a faixa de baixo (Conhecidas) mostra só
+         as conhecidas ainda não preparadas — preparada aparece só na
+         faixa de cima, e despreparar devolve para baixo. Por baixo,
+         a preparada continua conhecida (folha 2 segue "✓ Conhecida");
+         é só a exibição da folha 1 que separa as duas faixas, com as
+         contagens acompanhando o movimento. */
+      var prep = c ? preparedNames() : [], knownAll = c ? knownNames() : [];
+      var known = knownAll.filter(function(n){ return prep.indexOf(n) < 0; });
+      document.getElementById('grimPrepCount').textContent = prep.length ? '(' + prep.length + ')' : '';
+      document.getElementById('grimKnownCount').textContent = known.length ? '(' + known.length + ')' : '';
+      document.getElementById('grimPrepared').innerHTML = prep.length
+        ? grimGroupHTML(prep, 'prep')
+        : '<p class="grim-empty">Nenhuma magia preparada.</p>';
+      document.getElementById('grimKnown').innerHTML = known.length
+        ? grimGroupHTML(known, 'known')
+        : (knownAll.length
+          ? '<p class="grim-empty">Nenhuma magia conhecida sem preparar.</p>'
+          : '<p class="grim-empty">Nenhuma magia conhecida ainda.</p>'
+            + (c
+              ? '<button class="grim-btn solid" data-act="grimGo" data-n1="2">Aprender magias →</button>'
+              : '<button class="grim-btn solid" data-act="goTab" data-a1="ficha">Ir para a Ficha</button>'));
+    }
+
+    /* ----- folha 2: aprender (busca, filtros, seções minimizáveis) ----- */
+    function fillSpellFilters(){
+      var fc = document.getElementById('spFClass');
+      if(fc.options.length <= 1) CLASS_LIST.forEach(function(cl){ var op = document.createElement('option'); op.value = cl; op.textContent = cl; fc.appendChild(op); });
+      var fs = document.getElementById('spFSchool');
+      var schools = [];
+      allSpells().forEach(function(s){ if(schools.indexOf(s[2]) < 0) schools.push(s[2]); });
+      schools.sort(function(a,b){ return a.localeCompare(b, 'pt-BR'); });
+      if(fs.getAttribute('data-built') !== schools.join('|')){
+        var cur = fs.value;
+        fs.innerHTML = '<option value="all">Todas</option>';
+        schools.forEach(function(sc){ var op = document.createElement('option'); op.value = sc; op.textContent = sc; fs.appendChild(op); });
+        fs.setAttribute('data-built', schools.join('|'));
+        fs.value = (cur && schools.indexOf(cur) >= 0) ? cur : 'all';
+        spellFSchool = fs.value;
+      }
+      var ft = document.getElementById('spFType');
+      if(ft.options.length <= 1) TYPE_LIST.forEach(function(t){ var op = document.createElement('option'); op.value = t; op.textContent = t; ft.appendChild(op); });
+    }
+    /* Linha das folhas 2 (aprender) e 3 (personalizadas): aqui só
+       aprender/conhecer — preparar/despreparar é só na folha 1, então
+       esta linha não tem botão Preparar. fromPage diz à janela de
+       descrição de qual folha ela foi aberta. */
+    function spellRowHTML(s, fromPage){
+      var m = spellMeta(s);
+      var known = isKnownName(s[0]);
+      var auto = autoSpellInfo(char(), s[0]);
+      var nm = esc(s[0]).replace(/'/g, '&#39;');
+      var custom = state.customSpells.indexOf(s) >= 0;
+      return '<div class="sp-row">'
+        + '<button class="sp-main" data-act="openSpell" data-a1="' + esc(nm) + '" data-n2="' + (fromPage || 2) + '" aria-label="Ler a descrição de ' + esc(s[0]) + '">'
+        + '<span class="sp-name">' + esc(s[0])
+        + '<span class="sp-badge t-' + m.type.toLowerCase() + '">' + esc(m.type) + '</span>'
+        + (custom ? '<span class="sp-badge t-utilidade">Personalizada</span>' : '')
+        + (auto ? '<span class="sp-badge t-origem">✦ ' + esc(auto.originText) + '</span>' : '')
+        + '</span>'
+        + '<span class="sp-line">' + esc(s[2]) + ' · ' + esc(m.time) + (m.range ? ' · ' + esc(m.range) : '') + (m.effect ? ' · ' + esc(m.effect) : '') + '</span>'
+        + '</button>'
+        + '<span class="sp-acts">'
+        + (auto
+          ? '<span class="sp-actbtn auto" role="img" aria-label="' + esc(s[0]) + ' automática — ' + esc(auto.originText) + '" title="Automática · ' + esc(auto.originText) + '">✦ Automática</span>'
+          : '<button class="sp-actbtn' + (known ? ' on' : '') + '" data-act="toggleKnownStop" data-a1="' + esc(nm) + '" aria-label="' + (known ? 'Esquecer ' : 'Aprender ') + esc(s[0]) + '">' + (known ? '✓ Conhecida' : 'Aprender') + '</button>')
+        + '</span></div>';
+    }
+    function renderLearnList(){
+      var list = allSpells().filter(function(s){
+        var m = spellMeta(s);
+        if(spellFClass !== 'all' && m.classes.split(', ').indexOf(spellFClass) < 0) return false;
+        if(spellFLevel !== 'all' && s[1] !== +spellFLevel) return false;
+        if(spellFSchool !== 'all' && s[2] !== spellFSchool) return false;
+        if(spellFType !== 'all' && m.type !== spellFType) return false;
+        if(spellQuery && normText(s[0]).indexOf(normText(spellQuery)) < 0) return false;
+        return true;
+      });
+      list.sort(function(a, b){ return a[1] - b[1] || a[0].localeCompare(b[0], 'pt-BR'); });
+      document.getElementById('spellCount').textContent =
+        list.length + (list.length === 1 ? ' magia' : ' magias')
+        + ' · ' + knownNames().length + ' conhecidas';
+      var box = document.getElementById('spellList');
+      if(!list.length){ box.innerHTML = '<p class="grim-empty">Nenhuma magia encontrada com essa busca e filtros.</p>'; return; }
+      var html = '';
+      for(var lv = 0; lv <= 9; lv++){
+        var group = list.filter(function(s){ return s[1] === lv; });
+        if(!group.length) continue;
+        var open = !grimCollapsed[lv];
+        html += '<div class="grim-lvsec">'
+          + '<button class="grim-lvhead" data-act="toggleGrimSection" data-n1="' + lv + '" aria-expanded="' + open + '">'
+          + '<span class="chev" aria-hidden="true">' + (open ? '▾' : '▸') + '</span>'
+          + (lv === 0 ? 'Truques' : 'Nível ' + lv)
+          + '<span class="lv-count">' + group.length + (group.length === 1 ? ' magia' : ' magias') + '</span></button>';
+        if(open) html += '<div class="grim-lvbody">' + group.map(function(s){ return spellRowHTML(s, 2); }).join('') + '</div>';
+        html += '</div>';
+      }
+      box.innerHTML = html;
+    }
+    function toggleGrimSection(lv){ grimCollapsed[lv] = !grimCollapsed[lv]; renderLearnList(); }
+    function grimExpandAll(){ grimCollapsed = {}; renderLearnList(); }
+    function grimCollapseAll(){
+      grimCollapsed = {};
+      for(var lv = 0; lv <= 9; lv++) grimCollapsed[lv] = true;
+      renderLearnList();
+    }
+    function clearSpellFilters(){
+      spellQuery = ''; spellFClass = 'all'; spellFLevel = 'all'; spellFSchool = 'all'; spellFType = 'all';
+      document.getElementById('spellSearch').value = '';
+      document.getElementById('spFClass').value = 'all';
+      document.getElementById('spFLevel').value = 'all';
+      document.getElementById('spFSchool').value = 'all';
+      document.getElementById('spFType').value = 'all';
+      renderLearnList();
+    }
+    function normText(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    document.getElementById('spellSearch').addEventListener('input', function(){ spellQuery = this.value.trim(); grimCollapsed = {}; renderLearnList(); });
+    document.getElementById('spFClass').addEventListener('change', function(){ spellFClass = this.value; grimCollapsed = {}; renderLearnList(); });
+    document.getElementById('spFLevel').addEventListener('change', function(){ spellFLevel = this.value; grimCollapsed = {}; renderLearnList(); });
+    document.getElementById('spFSchool').addEventListener('change', function(){ spellFSchool = this.value; grimCollapsed = {}; renderLearnList(); });
+    document.getElementById('spFType').addEventListener('change', function(){ spellFType = this.value; grimCollapsed = {}; renderLearnList(); });
+
+    /* ----- folha 3: personalização ----- */
+    function renderCustomList(){
+      var list = state.customSpells.slice()
+        .sort(function(a, b){ return a[1] - b[1] || a[0].localeCompare(b[0], 'pt-BR'); });
+      document.getElementById('grimCustomCount').textContent = list.length ? '(' + list.length + ')' : '';
+      var box = document.getElementById('grimCustomList');
+      if(!list.length){
+        box.innerHTML = '<p class="grim-empty">Nenhuma magia personalizada ainda — escreva a primeira no formulário acima.</p>';
+        return;
+      }
+      box.innerHTML = list.map(function(s){
+        var nm = esc(s[0]).replace(/'/g, '&#39;');
+        var known = isKnownName(s[0]), prep = isPreparedName(s[0]);
+        return '<div class="grim-custom-row">' + spellRowHTML(s, 3)
+          + '<div class="grim-custom-tools">'
+          + '<button class="grim-mini" data-act="editCustomSpell" data-a1="' + esc(nm) + '">Editar magia</button>'
+          + '<button class="grim-mini danger" data-act="deleteCustomSpell" data-a1="' + esc(nm) + '">Excluir</button>'
+          + '<span class="grim-custom-state">' + spellLvLabel(s[1]) + (known ? ' · conhecida' : '') + (prep ? ' · preparada' : '') + '</span>'
+          + '</div></div>';
+      }).join('');
+    }
+    function renderSpells(){
+      fillSpellFilters();
+      renderSlots();
+      renderGrimPage1();
+      renderLearnList();
+      renderCustomList();
+    }
+
+    /* ----- detalhe da magia (janela de descrição) ----- */
+    function findSpell(name){
+      var all = allSpells();
+      for(var i = 0; i < all.length; i++) if(all[i][0] === name) return all[i];
+      for(var j = 0; j < AUTO_SPELL_DEFS.length; j++)
+        if(AUTO_SPELL_DEFS[j][0] === name) return AUTO_SPELL_DEFS[j];
+      return null;
+    }
+    /* Conjurar exige espaço livre do nível da magia OU MAIOR (nível
+       superior pode, abaixo nunca). Aprender é livre p/ qualquer
+       nível; preparar também exige espaço do nível ou maior (ver
+       canPrepareSpell). Truque não gasta espaço.
+       Sem espaço correspondente, o botão fica bloqueado com aviso
+       na própria janela; havendo mais de um nível livre, o jogador
+       escolhe qual espaço gastar (nunca gasta outro por engano). */
+    function freeSlotLevels(spellLv){
+      var o = slotsOf(slotsOwner()), out = [];
+      for(var lv = spellLv; lv <= 9; lv++){
+        var max = +o.slotsMax[lv] || 0, used = +o.slotsUsed[lv] || 0;
+        if(max > used) out.push({ lv: lv, free: max - used });
+      }
+      return out;
+    }
+    function castAreaHTML(s){
+      var nm = esc(s[0]).replace(/'/g, '&#39;');
+      var auto = autoSpellInfo(char(), s[0]);
+      if(auto && auto.cast === 'ki'){
+        var c = char(), kiMax = c ? c.level : 0, kiLeft = Math.max(0, kiMax - (c ? (c.pool || 0) : 0));
+        if(kiLeft < 2)
+          return '<p class="sd-cast-note" role="alert">Artes Sombrias pedem 2 pontos de ki — você tem ' + kiLeft + ' de ' + kiMax + '. Recupere ki num descanso curto ou longo.</p>'
+            + '<button class="sd-cast" disabled aria-disabled="true">' + wandSVG() + 'Conjurar (2 de ki — sem ki suficiente)</button>';
+        return '<button class="sd-cast" data-act="castSpell" data-a1="' + esc(nm) + '">'
+          + wandSVG() + 'Conjurar (gasta 2 de ki · ' + kiLeft + ' de ' + kiMax + ' restantes)</button>';
+      }
+      if(auto && auto.cast === 'ritual')
+        return '<button class="sd-cast" data-act="castSpell" data-a1="' + esc(nm) + '">'
+          + wandSVG() + 'Conjurar como ritual (+10 minutos, sem gastar espaço)</button>';
+      if(s[1] === 0)
+        return '<button class="sd-cast" data-act="castSpell" data-a1="' + esc(nm) + '">'
+          + wandSVG() + 'Conjurar truque (não gasta espaço)</button>';
+      var free = freeSlotLevels(s[1]);
+      if(!free.length){
+        var msg = slotsTotal(slotsOf(slotsOwner()))
+          ? 'Sem espaço livre de ' + s[1] + 'º nível ou maior: ' + s[0] + ' não pode ser conjurada agora. Espaço de nível menor não serve — recupere espaços num descanso longo.'
+          : 'Nenhum espaço de magia definido: ' + s[0] + ' precisa de um espaço de ' + s[1] + 'º nível ou maior para ser conjurada. Ajuste os espaços na folha 1.';
+        return '<p class="sd-cast-note" role="alert">' + esc(msg) + '</p>'
+          + '<button class="sd-cast" disabled aria-disabled="true">' + wandSVG()
+          + 'Conjurar (sem espaço de ' + s[1] + 'º nível ou maior)</button>';
+      }
+      if(free.length === 1){
+        var only = free[0];
+        return '<button class="sd-cast" data-act="castSpell" data-a1="' + esc(nm) + '" data-n2="' + only.lv + '">'
+          + wandSVG() + 'Conjurar (gasta espaço de ' + only.lv + 'º nível'
+          + (only.lv > s[1] ? ' — nível superior' : '') + ')</button>';
+      }
+      return '<p class="sd-cast-lab">Conjurar gastando espaço de:</p><div class="sd-cast-opts">'
+        + free.map(function(f){
+            return '<button class="sd-cast" data-act="castSpell" data-a1="' + esc(nm) + '" data-n2="' + f.lv + '"'
+              + ' aria-label="Conjurar ' + esc(s[0]) + ' gastando espaço de ' + f.lv + 'º nível (' + f.free + (f.free === 1 ? ' livre' : ' livres') + ')">'
+              + f.lv + 'º nível · ' + f.free + (f.free === 1 ? ' livre' : ' livres') + '</button>';
+          }).join('')
+        + '</div>';
+    }
+    function refreshCastArea(s){
+      var el = document.getElementById('sdCastArea');
+      if(el && modalEl.open) el.innerHTML = castAreaHTML(s);
+    }
+    /* fromPage: folha de onde a descrição foi aberta. O botão
+       Preparar/Despreparar só aparece vindo da folha 1; nas folhas
+       2 e 3 a janela só aprende/esquece (e conjura). */
+    function openSpell(name, fromPage){
+      var s = findSpell(name); if(!s) return;
+      var page = (fromPage == null ? grimPage : +fromPage);
+      var showPrepare = page === 1;
+      var m = spellMeta(s);
+      var known = isKnownName(s[0]), prep = isPreparedName(s[0]);
+      var auto = autoSpellInfo(char(), s[0]);
+      var isCustom = state.customSpells.indexOf(s) >= 0;
+      var nm = esc(s[0]).replace(/'/g, '&#39;');
+      var sub = (s[1] === 0 ? 'Truque de ' + s[2].toLowerCase() : 'Magia de ' + s[1] + 'º nível de ' + s[2].toLowerCase())
+        + (isCustom ? ' · Personalizada' : (auto && AUTO_SPELL_DEFS.indexOf(s) >= 0 ? '' : ' · SRD'))
+        + (auto ? ' · ✦ Automática' : '')
+        + (prep ? ' · Preparada' : (known ? ' · Conhecida' : ''));
+      var rows = '';
+      if(auto) rows += '<div class="sd-r"><span class="sd-k">Origem</span><span class="sd-v">✦ ' + esc(auto.originText)
+        + (auto.always ? ' — sempre preparada' : ' — já conhecida') + '</span></div>'
+        + auto.notes.map(function(n){
+            return '<div class="sd-r"><span class="sd-k"></span><span class="sd-v">' + esc(n) + '</span></div>';
+          }).join('');
+      rows += '<div class="sd-r"><span class="sd-k">Tempo de conjuração</span><span class="sd-v">' + esc(m.time) + '</span></div>';
+      if(m.range) rows += '<div class="sd-r"><span class="sd-k">Alcance</span><span class="sd-v">' + esc(m.range) + '</span></div>';
+      if(m.comps) rows += '<div class="sd-r"><span class="sd-k">Componentes</span><span class="sd-v">' + esc(m.comps) + '</span></div>';
+      if(m.duration) rows += '<div class="sd-r"><span class="sd-k">Duração</span><span class="sd-v">' + esc(m.duration) + '</span></div>';
+      if(m.save) rows += '<div class="sd-r"><span class="sd-k">Teste de resistência</span><span class="sd-v">' + esc(m.save) + '</span></div>';
+      if(s[8]) rows += '<div class="sd-r"><span class="sd-k">Concentração</span><span class="sd-v">' + (m.flags.indexOf('Concentração') >= 0 ? 'Sim' : 'Não') + '</span></div>'
+        + '<div class="sd-r"><span class="sd-k">Ritual</span><span class="sd-v">' + (m.flags.indexOf('Ritual') >= 0 ? 'Sim — pode conjurar como ritual (+10 minutos, sem gastar espaço)' : 'Não') + '</span></div>';
+      if(m.area) rows += '<div class="sd-r"><span class="sd-k">Área</span><span class="sd-v">' + esc(m.area) + '</span></div>';
+      if(m.classes) rows += '<div class="sd-r"><span class="sd-k">Classes</span><span class="sd-v">' + esc(m.classes) + '</span></div>';
+      var html = '<div class="sd-head"><h2>' + esc(s[0]) + '</h2><button class="sd-x" data-act="closeModal" aria-label="Fechar">✕</button></div>'
+        + '<p class="sd-sub">' + esc(sub) + '</p>'
+        + '<div class="sd-table">' + rows + '</div>';
+      if(m.effect) html += '<div class="sd-effect e-' + m.type.toLowerCase() + '"><div class="sd-el">Efeito — ' + esc(m.type) + '</div><div class="sd-ev">' + esc(m.effect) + '</div></div>';
+      if(s[4]) html += '<p class="sd-desc">' + esc(s[4]) + '</p>';
+      html += '<div id="sdCastArea">' + castAreaHTML(s) + '</div>';
+      /* Sem espaço do nível, Preparar fica bloqueado aqui também:
+         tocar só avisa e a magia continua conhecida, sem mover. */
+      var prepBlocked = showPrepare && !prep && !!char() && !canPrepareSpell(s);
+      html += '<div class="sd-actions"' + (showPrepare ? '' : ' style="grid-template-columns:1fr"') + '>'
+        + (showPrepare
+          ? ((auto && auto.always)
+            ? '<button class="sd-known on" disabled aria-disabled="true">✦ Sempre preparada</button>'
+            : prepBlocked
+            ? '<button class="sd-known blocked" data-act="togglePreparedFromModal" data-a1="' + esc(nm) + '" data-n2="1" aria-disabled="true" aria-label="Preparar ' + esc(s[0]) + ' (bloqueado: sem espaço de ' + s[1] + 'º nível ou maior)">⊘ Preparar — sem espaço de ' + s[1] + 'º nível</button>'
+            : '<button class="sd-known' + (prep ? ' on' : '') + '" data-act="togglePreparedFromModal" data-a1="' + esc(nm) + '" data-n2="1">' + (prep ? '✓ Preparada — despreparar' : 'Preparar magia') + '</button>')
+          : '')
+        + (auto
+          ? '<button class="sd-known on" disabled aria-disabled="true">✦ Automática — ' + esc(auto.originText) + '</button>'
+          : '<button class="sd-known' + (known ? ' on' : '') + '" data-act="toggleKnownFromModal" data-a1="' + esc(nm) + '" data-n2="' + page + '">' + starSVG(!!known) + (known ? 'Conhecida — esquecer' : 'Aprender magia') + '</button>')
+        + '</div>';
+      if(isCustom) html += '<div class="sd-actions">'
+        + '<button class="sd-known" data-act="editCustomSpell" data-a1="' + esc(nm) + '">Editar magia</button>'
+        + '<button class="sd-known danger" data-act="deleteCustomSpell" data-a1="' + esc(nm) + '">Excluir personalizada</button>'
+        + '</div>';
+      openModal(html);
+    }
+    function toggleKnownFromModal(name, fromPage){ toggleKnown(name); if(char()) openSpell(name, fromPage); }
+    function togglePreparedFromModal(name, fromPage){ togglePrepared(name); if(char()) openSpell(name, fromPage); }
+    /* slotLv é o espaço escolhido na janela: gasta exatamente ele,
+       nunca substitui por outro. Abaixo do nível da magia, ou sem
+       espaço livre naquele nível, bloqueia sem gastar nada. */
+    function castSpell(name, slotLv){
+      var s = findSpell(name); if(!s) return;
+      var auto = autoSpellInfo(char(), name);
+      if(auto && auto.cast === 'ki'){
+        var c = char();
+        var kiLeft = c ? Math.max(0, c.level - (c.pool || 0)) : 0;
+        if(kiLeft < 2){ toast('Sem ki suficiente: ' + s[0] + ' pelas Artes Sombrias pede 2 pontos de ki (você tem ' + kiLeft + ').'); refreshCastArea(s); return; }
+        c.pool = (c.pool || 0) + 2;
+        save(); renderFicha(); sndClick(); refreshCastArea(s);
+        toast('Você conjurou ' + s[0] + '! (2 de ki gastos · ' + (kiLeft - 2) + ' restantes)');
+        return;
+      }
+      if(auto && auto.cast === 'ritual'){
+        sndClick();
+        toast('Você conjurou ' + s[0] + ' como ritual! (+10 minutos — nenhum espaço gasto)');
+        return;
+      }
+      if(s[1] === 0){ sndClick(); toast('Você conjurou ' + s[0] + '! (truque — nenhum espaço gasto)'); return; }
+      var lv = (slotLv == null ? s[1] : Math.floor(+slotLv));
+      if(!(lv >= s[1]) || lv > 9){
+        toast('Não dá para conjurar ' + s[0] + ' (magia de ' + s[1] + 'º nível) com espaço de nível menor. Nenhum espaço foi gasto.');
+        refreshCastArea(s);
+        return;
+      }
+      var o = slotsOf(slotsOwner());
+      var used = +o.slotsUsed[lv] || 0, max = +o.slotsMax[lv] || 0;
+      if(!slotsTotal(o)){
+        toast('Nenhum espaço definido: ' + s[0] + ' precisa de espaço de ' + s[1] + 'º nível ou maior. Ajuste os espaços na folha 1.');
+        refreshCastArea(s);
+        return;
+      }
+      if(used >= max){
+        var higher = freeSlotLevels(s[1]);
+        toast(higher.length
+          ? 'Sem espaço livre de ' + lv + 'º nível. Escolha um espaço de nível superior na janela — nenhum espaço foi gasto.'
+          : 'Sem espaço livre de ' + s[1] + 'º nível ou maior para conjurar ' + s[0] + '. Nenhum espaço foi gasto.');
+        refreshCastArea(s);
+        return;
+      }
+      o.slotsUsed[lv] = used + 1;
+      save(); renderSlots(); sndClick();
+      refreshCastArea(s);
+      toast('Você conjurou ' + s[0] + '! Espaço de ' + lv + 'º nível gasto'
+        + (lv > s[1] ? ' (nível superior ao da magia, de ' + s[1] + 'º)' : '')
+        + ' (' + (max - used - 1) + ' restando nesse nível).');
+    }
+
+    /* ----- criar / editar magia personalizada (folha 3) ----- */
+    function openCustomSpell(){
+      grimGo(3);
+      var el = document.getElementById('csName');
+      if(el) setTimeout(function(){ el.focus(); }, 350);
+    }
+    function clearCustomForm(){
+      editingCustom = null;
+      ['csName','csSchool','csClasses','csRange','csComps','csDuration','csEffect','csDesc']
+        .forEach(function(id){ document.getElementById(id).value = ''; });
+      document.getElementById('csLv').value = '0';
+      document.getElementById('csType').value = 'Dano';
+      document.getElementById('csTime').value = '';
+      document.getElementById('grimFormTitle').textContent = 'Personalizar Magia';
+      document.getElementById('csSave').textContent = 'Escrever no grimório';
+      document.getElementById('csCancel').hidden = true;
+    }
+    function cancelEditCustom(){ clearCustomForm(); toast('Edição cancelada.'); }
+    function editCustomSpell(name){
+      var s = state.customSpells.filter(function(x){ return x[0] === name; })[0];
+      if(!s) return;
+      closeModal();
+      var m = spellMeta(s);
+      editingCustom = name;
+      document.getElementById('csName').value = s[0];
+      document.getElementById('csLv').value = String(s[1]);
+      document.getElementById('csType').value = TYPE_LIST.indexOf(s[6]) >= 0 ? s[6] : 'Utilidade';
+      document.getElementById('csSchool').value = s[2] || '';
+      document.getElementById('csClasses').value = s[7] || '';
+      document.getElementById('csTime').value = m.time || '';
+      document.getElementById('csRange').value = m.range || '';
+      document.getElementById('csComps').value = s[8] || '';
+      document.getElementById('csDuration').value = s[9] || '';
+      document.getElementById('csEffect').value = s[5] || '';
+      document.getElementById('csDesc').value = s[4] || '';
+      document.getElementById('grimFormTitle').textContent = 'Editar Magia Personalizada';
+      document.getElementById('csSave').textContent = 'Salvar alterações';
+      document.getElementById('csCancel').hidden = false;
+      grimGo(3);
+      /* já estando na folha 3, grimGo não rola: leva ao formulário */
+      setTimeout(function(){
+        document.getElementById('grimFormTitle').scrollIntoView({ block: 'start' });
+      }, 60);
+    }
+    function createCustomSpell(){
+      var name = document.getElementById('csName').value.trim();
+      if(!name){ toast('Dê um nome à magia.'); document.getElementById('csName').focus(); return; }
+      var dup = allSpells().concat(AUTO_SPELL_DEFS).some(function(s){ return s[0] === name && s[0] !== editingCustom; });
+      if(dup){ toast('Já existe uma magia chamada ' + name + ' no grimório.'); return; }
+      var lv = +document.getElementById('csLv').value;
+      var school = document.getElementById('csSchool').value.trim() || 'Personalizada';
+      var time = document.getElementById('csTime').value.trim() || '1 ação';
+      var range = document.getElementById('csRange').value.trim();
+      var duration = document.getElementById('csDuration').value.trim();
+      var old = editingCustom
+        ? state.customSpells.filter(function(x){ return x[0] === editingCustom; })[0] : null;
+      var entry = [
+        name, lv, school,
+        range ? time + ' · ' + range : time,
+        document.getElementById('csDesc').value.trim(),
+        document.getElementById('csEffect').value.trim(),
+        document.getElementById('csType').value,
+        document.getElementById('csClasses').value.trim(),
+        document.getElementById('csComps').value.trim(),
+        duration,
+        old ? (old[10] || '') : '',
+        normText(duration).indexOf('concentracao') >= 0 ? 'Concentração' : (old ? (old[11] || '') : ''),
+        old ? (old[12] || '') : ''
+      ];
+      if(old){
+        state.customSpells[state.customSpells.indexOf(old)] = entry;
+        if(editingCustom !== name){
+          var rename = function(c){
+            if(!c) return;
+            ensureSpellLists(c);
+            c.spells = c.spells.map(function(x){ return x === editingCustom ? name : x; });
+            c.preparedSpells = c.preparedSpells.map(function(x){ return x === editingCustom ? name : x; });
+          };
+          state.chars.forEach(rename);
+          state.cemetery.forEach(function(e){ rename(e && e.char); });
+        }
+        save(); clearCustomForm(); renderSpells();
+        toast('Magia personalizada atualizada: ' + name);
+        return;
+      }
+      state.customSpells.push(entry);
+      var c = ensureSpellLists(char());
+      if(c && c.spells.indexOf(name) < 0) c.spells.push(name);
+      save(); clearCustomForm(); renderSpells();
+      toast('Magia escrita no grimório: ' + name + (c ? ' (já entrou nas conhecidas)' : ''));
+    }
+    function deleteCustomSpell(name){
+      state.customSpells = state.customSpells.filter(function(s){ return s[0] !== name; });
+      var forget = function(c){
+        if(!c) return;
+        ensureSpellLists(c);
+        c.spells = c.spells.filter(function(x){ return x !== name; });
+        c.preparedSpells = c.preparedSpells.filter(function(x){ return x !== name; });
+      };
+      state.chars.forEach(forget);
+      state.cemetery.forEach(function(e){ forget(e && e.char); });
+      if(editingCustom === name) clearCustomForm();
+      save(); closeModal(); renderSpells(); toast('Magia personalizada excluída: ' + name);
+    }
+
+    /* ================= ANOTAÇÕES + TABELAS =================
+       Caderno da campanha igual ao app original: busca, botão grande
+       "+ Nova anotação" e as categorias agrupadas, cada uma com
+       ícone, cor própria, "+ Adicionar" e mensagem de vazio própria.
+       Missões e promessas são marcáveis como concluídas. */
+    var NOTE_CATS = [
+      { key:'cavalo', label:'Cavalo', color:'#e3b96a', check:false,
+        icon:'<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="3"/>',
+        empty:'Nada anotado sobre o cavalo ainda. Se você tem um, anote o nome dele e onde o deixou — ele não vai se lembrar sozinho.',
+        titlePh:'Ex.: nome do cavalo', textPh:'Onde ele ficou, com quem, o que tem na sela...' },
+      { key:'primaria', label:'Missão primária', color:'#f08a2e', check:true,
+        icon:'<path d="M5 21V4"/><path d="M5 4h12l-2.6 4L17 12H5"/>',
+        empty:'Nenhuma missão primária anotada. Qual é o grande objetivo da campanha?',
+        titlePh:'Ex.: o grande objetivo da campanha', textPh:'Quem pediu, onde, o que falta fazer...' },
+      { key:'secundaria', label:'Missões secundárias', color:'#7fa8c9', check:true,
+        icon:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+        empty:'Nenhuma missão secundária anotada por enquanto.',
+        titlePh:'Ex.: resgatar o prefeito', textPh:'Quem pediu, onde, recompensa, prazo...' },
+      { key:'terciaria', label:'Missões terciárias', color:'#c9b18a', check:true,
+        icon:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/>',
+        empty:'Nenhuma missão terciária anotada por enquanto.',
+        titlePh:'Ex.: entregar a carta na taverna', textPh:'Detalhes da tarefa...' },
+      { key:'npcs', label:'NPCs', color:'#7fc25e', check:false,
+        icon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1"/><path d="M17.5 15.3c2 .6 3.4 2.2 4 4.7"/>',
+        empty:'Nenhum NPC anotado ainda. Quem vocês conheceram pelo caminho — e quem devem procurar de novo?',
+        titlePh:'Ex.: nome do NPC', textPh:'Quem é, onde mora, o que prometeu, o que deve...' },
+      { key:'recordacoes', label:'Recordações', color:'#b48ce0', check:false,
+        icon:'<path d="M12 6c-1.8-1.6-4.2-2.4-8-2.4v14c3.8 0 6.2.8 8 2.4 1.8-1.6 4.2-2.4 8-2.4v-14c-3.8 0-6.2.8-8 2.4z"/><path d="M12 6v14"/>',
+        empty:'Nenhuma recordação anotada ainda. Os momentos que valem ser lembrados ficam aqui.',
+        titlePh:'Ex.: a noite na taverna', textPh:'O que aconteceu...' },
+      { key:'promessas', label:'Promessas', color:'#e07a8b', check:true,
+        icon:'<path d="M9 17H7a5 5 0 0 1 0-10h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M8 12h8"/>',
+        empty:'Nenhuma promessa anotada ainda. O que foi prometido — por vocês ou para vocês — fica registrado aqui.',
+        titlePh:'Ex.: voltar para pagar o ferreiro', textPh:'Prometido a quem, quando, em troca de quê...' },
+      { key:'outras', label:'Outras anotações', color:'#a89a7d', check:false,
+        icon:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18"/><path d="M12.5 8H16M12.5 12H16"/>',
+        empty:'Nenhuma outra anotação por enquanto. Qualquer coisa que não couber nas categorias acima vai aqui.',
+        titlePh:'Título da anotação', textPh:'Escreva a anotação...' }
+    ];
+    function noteCat(key){
+      for(var i = 0; i < NOTE_CATS.length; i++) if(NOTE_CATS[i].key === key) return NOTE_CATS[i];
+      return NOTE_CATS[NOTE_CATS.length - 1];
+    }
+    var noteQuery = '';
+    function noteSearch(v){ noteQuery = v || ''; renderNotes(); }
+    function renderNotes(){
+      var box = document.getElementById('notesList');
+      if(!box) return;
+      var q = normText(noteQuery.trim());
+      var anyShown = false;
+      var html = NOTE_CATS.map(function(cat){
+        var notes = state.notes.filter(function(n){ return noteCat(n.cat).key === cat.key; });
+        if(q) notes = notes.filter(function(n){
+          return normText(n.title + ' ' + n.text + ' ' + cat.label).indexOf(q) >= 0;
+        });
+        if(q && !notes.length) return '';
+        anyShown = true;
+        /* pendentes primeiro, concluídas no fim da categoria */
+        notes = notes.slice().sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+        var body = notes.length ? notes.map(function(n){
+          return '<div class="note-card' + (n.done ? ' done' : '') + '" style="--cat:' + cat.color + '">'
+            + (cat.check
+              ? '<button class="note-check' + (n.done ? ' on' : '') + '" data-act="noteToggleDone" data-a1="' + esc(n.id) + '" aria-pressed="' + (n.done ? 'true' : 'false') + '" aria-label="' + (n.done ? 'Reabrir' : 'Marcar como concluída') + ': ' + esc(n.title) + '" title="' + (n.done ? 'Reabrir' : 'Marcar como concluída') + '">' + (n.done ? '✓' : '') + '</button>'
+              : '')
+            + '<div class="note-main"><div class="note-name">' + esc(n.title || 'Sem título')
+            + (n.done ? '<span class="note-done-pill">Concluída</span>' : '') + '</div>'
+            + (n.text ? '<div class="note-text">' + esc(n.text) + '</div>' : '')
+            + '</div>'
+            + '<div class="note-actions">'
+            + '<button class="btn sm" data-act="noteEdit" data-a1="' + esc(n.id) + '">Editar</button>'
+            + '<button class="btn sm danger" data-act="noteDelPrompt" data-a1="' + esc(n.id) + '">Excluir</button>'
+            + '</div></div>';
+        }).join('') : '<div class="note-empty">' + esc(cat.empty) + '</div>';
+        return '<div class="note-cat" style="--cat:' + cat.color + '">'
+          + '<div class="note-cat-head">'
+          + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + cat.icon + '</svg>'
+          + '<h2>' + esc(cat.label) + '</h2>'
+          + '<button class="note-add" data-act="noteNew" data-a1="' + cat.key + '">+ Adicionar</button>'
+          + '</div>' + body + '</div>';
+      }).join('');
+      if(q && !anyShown)
+        html = '<div class="note-cat"><div class="note-empty">Nada encontrado para “' + esc(noteQuery.trim()) + '”. Tente outra palavra — o título e o texto das anotações entram na busca.</div></div>';
+      box.innerHTML = html;
+    }
+    var editingNoteId = null;
+    function noteEditor(catKey, id, draft){
+      var note = id ? state.notes.filter(function(n){ return n.id === id; })[0] : null;
+      if(id && !note) return;
+      editingNoteId = note ? note.id : null;
+      var cat = noteCat(draft ? draft.cat : (note ? note.cat : catKey));
+      var title = draft ? draft.title : (note ? note.title : '');
+      var text = draft ? draft.text : (note ? note.text : '');
+      var opts = NOTE_CATS.map(function(c){
+        return '<option value="' + c.key + '"' + (c.key === cat.key ? ' selected' : '') + '>' + esc(c.label) + '</option>';
+      }).join('');
+      openModal('<div class="note-editor"><h2>' + (note ? 'Editar anotação' : 'Nova anotação') + '</h2>'
+        + '<label class="flabel" for="noteCatSel">Categoria</label>'
+        + '<select id="noteCatSel">' + opts + '</select>'
+        + '<label class="flabel" for="noteTitleInp" style="margin-top:12px">Título</label>'
+        + '<input type="text" id="noteTitleInp" value="' + esc(title) + '" placeholder="' + esc(cat.titlePh) + '" data-act="keydown-enter:noteSave" />'
+        + '<label class="flabel" for="noteTextInp" style="margin-top:12px">Anotação</label>'
+        + '<textarea id="noteTextInp" placeholder="' + esc(cat.textPh) + '">' + esc(text) + '</textarea>'
+        + '<div class="rowflex" style="margin-top:14px">'
+        + '<button class="btn goldbtn grow" data-act="noteSave">' + (note ? 'Salvar anotação' : 'Adicionar ao caderno') + '</button>'
+        + '<button class="btn" data-act="closeModal">Cancelar</button>'
+        + (note ? '<button class="btn danger" data-act="noteDelPrompt" data-a1="' + esc(note.id) + '" data-a2="editor">Excluir</button>' : '')
+        + '</div></div>');
+      setTimeout(function(){
+        var inp = document.getElementById('noteTitleInp');
+        if(inp && !note) inp.focus();
+      }, 40);
+    }
+    function noteSave(){
+      var catSel = document.getElementById('noteCatSel');
+      var titleInp = document.getElementById('noteTitleInp');
+      var textInp = document.getElementById('noteTextInp');
+      if(!catSel || !titleInp || !textInp) return;
+      var title = titleInp.value.trim();
+      if(!title){ toast('Dê um título para a anotação.'); titleInp.focus(); return; }
+      var cat = noteCat(catSel.value);
+      if(editingNoteId){
+        var n = state.notes.filter(function(x){ return x.id === editingNoteId; })[0];
+        if(n){
+          n.cat = cat.key; n.title = title; n.text = textInp.value.trim();
+          if(!cat.check) n.done = false;
+        }
+        toast('Anotação salva: ' + title);
+      } else {
+        state.notes.push({ id: uid(), cat: cat.key, title: title, text: textInp.value.trim(), done: false });
+        toast('Anotado em ' + cat.label + ': ' + title);
+      }
+      editingNoteId = null;
+      save(); closeModal(); renderNotes();
+    }
+    function noteToggleDone(id){
+      var n = state.notes.filter(function(x){ return x.id === id; })[0];
+      if(!n) return;
+      n.done = !n.done;
+      save(); renderNotes();
+      toast(n.done ? 'Concluída: ' + n.title : 'Reaberta: ' + n.title);
+    }
+    var pendingDelNote = null;
+    function noteDelPrompt(id, from){
+      var n = state.notes.filter(function(x){ return x.id === id; })[0];
+      if(!n) return;
+      var draft = null;
+      if(from === 'editor'){
+        var catSel = document.getElementById('noteCatSel');
+        var titleInp = document.getElementById('noteTitleInp');
+        var textInp = document.getElementById('noteTextInp');
+        if(catSel && titleInp && textInp)
+          draft = { cat: catSel.value, title: titleInp.value, text: textInp.value };
+      }
+      pendingDelNote = { id: id, from: from || '', draft: draft };
+      openModal('<h2>Deseja excluir “' + esc(n.title || 'Sem título') + '”?</h2>'
+        + '<p class="small muted">A anotação sai do caderno de ' + esc(noteCat(n.cat).label) + ' e não volta.</p>'
+        + '<div class="rowflex" style="margin-top:12px">'
+        + '<button class="btn danger grow" data-act="noteDelConfirm">Excluir</button>'
+        + '<button class="btn grow" data-act="noteDelCancel">Cancelar</button></div>');
+    }
+    function noteDelConfirm(){
+      if(!pendingDelNote) return;
+      var n = state.notes.filter(function(x){ return x.id === pendingDelNote.id; })[0];
+      state.notes = state.notes.filter(function(x){ return x.id !== pendingDelNote.id; });
+      pendingDelNote = null; editingNoteId = null;
+      save(); closeModal(); renderNotes();
+      toast('Anotação excluída' + (n ? ': ' + n.title : '') + '.');
+    }
+    function noteDelCancel(){
+      var p = pendingDelNote; pendingDelNote = null;
+      if(p && p.from === 'editor') noteEditor(null, p.id, p.draft);
+      else closeModal();
+    }
+    function bolsaLine(){
+      var c = char();
+      if(!c) return '<p class="small" style="margin:0 0 8px">Sua bolsa: crie um personagem na aba Ficha para comprar.</p>';
+      return '<p class="small" style="margin:0 0 8px">Sua bolsa: <strong>' + c.coins.po + ' po</strong> · <strong>' + c.coins.pp + ' pp</strong> · <strong>' + c.coins.pc + ' pc</strong> · <strong>' + c.coins.pe + ' pe</strong> · <strong>' + c.coins.pl + ' pl</strong></p>';
+    }
+    function tblPanel(id, title, inner){
+      var open = !!state.tablesOpen[id];
+      return '<div class="panel" id="panel-' + id + '"><div class="tbl-tools">'
+        + '<h2 style="margin:0; flex:1 1 auto">' + title + '</h2>'
+        + '<button class="btn sm" data-act="toggleTable" data-a1="' + esc(id) + '">' + (open ? 'Ocultar' : 'Mostrar') + '</button>'
+        + '<button class="btn sm" data-act="maxTable" data-a1="' + esc(id) + '">Maximizar</button></div>'
+        + '<div id="tbody-' + id + '"' + (open ? '' : ' style="display:none"') + '>' + inner + '</div></div>';
+    }
+    function toggleTable(id){
+      state.tablesOpen[id] = !state.tablesOpen[id]; save(); renderTables();
+      var p = document.getElementById('panel-' + id); if(p) p.scrollIntoView({ block: 'start' });
+    }
+    function maxTable(id){
+      var p = document.getElementById('panel-' + id);
+      if(p.classList.contains('tbl-max')){ p.classList.remove('tbl-max'); p.querySelector('.tbl-tools .btn:last-child').textContent = 'Maximizar'; }
+      else {
+        if(!state.tablesOpen[id]){ state.tablesOpen[id] = true; save(); renderTables(); p = document.getElementById('panel-' + id); }
+        p.classList.add('tbl-max'); p.querySelector('.tbl-tools .btn:last-child').textContent = 'Restaurar';
+        p.scrollTop = 0;
+      }
+    }
+    var magicQuery = '';
+    var featQuery = '';
+    function renderTables(){
+      var root = document.getElementById('tablesRoot');
+      /* armas */
+      var wRows = '', wi = 0;
+      WEAPONS.forEach(function(w, idx){
+        if(w[0] === '__grp'){ wRows += '<tr class="grp"><td colspan="6">' + esc(w[1]) + '</td></tr>'; return; }
+        wi++;
+        wRows += '<tr' + (wi % 2 ? '' : ' class="alt"') + '><td>' + esc(w[0]) + '</td><td>' + w[1] + ' ' + w[2] + '</td><td>' + esc(w[3]) + '</td><td>' + fmtN(w[4]) + ' kg</td><td>' + esc(w[5]) + '</td>'
+          + '<td><button class="buy" data-act="buyItem" data-a1="arma" data-n2="' + idx + '">Comprar</button></td></tr>';
+      });
+      var armas = bolsaLine() + '<div class="tbl-wrap"><table class="parch"><tr><th>Nome</th><th>Preço</th><th>Dano</th><th>Peso</th><th>Propriedades</th><th></th></tr>' + wRows + '</table></div>';
+      /* equipamentos */
+      var gRows = '', gi = 0;
+      GEAR.forEach(function(g, idx){
+        if(g[0] === '__grp'){ gRows += '<tr class="grp"><td colspan="4">' + esc(g[1]) + '</td></tr>'; return; }
+        gi++;
+        var buyable = g[4] !== 'nogroup-buy';
+        gRows += '<tr' + (gi % 2 ? '' : ' class="alt"') + '><td>' + esc(g[0]) + '</td><td>' + g[1] + ' ' + g[2] + '</td><td>' + fmtN(g[3]) + ' kg</td>'
+          + '<td>' + (buyable ? '<button class="buy" data-act="buyItem" data-a1="equip" data-n2="' + idx + '">Comprar</button>' : '<span class="muted">—</span>') + '</td></tr>';
+      });
+      var equip = bolsaLine() + '<p class="small" style="margin:0">Munição, focos arcanos/druídicos e símbolos sagrados são grupos de referência, sem compra direta.</p>' + pgRef('Livro do Jogador', 152)
+        + '<div class="tbl-wrap"><table class="parch"><tr><th>Item</th><th>Custo</th><th>Peso</th><th></th></tr>' + gRows + '</table></div>';
+      /* armaduras */
+      var aRows = '', ai = 0;
+      ARMORS.forEach(function(a, idx){
+        if(a[0] === '__grp'){ aRows += '<tr class="grp"><td colspan="7">' + esc(a[1]) + '</td></tr>'; return; }
+        ai++;
+        aRows += '<tr' + (ai % 2 ? '' : ' class="alt"') + '><td>' + esc(a[0]) + '</td><td>' + (+a[1]).toLocaleString('pt-BR') + ' ' + a[2] + '</td><td>' + esc(a[3]) + '</td><td>' + esc(a[4] || '—') + '</td><td>' + esc(a[5]) + '</td><td>' + fmtN(a[6]) + ' kg</td>'
+          + '<td><button class="buy" data-act="buyItem" data-a1="armadura" data-n2="' + idx + '">Comprar</button></td></tr>';
+      });
+      var armad = bolsaLine() + '<div class="tbl-wrap"><table class="parch"><tr><th>Nome</th><th>Preço</th><th>Classe de Armadura (CA)</th><th>Força</th><th>Furtividade</th><th>Peso</th><th></th></tr>' + aRows + '</table></div>';
+      /* itens mágicos */
+      var mList = MAGIC_ITEMS.filter(function(m){ return !magicQuery || normText(m[0]).indexOf(normText(magicQuery)) >= 0; });
+      var mRows = mList.map(function(m, i){
+        var realIdx = MAGIC_ITEMS.indexOf(m);
+        return '<tr' + (i % 2 ? ' class="alt"' : '') + '><td class="clickable" data-act="magicInfo" data-n1="' + realIdx + '">' + esc(m[0]) + '</td></tr>';
+      }).join('');
+      var magic = '<input type="search" placeholder="Buscar item mágico…" value="' + esc(magicQuery) + '" data-act="input:magicSearch" style="margin-bottom:10px" />'
+        + '<p class="small" style="margin:0 0 8px">' + mList.length + ' itens em ordem alfabética. Toque no nome de um item para ver a descrição e a página do Livro do Mestre.</p>'
+        + '<div class="tbl-wrap"><table class="parch" style="min-width:0"><tr><th>Item Mágico</th></tr>' + mRows + '</table></div>';
+      /* talentos, abaixo dos itens mágicos, no mesmo padrão das
+         outras tabelas: zebrada, ocultar/mostrar, maximizar, busca
+         própria; tocar abre a descrição e aprender manda o talento
+         para a caixa de Talentos da Ficha */
+      var cNow = char();
+      var learnedFeats = cNow ? charFeats(cNow).map(function(x){ return x.name; }) : [];
+      var fList = FEATS.filter(function(f){ return !featQuery || normText(f[0]).indexOf(normText(featQuery)) >= 0; });
+      var fRows = fList.map(function(f, i){
+        var realIdx = FEATS.indexOf(f);
+        var learned = learnedFeats.indexOf(f[0]) >= 0;
+        return '<tr' + (i % 2 ? ' class="alt"' : '') + '><td class="clickable" data-act="featInfo" data-n1="' + realIdx + '">' + esc(f[0]) + '</td>'
+          + '<td>' + esc(f[1]) + '</td>'
+          + '<td>' + (learned
+              ? '<span class="aprendido-pill">✓ Aprendido</span>'
+              : '<button class="buy" data-act="learnFeatTable" data-n1="' + realIdx + '">Aprender</button>')
+          + '</td></tr>';
+      }).join('');
+      var talentos = '<input type="search" placeholder="Buscar talento…" value="' + esc(featQuery) + '" data-act="input:featSearch" style="margin-bottom:10px" />'
+        + '<p class="small" style="margin:0 0 8px">' + fList.length + ' talentos do Livro do Jogador em ordem alfabética. Toque no nome para ver o que o talento faz; Aprender coloca o talento na caixa de Talentos da Ficha' + (cNow ? ' de <strong>' + esc(cNow.name || 'personagem atual') + '</strong>' : ' (crie um personagem na Ficha primeiro)') + 

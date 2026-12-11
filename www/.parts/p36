@@ -1,0 +1,885 @@
+o(c, key);
+      var title = key === 'manobras' ? 'CD das manobras'
+        : (key === 'ki' ? 'CD do ki'
+        : (key === 'ataque' ? 'Bônus de ataque com magia' : 'CD das magias'));
+      var ab = spellcastingAbility(c);
+      var at = ab ? ab.attr : ((key === 'magias' && PATH_CD[c.archetype]) ? PATH_CD[c.archetype] : CLASS_CD[c.cls]);
+      var formula = key === 'manobras'
+        ? '8 + proficiência + maior mod. de Força/Destreza'
+        : (key === 'ataque'
+          ? 'proficiência + mod. de ' + ATTR_NAMES[at]
+          : '8 + proficiência + mod. de ' + ATTR_NAMES[at]);
+      var ov = c.cdOverrides ? c.cdOverrides[key] : null;
+      openModal('<h2>' + title + '</h2><p class="small muted">Automático: <strong>' + (key === 'ataque' ? fmtMod(auto) : auto) + '</strong> (' + formula + '). Você pode definir um valor manual:</p>'
+        + '<input type="number" inputmode="numeric" id="cdInput" value="' + (ov != null ? ov : auto) + '" min="' + (key === 'ataque' ? -5 : 1) + '" max="40" />'
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn" data-act="saveCD" data-a1="' + esc(key) + '">Salvar</button>'
+        + '<button class="btn" data-act="saveCDAuto" data-a1="' + esc(key) + '">Voltar ao automático</button><button class="btn" data-act="closeModal">Cancelar</button></div>');
+    }
+    function saveCD(key, auto){
+      var c = char(); if(!c) return;
+      key = key || 'manobras';
+      if(!c.cdOverrides) c.cdOverrides = {};
+      if(auto) delete c.cdOverrides[key];
+      else {
+        var raw = document.getElementById('cdInput').value;
+        var v = parseNum(raw);
+        var ok = String(raw).trim() !== '' && (key === 'ataque' ? (v >= -5 && v <= 40) : v > 0);
+        if(ok) c.cdOverrides[key] = v; else delete c.cdOverrides[key];
+      }
+      if(key === 'manobras') c.cdOverride = c.cdOverrides.manobras != null ? c.cdOverrides.manobras : null;
+      save(); closeModal(); renderFicha(); renderSpells();
+    }
+    function learnStyle(name){ var c = char(); if(!c) return; c.style = name; save(); renderFicha(); toast('Estilo de Luta aprendido: ' + name); }
+    function unlearnStyle(){ var c = char(); if(!c) return; c.style = ''; save(); renderFicha(); }
+    function choosePath(name){
+      var c = char(); if(!c) return;
+      var cd = classData(c);
+      if(!cd || !cd.path || !cd.path.options.some(function(o){ return o.name === name; })) return;
+      if(c.archetype !== name){ c.learned = []; c.supUsed = 0; }
+      c.archetype = name;
+      pathOptsOpen = false;
+      save(); renderFicha(); renderSpells(); toast('Caminho escolhido: ' + name);
+    }
+    function unchoosePath(){ var c = char(); if(!c) return; c.archetype = ''; c.learned = []; c.supUsed = 0; save(); renderFicha(); renderSpells(); }
+    function learnFeat(name){
+      var c = char(); if(!c || c.learned.indexOf(name) >= 0) return;
+      var cd = classData(c), opt = pathOption(c, cd);
+      if(!opt) return;
+      if(learnedCount(c) >= pathLearnLimit(c, cd, opt)){ toast('Limite de aprendidas do nível atingido.'); return; }
+      c.learned.push(name); save(); renderFicha();
+    }
+    function unlearnFeat(name){ var c = char(); if(!c) return; var i = c.learned.indexOf(name); if(i >= 0) c.learned.splice(i,1); save(); renderFicha(); }
+
+    /* ================= INVENTÁRIO ================= */
+    var SLOTS = [ ['cabeca','Cabeça'], ['pescoco','Pescoço'], ['torso','Torso'], ['maoP','Mão principal'], ['maoS','Mão secundária'], ['pes','Pés'] ];
+    var invDraft = '';
+    var invDraftCat = ''; /* '' = categoria automática (classificação pelo nome) */
+    var invDraftProps = {};
+    var invDraftTyped = {}; /* campos que o jogador digitou (não sobrescrever com a tabela) */
+    /* Campos próprios de cada categoria, como no app original: Arma tem
+       Dano, Alcance, Propriedades e Munição; Armadura tem Classe de
+       Armadura e Furtividade (o Peso já é campo comum do formulário);
+       consumível (Poção/Comida) tem Efeito; Munição tem Dano e Usada em;
+       o resto (Objeto/Outro, Ferramenta, Tesouro) tem Uso.
+       [chave em it.props, rótulo, exemplo] */
+    var ITEM_FIELDS = {
+      'Arma':       [ ['dano','Dano','Ex.: 2d6 cortante'],
+                      ['alcance','Alcance','Ex.: corpo a corpo (1,5 m) ou 24/96 m'],
+                      ['propriedades','Propriedades','Ex.: pesada, duas mãos'],
+                      ['municao','Munição','Ex.: flechas (se usar)'] ],
+      'Armadura':   [ ['ca','Classe de Armadura','Ex.: 16 ou 11 + modificador de Des'],
+                      ['furtividade','Furtividade','Ex.: desvantagem ou —'] ],
+      'Escudo':     [ ['ca','Classe de Armadura','Ex.: +2'],
+                      ['furtividade','Furtividade','Ex.: —'] ],
+      'Munição':    [ ['dano','Dano','Ex.: 1d8 perfurante (o da arma)'],
+                      ['usadaEm','Usada em','Ex.: arco longo, besta pesada'] ],
+      'Poção':      [ ['efeito','Efeito','Ex.: recupera 2d4 + 2 PV'] ],
+      'Comida':     [ ['efeito','Efeito','Ex.: mata a fome por 1 dia'] ],
+      'Ferramenta': [ ['uso','Uso','Ex.: abrir fechaduras'] ],
+      'Tesouro':    [ ['uso','Uso','Ex.: vender, ou usar como foco'] ],
+      'Outro':      [ ['uso','Uso','Ex.: para que serve'] ]
+    };
+    function itemFields(cat){ return ITEM_FIELDS[cat] || ITEM_FIELDS['Outro']; }
+    function tableWeight(name, cat){
+      var n = normText(name || ''), i;
+      if(cat === 'Arma') for(i = 0; i < WEAPONS.length; i++)
+        if(WEAPONS[i][0] !== '__grp' && normText(WEAPONS[i][0]) === n) return WEAPONS[i][4];
+      if(cat === 'Armadura' || cat === 'Escudo') for(i = 0; i < ARMORS.length; i++)
+        if(ARMORS[i][0] !== '__grp' && normText(ARMORS[i][0]) === n) return ARMORS[i][6];
+      return null;
+    }
+    function createWeightDefault(name, cat){
+      var tw = tableWeight(name, cat);
+      return tw != null ? tw : (CAT_WEIGHT[cat] || 1);
+    }
+    /* Propriedades padrão das tabelas do livro, pelo nome: uma Espada
+       Grande já nasce (e já abre no Editar) com Dano 2d6 cortante,
+       Alcance corpo a corpo e Propriedades do livro, sem digitar. */
+    function tableProps(name, cat){
+      var n = normText(name || ''), i, w, a, m;
+      if(cat === 'Arma'){
+        for(i = 0; i < WEAPONS.length; i++){
+          w = WEAPONS[i];
+          if(w[0] === '__grp' || normText(w[0]) !== n) continue;
+          var alcance = 'Corpo a corpo (1,5 m)';
+          m = String(w[5]).match(/distância ([\d,\/]+)/);
+          if(m) alcance = m[1] + ' m';
+          else if(/alcance/i.test(w[5])) alcance = '3 m (alcance)';
+          var mun = '';
+          if(/munição/i.test(w[5]))
+            mun = /arco/i.test(w[0]) ? 'Flechas' : (/besta/i.test(w[0]) ? 'Virotes de besta' : (/funda/i.test(w[0]) ? 'Pedras de funda' : (/zarabatana/i.test(w[0]) ? 'Agulhas de zarabatana' : 'Sim')));
+          return { dano: w[3] === '—' ? '' : w[3], alcance: alcance,
+                   propriedades: w[5] === '—' ? '' : w[5], municao: mun };
+        }
+      }
+      if(cat === 'Armadura' || cat === 'Escudo'){
+        for(i = 0; i < ARMORS.length; i++){
+          a = ARMORS[i];
+          if(a[0] === '__grp' || normText(a[0]) !== n) continue;
+          return { ca: a[3], furtividade: a[5] || '' };
+        }
+      }
+      return {};
+    }
+    /* Valor de um campo do item: o salvo em it.props manda (mesmo vazio,
+       p/ dar p/ apagar); sem nada salvo, cai no padrão da tabela. */
+    function itemProp(it, key){
+      if(it.props && Object.prototype.hasOwnProperty.call(it.props, key))
+        return it.props[key] || '';
+      var tp = tableProps(it.name, it.cat);
+      if(tp[key]) return tp[key];
+      return guessProps(it.name, it.cat)[key] || '';
+    }
+    /* Caixinhas dos campos da categoria, p/ o formulário de criar
+       (prefixo inv) e o de editar (prefixo ed). */
+    function itemFieldsHtml(cat, values, idPrefix, act){
+      var fields = itemFields(cat);
+      return fields.map(function(f){
+        var id = idPrefix + '_' + f[0];
+        return '<div' + (fields.length === 1 ? ' style="grid-column:1/-1"' : '') + '><label class="flabel" for="' + id + '">' + f[1] + '</label>'
+          + '<input type="text" id="' + id + '" value="' + esc(values[f[0]] || '') + '" placeholder="' + esc(f[2]) + '"'
+          + (act ? ' data-act="' + act + '" data-a1="' + f[0] + '"' : '') + ' /></div>';
+      }).join('');
+    }
+    /* Lê os campos da categoria que estão na tela (prefixo inv/ed). */
+    function readItemFields(cat, idPrefix){
+      var out = {};
+      itemFields(cat).forEach(function(f){
+        var el = document.getElementById(idPrefix + '_' + f[0]);
+        if(el) out[f[0]] = el.value.trim();
+      });
+      return out;
+    }
+    /* Propriedades preenchidas, p/ mostrar ao tocar no item na grade. */
+    function itemPropsHtml(it){
+      var rows = itemFields(it.cat).map(function(f){
+        var v = itemProp(it, f[0]);
+        return v ? '<div class="ip"><span class="ip-l">' + f[1] + '</span><span class="ip-v">' + esc(v) + '</span></div>' : '';
+      }).join('');
+      return rows ? '<div class="item-props">' + rows + '</div>' : '';
+    }
+    /* A descrição automática antiga das compras ("2d6 cortante · Duas
+       mãos, pesada" / "CA 16 · ...") não se repete: ela virou as
+       caixinhas de propriedades acima. Descrição escrita à mão fica. */
+    function itemRealDesc(it){
+      var d = String(it.desc || '').trim();
+      if(!d) return '';
+      var tp = tableProps(it.name, it.cat), auto = '';
+      if(it.cat === 'Arma' && tp.dano !== undefined){
+        var w = WEAPONS.filter(function(x){ return x[0] !== '__grp' && normText(x[0]) === normText(it.name); })[0];
+        if(w) auto = w[3] + ' · ' + w[5];
+      } else if(it.cat === 'Armadura' || it.cat === 'Escudo'){
+        var a = ARMORS.filter(function(x){ return x[0] !== '__grp' && normText(x[0]) === normText(it.name); })[0];
+        if(a) auto = 'CA ' + a[3] + (a[4] ? ' · ' + a[4] : '') + (a[5] && a[5] !== '—' ? ' · Furtividade: ' + a[5] : '');
+      }
+      if(d === auto) return '';
+      return d;
+    }
+    function itemDescHtml(it){
+      var d = itemRealDesc(it);
+      if(d) return '<p>' + esc(d) + '</p>';
+      var props = {};
+      itemFields(it.cat).forEach(function(f){ props[f[0]] = itemProp(it, f[0]); });
+      return '<p>' + esc(genItemDesc(it.name, it.cat, props)) + '</p>';
+    }
+    function coinWeight(c){ var t = 0; for(var k in c.coins) t += c.coins[k] || 0; return t * 0.01; }
+    function itemsWeight(c){ return c.items.reduce(function(s, it){ return s + (it.weight || 0) * (it.qty || 1); }, 0); }
+    function totalWeight(c){ return itemsWeight(c) + coinWeight(c); }
+    function carryLimit(c){ return (c.attrs.FOR || 10) * 7.5; }
+    function renderInvHead(){ /* cabeçalho leve: nada fora da aba de inventário depende dele */ }
+    function fmtKg(v){ return (Math.round((+v || 0) * 10) / 10).toFixed(1).replace('.', ','); }
+    function totalCoins(c){ var t = 0; for(var k in c.coins) t += c.coins[k] || 0; return t; }
+    var SLOT_ICONS = {
+      cabeca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15a7 7 0 0 1 14 0"/><path d="M3 18.5h18"/><path d="M12 8V4.5"/><path d="M8.5 18.5v-3M15.5 18.5v-3"/></svg>',
+      pescoco:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 3.5h10L20.5 9 12 20.5 3.5 9z"/><path d="M3.5 9h17"/><path d="M12 20.5 8.6 9 12 3.5 15.4 9z"/></svg>',
+      torso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8.5 4 4 7l1.8 3.2L8 9.4V20h8V9.4l2.2.8L20 7l-4.5-3a3.6 3.6 0 0 1-7 0z"/></svg>',
+      maoP:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5h6v6L11 19l-2.5-2.5z"/><path d="M9.5 15.5 4.5 20.5"/><circle cx="3.8" cy="20.2" r="1.2"/></svg>',
+      maoS:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7 2.4v5.8c0 4.4-2.9 7.7-7 9.8-4.1-2.1-7-5.4-7-9.8V5.4z"/></svg>',
+      pes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5.5 3h4.2v8.2l3 2.3V18H5.5z"/><path d="M14 3h4.2v8.2l3 2.3V18h-7.2z" transform="translate(-1.5 0)"/></svg>'
+    };
+    function itemIcon(it){
+      var p = '';
+      if(it.cat === 'Arma') p = it.twoHand
+        ? '<path d="M4 20c6-1 12-7 14-14"/><path d="M18 6c1-1.6 2-2.4 3.4-2.8C21.2 4.8 20.4 6 19 7"/><path d="M4 20c-1-5 1-10 5-13"/><path d="M6.5 10.5 13 17"/>'
+        : '<path d="M14.5 3.5h6v6L11 19l-2.5-2.5z"/><path d="M9.5 15.5 4.5 20.5"/><circle cx="3.8" cy="20.2" r="1.2"/>';
+      else if(it.cat === 'Armadura') p = '<path d="M8.5 4 4 7l1.8 3.2L8 9.4V20h8V9.4l2.2.8L20 7l-4.5-3a3.6 3.6 0 0 1-7 0z"/>';
+      else if(it.cat === 'Escudo') p = '<path d="M12 3l7 2.4v5.8c0 4.4-2.9 7.7-7 9.8-4.1-2.1-7-5.4-7-9.8V5.4z"/>';
+      else if(it.cat === 'Munição') p = '<path d="M4 20 17.5 6.5"/><path d="M14 4l6 6-4.5.5L15 6z"/><path d="M4 20l1-4 3 3z"/>';
+      else if(it.cat === 'Poção') p = '<path d="M10 2.5h4"/><path d="M11 2.5v5L6.9 16.8A2.4 2.4 0 0 0 9.1 20.5h5.8a2.4 2.4 0 0 0 2.2-3.7L13 7.5v-5"/><path d="M8.2 14h7.6"/>';
+      else if(it.cat === 'Ferramenta') p = '<path d="M14.5 4.5a4.6 4.6 0 0 0-6.1 6L3.5 15.4a2 2 0 1 0 2.9 2.9l4.9-4.9a4.6 4.6 0 0 0 6.1-6.1l-3.2 3.2-2.4-.7-.7-2.4z"/>';
+      else if(it.cat === 'Comida') p = '<path d="M12 7.5c.8-2.2 2.8-3.7 5.2-3.7.2 2.4-1.4 4.4-3.7 5"/><path d="M12 8.5c-4.2-3-9.3.8-8.3 5.9.8 3.9 3 6.6 5 6.6 1 0 1.6-.5 3.3-.5s2.3.5 3.3.5c2 0 4.2-2.7 5-6.6 1-5.1-4.1-8.9-8.3-5.9z"/>';
+      else if(it.cat === 'Tesouro') p = '<path d="M7 3.5h10L20.5 9 12 20.5 3.5 9z"/><path d="M3.5 9h17"/><path d="M12 20.5 8.6 9 12 3.5 15.4 9z"/>';
+      else p = '<path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>';
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+    }
+    /* ---------- Geração do item no aparelho ----------
+       Sem servidor/IA: classificação, propriedades, descrição e desenho
+       são gerados por regras locais a partir do nome e da categoria —
+       funciona 100% offline no APK. O desenho é um SVG montado na hora
+       (tipo do item + material/cor pelo nome), não um emoji. */
+    /* Tipo do item pelo nome: cada arma da Tabela de Armas tem o seu
+       tipo próprio (desenho no quadrado, desenho na mão do manequim e
+       pose), p/ nenhuma virar desenho genérico de outra coisa —
+       picareta de guerra é picareta, não chave de fenda; rede,
+       zarabatana, funda e dardo também são reconhecidos. */
+    function itemKind(name, cat){
+      var n = ' ' + normText(name || '') + ' ';
+      function has(list){ for(var i = 0; i < list.length; i++) if(n.indexOf(list[i]) >= 0) return true; return false; }
+      var exact = {
+        'adaga':'dagger', 'azagaia':'javelin', 'bordao':'quarterstaff',
+        'clava grande':'greatclub', 'foice curta':'sickle', 'lanca':'spear',
+        'maca':'mace', 'machadinha':'handaxe', 'martelo leve':'lighthammer',
+        'porrete':'club', 'arco curto':'shortbow', 'besta leve':'lightcrossbow',
+        'dardo':'dart', 'funda':'sling', 'alabarda':'halberd', 'chicote':'whip',
+        'cimitarra':'scimitar', 'espada curta':'shortsword',
+        'espada grande':'greatsword', 'espada longa':'longsword',
+        'glaive':'glaive', 'lanca de montaria':'lance',
+        'maca estrela':'morningstar', 'machado de batalha':'battleaxe',
+        'machado grande':'greataxe', 'malho':'maul', 'mangual':'flail',
+        'martelo de guerra':'warhammer', 'picareta de guerra':'pick',
+        'pique':'pike', 'rapieira':'rapier', 'tridente':'trident',
+        'arco longo':'longbow', 'besta de mao':'handcrossbow',
+        'besta pesada':'heavycrossbow', 'rede':'net', 'zarabatana':'blowgun'
+      };
+      var key = normText(name || '').trim();
+      if(exact[key] && cat !== 'Comida') return exact[key]; /* maçã ≠ maça */
+      /* munição antes da arma que a usa: flechas não são arco,
+         agulhas de zarabatana não são zarabatana, pedras de funda
+         não são funda */
+      if(has(['flecha','virote','pedras de funda','agulhas','municao'])) return 'arrows';
+      if(has(['escudo'])) return 'shield';
+      /* armas pelo nome (com material/alcunha junto: "foice de prata") */
+      if(has(['zarabatana'])) return 'blowgun';
+      if(has([' rede '])) return 'net';
+      if(has([' funda'])) return 'sling';
+      if(has(['dardo'])) return 'dart';
+      if(has(['picareta'])) return has(['mineiro']) ? 'tool' : 'pick';
+      if(has(['foice'])) return 'sickle';
+      if(has(['arco longo'])) return 'longbow';
+      if(has(['arco curto'])) return 'shortbow';
+      if(has(['arco'])) return 'bow';
+      if(has(['besta de mao'])) return 'handcrossbow';
+      if(has(['besta pesada'])) return 'heavycrossbow';
+      if(has(['besta leve'])) return 'lightcrossbow';
+      if(has(['besta'])) return 'crossbow';
+      if(has(['alabarda'])) return 'halberd';
+      if(has(['glaive'])) return 'glaive';
+      if(has(['pique'])) return 'pike';
+      if(has(['tridente'])) return 'trident';
+      if(has(['lanca de montaria'])) return 'lance';
+      if(has(['azagaia'])) return 'javelin';
+      if(has(['lanca'])) return 'spear';
+      if(has(['chicote'])) return 'whip';
+      if(has(['cimitarra','sabre'])) return 'scimitar';
+      if(has(['rapieira'])) return 'rapier';
+      if(has(['espada grande','espadao'])) return 'greatsword';
+      if(has(['espada curta'])) return 'shortsword';
+      if(has(['espada longa'])) return 'longsword';
+      if(has(['espada','katana','lamina'])) return 'sword';
+      if(has(['adaga','faca','punhal'])) return 'dagger';
+      if(has(['machado grande'])) return 'greataxe';
+      if(has(['machadinha'])) return 'handaxe';
+      if(has(['machado de batalha'])) return 'battleaxe';
+      if(has(['machado'])) return 'axe';
+      if(has(['mangual'])) return 'flail';
+      if(has(['maca estrela'])) return 'morningstar';
+      if(has(['martelo de guerra'])) return 'warhammer';
+      if(has(['martelo leve'])) return 'lighthammer';
+      if(has(['malho'])) return 'maul';
+      if(has(['martelo'])) return 'warhammer';
+      if(has(['maca']) && cat !== 'Comida') return 'mace';
+      if(has(['clava grande'])) return 'greatclub';
+      if(has(['clava','porrete','porre'])) return 'club';
+      if(has(['bordao'])) return 'quarterstaff';
+      if(has(['cajado','varinha','haste'])) return 'staff';
+      if(has(['elmo','capacete','coroa','chapeu','capuz'])) return 'helmet';
+      if(has(['bota','greva','sapato','sandalia'])) return 'boots';
+      if(has(['capa','manto'])) return 'cloak';
+      if(has(['manopla','luva'])) return 'gloves';
+      if(has(['anel'])) return 'ring';
+      if(has(['colar','amuleto','medalhao','torque','brinco','relicario','emblema'])) return 'necklace';
+      if(has(['gema','rubi','esmeralda','diamante','safira','joia','cristal','perola'])) return 'gem';
+      if(has(['moeda','ouro em','saco de ouro','tesouro'])) return 'coins';
+      if(has(['pocao','elixir','frasco','veneno','oleo','agua benta','acido','tinta','tonico','antidoto'])) return 'potion';
+      if(has(['fruta','banana','uva','cenoura','batata','limao','laranja'])) return 'apple';
+      if(has([' maca '])) return 'apple';
+      if(has(['pao','bolo'])) return 'bread';
+      if(has(['queijo'])) return 'cheese';
+      if(has(['carne','presunto','frango'])) return 'meat';
+      if(has(['vinho','cerveja','garrafa','cantil'])) return 'bottle';
+      if(has(['livro','tomo','grimorio'])) return 'book';
+      if(has(['pergaminho','mapa','carta','papel'])) return 'scroll';
+      if(has(['chave'])) return 'key';
+      if(has(['corda','corrente','algema'])) return 'rope';
+      if(has(['tocha','vela'])) return 'torch';
+      if(has(['lanterna','lampada'])) return 'lantern';
+      if(has(['mochila','saco','bolsa','aljava','algibeira'])) return 'pack';
+      if(has(['kit','caixa','bau','cofre'])) return 'kit';
+      if(has(['armadura','cota','peitoral','camisao','brunea','gibao','couro','acolchoada','placas','couraca'])) return 'armor';
+      if(has(['pa ','pe de cabra','ferramenta','martelinho','serra'])) return 'tool';
+      if(cat === 'Arma') return 'sword';
+      if(cat === 'Armadura') return 'armor';
+      if(cat === 'Escudo') return 'shield';
+      if(cat === 'Munição') return 'arrows';
+      if(cat === 'Poção') return 'potion';
+      if(cat === 'Comida') return 'apple';
+      if(cat === 'Tesouro') return 'gem';
+      if(cat === 'Ferramenta') return 'tool';
+      return 'chest';
+    }
+    var BOW_KINDS = ['bow','shortbow','longbow'];
+    var XBOW_KINDS = ['crossbow','handcrossbow','lightcrossbow','heavycrossbow'];
+    var POLEARM_KINDS = ['spear','javelin','trident','lance','pike','halberd','glaive','quarterstaff','staff'];
+    var BLADE_KINDS = ['sword','longsword','shortsword','greatsword','scimitar','rapier','dagger','sickle'];
+    var AXE_KINDS = ['axe','handaxe','battleaxe','greataxe'];
+    var IMPACT_KINDS = ['mace','morningstar','flail','warhammer','lighthammer','maul','club','greatclub','pick'];
+    var WEAPON_KINDS = BOW_KINDS.concat(XBOW_KINDS, POLEARM_KINDS, BLADE_KINDS, AXE_KINDS, IMPACT_KINDS,
+      ['whip','dart','sling','net','blowgun']);
+    function kindIn(kind, list){ return list.indexOf(kind) >= 0; }
+    function isWeaponKind(kind){ return kindIn(kind, WEAPON_KINDS); }
+    /* Onde cada item equipa: cada slot só aceita o tipo certo,
+       independente das propriedades (leve, acuidade etc. não mudam
+       isso). Arma só nas mãos (duas mãos ocupa as duas), escudo só
+       na mão secundária, armadura/capa/mochila no torso, capacete
+       na cabeça, botas nos pés, colar/amuleto no pescoço. Na mão
+       também vai o que se segura: ferramenta, tocha, poção, anel,
+       manopla. Baú e afins não equipam no corpo. */
+    function allowedSlots(it){
+      var kind = itemKind(it.name, it.cat);
+      if(kind === 'shield' || it.cat === 'Escudo') return ['maoS'];
+      if(it.cat === 'Arma' || isWeaponKind(kind)) return ['maoP','maoS'];
+      if(kind === 'helmet') return ['cabeca'];
+      if(kind === 'boots') return ['pes'];
+      if(kind === 'necklace') return ['pescoco'];
+      if(kind === 'cloak' || kind === 'armor' || kind === 'pack' || it.cat === 'Armadura') return ['torso'];
+      if(kindIn(kind, ['tool','torch','lantern','key','rope','book','scroll','kit',
+          'potion','bottle','ring','gloves','gem','coins','arrows',
+          'apple','bread','cheese','meat']) || it.cat === 'Ferramenta' || it.cat === 'Poção')
+        return ['maoP','maoS'];
+      return [];
+    }
+    function slotAllowed(it, slot){ return allowedSlots(it).indexOf(slot) >= 0; }
+    /* Aviso curto de onde o item equipa (slot errado não equipa). */
+    function slotHint(it){
+      var kind = itemKind(it.name, it.cat), a = allowedSlots(it);
+      if(!a.length) return it.name + ' não equipa no corpo.';
+      if(kind === 'shield' || it.cat === 'Escudo') return 'Escudo equipa na mão secundária.';
+      if((it.cat === 'Arma' || isWeaponKind(kind)) && it.twoHand)
+        return 'Arma de duas mãos: equipa nas duas mãos.';
+      if(it.cat === 'Arma' || isWeaponKind(kind)) return 'Arma equipa só nas mãos.';
+      var onde = { cabeca:'na cabeça', pescoco:'no pescoço', torso:'no torso',
+                   maoP:'na mão principal', maoS:'na mão secundária', pes:'nos pés' };
+      return it.name + ' equipa ' + a.map(function(s){ return onde[s] || slotName(s); }).join(' ou ') + '.';
+    }
+    function itemPalette(name, cat){
+      var n = normText(name || '');
+      var p = { blade:'#c9d4dd', bladeL:'#eef4f8', bladeD:'#8fa3b3', wood:'#8a5a33', woodD:'#65401f',
+                gold:'#e6a93e', goldD:'#b57e22', accent:'#c0392b', liquid:'#c0392b', magic:false };
+      if(/prata|pratead/.test(n)){ p.blade = '#dfe6ec'; p.bladeL = '#ffffff'; p.bladeD = '#a9b8c4'; p.accent = '#7fb3d5'; }
+      if(/\bouro\b|dourad/.test(n)){ p.blade = '#f0c75e'; p.bladeL = '#ffe9a8'; p.bladeD = '#c9973a'; p.accent = '#fff3c4'; }
+      if(/bronze|cobre/.test(n)){ p.blade = '#d99a63'; p.bladeL = '#f2c491'; p.bladeD = '#a96c3c'; }
+      if(/negra|negro|sombra|trevas|obsidiana/.test(n)){ p.blade = '#4a4458'; p.bladeL = '#7a7390'; p.bladeD = '#2c2838'; p.accent = '#9b59d0'; p.magic = true; }
+      if(/fogo|chama|flamejante|vulcao|infernal/.test(n)){ p.accent = '#ff7a2f'; p.liquid = '#ff7a2f'; p.magic = true; }
+      if(/gelo|gelada|congelante|neve|inverno/.test(n)){ p.blade = '#bfe6f2'; p.bladeL = '#ffffff'; p.bladeD = '#7fc4dd'; p.accent = '#5ec8e6'; p.liquid = '#5ec8e6'; p.magic = true; }
+      if(/veneno|venenosa|toxica/.test(n)){ p.accent = '#57c84a'; p.liquid = '#57c84a'; }
+      if(/sangue|sangrenta/.test(n)){ p.accent = '#d42a2a'; p.liquid = '#d42a2a'; }
+      if(/sagrada|sagrado|divina|divino|luz|celestial/.test(n)){ p.accent = '#ffe9a8'; p.magic = true; }
+      if(/magica|magico|arcana|arcano|encantada|encantado|runa/.test(n)) p.magic = true;
+      if(/cura|curativa|vida/.test(n)) p.liquid = '#e0453a';
+      if(/mana|azul/.test(n)) p.liquid = '#3a7bd5';
+      if(/rubi|vermelh/.test(n)) p.accent = '#e0453a';
+      if(/esmeralda|verde/.test(n)) p.accent = '#2fbf71';
+      if(/safira/.test(n)) p.accent = '#3a7bd5';
+      if(/ametista|roxa|roxo/.test(n)) p.accent = '#9b59d0';
+      if(/diamante|cristal/.test(n)) p.accent = '#cfeef7';
+      return p;
+    }
+    /* Desenho do item no quadrado (e grande, no detalhe): SVG gerado
+       pelo tipo + material, com fundo tingido pela categoria. */
+    function itemArt(it){
+      var kind = itemKind(it.name, it.cat), p = itemPalette(it.name, it.cat);
+      var bg = { 'Arma':'#40261e', 'Armadura':'#2c3138', 'Escudo':'#33302a', 'Munição':'#2e2a1e',
+                 'Poção':'#2a2138', 'Comida':'#2c3520', 'Tesouro':'#3a3018', 'Ferramenta':'#2a2f33' }[it.cat] || '#2e2a26';
+      var B = p.blade, BL = p.bladeL, BD = p.bladeD, W = p.wood, WD = p.woodD, G = p.gold, GD = p.goldD, A = p.accent;
+      var d = '';
+      if(kindIn(kind, BLADE_KINDS)){
+        if(kind === 'scimitar'){
+          d = '<path d="M45 53 Q72 47 83 13 Q64 29 51 41 Q43 47 45 53 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M50 47 Q70 40 79 20" fill="none" stroke="' + BL + '" stroke-width="3" opacity=".7"/>'
+            + '<line x1="54" y1="58" x2="38" y2="42" stroke="' + G + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<line x1="46" y1="50" x2="31" y2="65" stroke="' + WD + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<circle cx="27" cy="69" r="6" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>';
+        } else if(kind === 'rapier'){
+          d = '<polygon points="50,53 84,12 45,49" fill="' + B + '" stroke="' + BD + '" stroke-width="1.6" stroke-linejoin="round"/>'
+            + '<circle cx="45" cy="51" r="11" fill="' + G + '" stroke="' + GD + '" stroke-width="2.5"/>'
+            + '<circle cx="45" cy="51" r="5.5" fill="' + GD + '"/>'
+            + '<path d="M38 58 Q30 62 29 70" fill="none" stroke="' + G + '" stroke-width="4" stroke-linecap="round"/>'
+            + '<line x1="40" y1="57" x2="29" y2="68" stroke="' + WD + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<circle cx="26" cy="71" r="5" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>';
+        } else if(kind === 'sickle'){
+          d = '<path d="M47 55 Q42 22 76 13 Q55 27 57 49 Q55 61 47 55 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M51 48 Q50 28 68 19" fill="none" stroke="' + BL + '" stroke-width="3" opacity=".7"/>'
+            + '<line x1="47" y1="54" x2="36" y2="76" stroke="' + W + '" stroke-width="10" stroke-linecap="round"/>'
+            + '<line x1="42" y1="65" x2="50" y2="69" stroke="' + WD + '" stroke-width="4" stroke-linecap="round"/>'
+            + '<circle cx="34" cy="79" r="5" fill="' + GD + '"/>';
+        } else {
+          var s = kind === 'dagger' ? 0.68 : (kind === 'shortsword' ? 0.86 : (kind === 'greatsword' ? 1.13 : 1));
+          d = '<g transform="translate(48 48) scale(' + s + ') translate(-48 -48)">'
+            + '<polygon points="50,54 79,17 43,47" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<polygon points="50,54 79,17 46,50" fill="' + BL + '" opacity=".65"/>'
+            + '<line x1="' + (kind === 'greatsword' ? 59 : 55) + '" y1="' + (kind === 'greatsword' ? 63 : 59) + '" x2="' + (kind === 'greatsword' ? 33 : 37) + '" y2="' + (kind === 'greatsword' ? 37 : 41) + '" stroke="' + G + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<line x1="46" y1="50" x2="' + (kind === 'greatsword' ? 26 : 31) + '" y2="' + (kind === 'greatsword' ? 70 : 65) + '" stroke="' + WD + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<line x1="42" y1="54" x2="35" y2="61" stroke="' + W + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<circle cx="' + (kind === 'greatsword' ? 22 : 27) + '" cy="' + (kind === 'greatsword' ? 74 : 69) + '" r="6" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>'
+            + '<circle cx="' + (kind === 'greatsword' ? 22 : 27) + '" cy="' + (kind === 'greatsword' ? 74 : 69) + '" r="2.6" fill="' + A + '"/></g>';
+        }
+      } else if(kindIn(kind, AXE_KINDS)){
+        var as = kind === 'handaxe' ? 0.76 : (kind === 'greataxe' ? 1.14 : 1);
+        d = '<g transform="translate(48 48) scale(' + as + ') translate(-48 -48)">'
+          + '<line x1="28" y1="80" x2="60" y2="26" stroke="' + W + '" stroke-width="8" stroke-linecap="round"/>'
+          + '<path d="M58 16 Q86 22 84 50 Q69 45 58 47 L54 29 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<path d="M58 16 Q86 22 84 50 Q75 38 60 33 Z" fill="' + BL + '" opacity=".6"/>'
+          + (kind === 'greataxe' ? '<polygon points="56,24 40,14 50,34" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>' : '')
+          + '<circle cx="57" cy="32" r="4" fill="' + G + '"/></g>';
+      } else if(kindIn(kind, IMPACT_KINDS)){
+        if(kind === 'mace' || kind === 'morningstar'){
+          d = '<line x1="30" y1="78" x2="56" y2="44" stroke="' + W + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<circle cx="64" cy="30" r="16" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5"/>'
+            + (kind === 'morningstar'
+              ? '<path d="M64 6 L68 18 L80 12 L73 23 L86 26 L74 32 L84 42 L71 39 L72 52 L64 41 L55 51 L56 38 L43 41 L53 32 L41 25 L54 23 L47 12 L59 18 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+                + '<circle cx="64" cy="30" r="7" fill="' + BL + '" opacity=".7"/>'
+              : '<path d="M64 15 V45 M50 22 Q64 30 78 22 M50 38 Q64 30 78 38" fill="none" stroke="' + BD + '" stroke-width="3.5"/>'
+                + '<circle cx="64" cy="30" r="4.5" fill="' + A + '"/>')
+            + '<circle cx="27" cy="81" r="5" fill="' + G + '"/>';
+        } else if(kind === 'flail'){
+          d = '<line x1="26" y1="80" x2="46" y2="52" stroke="' + W + '" stroke-width="9" stroke-linecap="round"/>'
+            + '<path d="M46 52 Q58 34 70 38" fill="none" stroke="' + BD + '" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/>'
+            + '<circle cx="70" cy="26" r="14" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5"/>'
+            + '<path d="M70 6 L74 17 L85 12 L78 22 L90 26 L79 31 L87 41 L76 37 L75 49 L70 38 L62 48 L62 36 L50 39 L59 31 L48 24 L60 22 L54 11 L65 17 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<circle cx="23" cy="83" r="5" fill="' + G + '"/>';
+        } else if(kind === 'pick'){
+          /* picareta de guerra: cabo e bico curvo de picareta */
+          d = '<line x1="28" y1="80" x2="56" y2="36" stroke="' + W + '" stroke-width="9" stroke-linecap="round"/>'
+            + '<path d="M42 24 Q72 10 84 40 Q68 28 54 34 Q44 38 40 34 Q38 28 42 24 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+            + '<path d="M48 27 Q68 19 79 34" fill="none" stroke="' + BL + '" stroke-width="3.5" opacity=".75"/>'
+            + '<rect x="34" y="22" width="17" height="15" rx="3" transform="rotate(24 42 29)" fill="' + B + '" stroke="' + BD + '" stroke-width="2"/>'
+            + '<circle cx="52" cy="38" r="4.5" fill="' + G + '"/><circle cx="25" cy="83" r="5" fill="' + GD + '"/>';
+        } else if(kind === 'club' || kind === 'greatclub'){
+          var cs = kind === 'greatclub' ? 1.16 : 0.9;
+          d = '<g transform="translate(48 48) scale(' + cs + ') translate(-48 -48)">'
+            + '<path d="M36 80 L56 28 Q60 18 70 22 Q79 26 74 38 L54 82 Q44 88 36 80 Z" fill="' + W + '" stroke="' + WD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+            + '<path d="M50 70 L64 34" stroke="' + WD + '" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>'
+            + '<circle cx="62" cy="42" r="3.5" fill="' + WD + '"/><circle cx="56" cy="58" r="3" fill="' + WD + '"/>'
+            + (kind === 'greatclub' ? '<circle cx="68" cy="30" r="3.5" fill="' + B + '"/><circle cx="60" cy="50" r="3.5" fill="' + B + '"/><circle cx="52" cy="68" r="3.5" fill="' + B + '"/>' : '')
+            + '</g>';
+        } else { /* martelos e malho */
+          var hs = kind === 'lighthammer' ? 0.74 : (kind === 'maul' ? 1.16 : 1);
+          d = '<g transform="translate(48 48) scale(' + hs + ') translate(-48 -48)">'
+            + '<line x1="28" y1="80" x2="56" y2="40" stroke="' + W + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<rect x="44" y="14" width="' + (kind === 'maul' ? 38 : 32) + '" height="' + (kind === 'maul' ? 28 : 24) + '" rx="5" transform="rotate(38 62 27)" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5"/>'
+            + '<path d="M52 20 L72 40" stroke="' + BL + '" stroke-width="4" opacity=".65"/>'
+            + (kind === 'warhammer' ? '<polygon points="48,18 32,8 42,30" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>' : '')
+            + '<circle cx="62" cy="28" r="4.5" fill="' + A + '"/><circle cx="25" cy="83" r="5" fill="' + G + '"/></g>';
+        }
+      } else if(kindIn(kind, BOW_KINDS)){
+        var bh = kind === 'shortbow' ? 27 : (kind === 'longbow' ? 42 : 36);
+        var bx = kind === 'longbow' ? 33 : 37;
+        d = '<path d="M' + bx + ' ' + (48 - bh) + ' Q' + (bx + 38) + ' 48 ' + bx + ' ' + (48 + bh) + '" fill="none" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>'
+          + '<line x1="' + bx + '" y1="' + (48 - bh) + '" x2="' + bx + '" y2="' + (48 + bh) + '" stroke="#e8ddc4" stroke-width="2"/>'
+          + '<line x1="' + (bx - 12) + '" y1="48" x2="76" y2="48" stroke="' + WD + '" stroke-width="4" stroke-linecap="round"/>'
+          + '<polygon points="76,48 64,42 66,48 64,54" fill="' + B + '" stroke="' + BD + '"/>'
+          + '<polygon points="' + (bx - 12) + ',48 ' + (bx - 3) + ',41 ' + (bx - 2) + ',48 ' + (bx - 3) + ',55" fill="' + A + '"/>';
+      } else if(kindIn(kind, XBOW_KINDS)){
+        var xs = kind === 'handcrossbow' ? 0.76 : (kind === 'heavycrossbow' ? 1.12 : 0.96);
+        d = '<g transform="translate(48 48) scale(' + xs + ') translate(-48 -48)">'
+          + '<path d="M14 34 Q48 18 82 34" fill="none" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>'
+          + '<line x1="14" y1="34" x2="82" y2="34" stroke="#e8ddc4" stroke-width="2"/>'
+          + '<rect x="42" y="28" width="12" height="50" rx="5" fill="' + WD + '"/>'
+          + '<line x1="48" y1="16" x2="48" y2="64" stroke="' + B + '" stroke-width="4"/>'
+          + '<polygon points="48,10 41,23 55,23" fill="' + B + '" stroke="' + BD + '"/>'
+          + (kind === 'heavycrossbow'
+            ? '<path d="M38 22 Q48 12 58 22" fill="none" stroke="' + BD + '" stroke-width="4"/>'
+              + '<circle cx="34" cy="58" r="7" fill="none" stroke="' + G + '" stroke-width="4"/><circle cx="62" cy="58" r="7" fill="none" stroke="' + G + '" stroke-width="4"/>'
+            : '')
+          + '<rect x="40" y="62" width="16" height="9" rx="3" fill="' + W + '"/></g>';
+      } else if(kindIn(kind, POLEARM_KINDS)){
+        if(kind === 'quarterstaff'){
+          d = '<line x1="22" y1="86" x2="74" y2="10" stroke="' + W + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<path d="M34 68 L42 74 M54 40 L62 46" stroke="' + WD + '" stroke-width="5" stroke-linecap="round"/>'
+            + '<circle cx="74" cy="10" r="5" fill="' + GD + '"/><circle cx="22" cy="86" r="5" fill="' + GD + '"/>';
+        } else if(kind === 'staff'){
+          d = '<line x1="28" y1="80" x2="64" y2="30" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<circle cx="70" cy="22" r="13" fill="' + A + '" opacity=".35"/><circle cx="70" cy="22" r="9" fill="' + A + '"/>'
+            + '<circle cx="66" cy="18" r="3" fill="#fff" opacity=".8"/>'
+            + '<path d="M60 34 Q70 28 80 34" fill="none" stroke="' + G + '" stroke-width="4" stroke-linecap="round"/>';
+        } else if(kind === 'trident'){
+          d = '<line x1="30" y1="84" x2="56" y2="42" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<path d="M44 44 L38 16 M56 42 L58 12 M68 40 L78 16" fill="none" stroke="' + B + '" stroke-width="6" stroke-linecap="round"/>'
+            + '<polygon points="38,8 33,20 44,19" fill="' + B + '" stroke="' + BD + '"/>'
+            + '<polygon points="58,4 52,16 64,16" fill="' + B + '" stroke="' + BD + '"/>'
+            + '<polygon points="79,8 72,18 83,20" fill="' + B + '" stroke="' + BD + '"/>'
+            + '<path d="M44 44 Q56 50 68 40" fill="none" stroke="' + BD + '" stroke-width="5"/>';
+        } else if(kind === 'halberd'){
+          d = '<line x1="26" y1="84" x2="62" y2="28" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<polygon points="62,30 74,6 70,34" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M63 24 Q88 26 86 50 Q74 44 63 45 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M60 30 Q44 28 40 40 Q52 42 59 40 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>';
+        } else if(kind === 'glaive'){
+          d = '<line x1="24" y1="84" x2="56" y2="40" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<path d="M56 42 Q58 16 82 8 Q76 34 62 46 Q55 48 56 42 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M61 38 Q64 20 77 13" fill="none" stroke="' + BL + '" stroke-width="3" opacity=".7"/>'
+            + '<rect x="50" y="40" width="13" height="9" rx="3" transform="rotate(-38 56 44)" fill="' + GD + '"/>';
+        } else if(kind === 'lance'){
+          d = '<line x1="20" y1="84" x2="62" y2="34" stroke="' + W + '" stroke-width="9" stroke-linecap="round"/>'
+            + '<polygon points="60,36 84,10 72,42" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M44 52 L62 40 L66 52 L50 64 Z" fill="' + G + '" stroke="' + GD + '" stroke-width="2" stroke-linejoin="round"/>';
+        } else if(kind === 'pike'){
+          d = '<line x1="14" y1="90" x2="76" y2="18" stroke="' + W + '" stroke-width="6" stroke-linecap="round"/>'
+            + '<polygon points="74,22 86,6 80,28" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M30 72 L38 78 M52 46 L60 52" stroke="' + WD + '" stroke-width="4" stroke-linecap="round"/>';
+        } else { /* lança e azagaia */
+          var js = kind === 'javelin' ? 0.88 : 1;
+          d = '<g transform="translate(48 48) scale(' + js + ') translate(-48 -48)">'
+            + '<line x1="26" y1="82" x2="64" y2="30" stroke="' + W + '" stroke-width="' + (kind === 'javelin' ? 5.5 : 7) + '" stroke-linecap="round"/>'
+            + '<polygon points="63,33 81,9 74,39 57,41" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<polygon points="63,33 81,9 67,34" fill="' + BL + '" opacity=".65"/>'
+            + '<path d="M42 60 L50 66" stroke="' + WD + '" stroke-width="5" stroke-linecap="round"/></g>';
+        }
+      } else if(kind === 'whip'){
+        d = '<path d="M30 74 Q20 40 46 30 Q76 20 72 44 Q69 60 54 54" fill="none" stroke="' + WD + '" stroke-width="6" stroke-linecap="round"/>'
+          + '<line x1="30" y1="74" x2="24" y2="84" stroke="' + W + '" stroke-width="9" stroke-linecap="round"/>'
+          + '<circle cx="54" cy="54" r="4" fill="' + A + '"/>';
+      } else if(kind === 'dart'){
+        d = '<line x1="32" y1="68" x2="68" y2="32" stroke="' + W + '" stroke-width="6" stroke-linecap="round"/>'
+          + '<polygon points="66,34 84,16 76,40" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<polygon points="32,68 18,62 28,52" fill="' + A + '"/>'
+          + '<polygon points="32,68 38,82 48,72" fill="' + A + '" opacity=".8"/>';
+      } else if(kind === 'sling'){
+        d = '<path d="M48 16 Q30 40 34 62 M48 16 Q66 40 62 62" fill="none" stroke="' + WD + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<circle cx="48" cy="14" r="6" fill="none" stroke="' + WD + '" stroke-width="4"/>'
+          + '<path d="M30 62 Q48 78 66 62 Q62 82 48 82 Q34 82 30 62 Z" fill="' + W + '" stroke="' + WD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+          + '<circle cx="48" cy="64" r="10" fill="' + B + '" stroke="' + BD + '" stroke-width="2"/>';
+      } else if(kind === 'net'){
+        d = '<circle cx="48" cy="48" r="34" fill="rgba(232,221,196,.10)" stroke="#e8ddc4" stroke-width="3.5"/>'
+          + '<path d="M24 30 L72 66 M24 66 L72 30 M18 48 H78 M48 14 V82 M30 22 L66 74 M66 22 L30 74" stroke="#e8ddc4" stroke-width="2.2" opacity=".85"/>'
+          + [0,45,90,135,180,225,270,315].map(function(a){
+              var r = a * Math.PI / 180;
+              return '<circle cx="' + (48 + 34 * Math.cos(r)).toFixed(1) + '" cy="' + (48 + 34 * Math.sin(r)).toFixed(1) + '" r="4.5" fill="' + BD + '" stroke="' + B + '" stroke-width="1.5"/>';
+            }).join('')
+          + '<path d="M72 72 Q84 80 82 90" fill="none" stroke="' + WD + '" stroke-width="5" stroke-linecap="round"/>';
+      } else if(kind === 'blowgun'){
+        d = '<line x1="16" y1="78" x2="72" y2="24" stroke="' + W + '" stroke-width="10" stroke-linecap="round"/>'
+          + '<line x1="16" y1="78" x2="72" y2="24" stroke="' + WD + '" stroke-width="3" stroke-linecap="round" opacity=".65"/>'
+          + '<circle cx="15" cy="79" r="7" fill="' + GD + '"/>'
+          + '<path d="M34 62 L41 69 M52 44 L59 51" stroke="' + GD + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<line x1="70" y1="26" x2="82" y2="14" stroke="' + B + '" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<polygon points="86,10 78,12 82,20" fill="' + B + '" stroke="' + BD + '"/>';
+      } else if(kind === 'gloves'){
+        d = '<path d="M28 84 V44 Q28 30 40 30 Q52 30 52 44 V84 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+          + '<path d="M52 52 Q66 46 66 58 Q66 68 52 66" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5"/>'
+          + '<path d="M28 62 H52 M34 40 V58 M44 40 V58" stroke="' + BD + '" stroke-width="3"/>'
+          + '<rect x="25" y="76" width="30" height="10" rx="3" fill="' + GD + '"/>';
+      } else if(kind === 'arrows'){
+        d = '<polygon points="34,52 62,52 58,84 38,84" fill="' + WD + '" stroke="' + W + '" stroke-width="2"/>'
+          + '<rect x="33" y="50" width="30" height="7" rx="3" fill="' + G + '"/>'
+          + [38, 48, 58].map(function(x, i){
+              return '<line x1="' + x + '" y1="54" x2="' + (x - 6 + i * 6) + '" y2="22" stroke="' + W + '" stroke-width="4" stroke-linecap="round"/>'
+                + '<polygon points="' + (x - 6 + i * 6) + ',12 ' + (x - 11 + i * 6) + ',24 ' + (x - 1 + i * 6) + ',24" fill="' + B + '" stroke="' + BD + '"/>'
+                + '<polygon points="' + x + ',54 ' + (x - 7) + ',44 ' + (x + 1) + ',42" fill="' + A + '"/>';
+            }).join('');
+      } else if(kind === 'shield'){
+        d = '<path d="M48 12 L76 20 V48 Q76 72 48 86 Q20 72 20 48 V20 Z" fill="' + B + '" stroke="' + GD + '" stroke-width="4" stroke-linejoin="round"/>'
+          + '<path d="M48 12 L76 20 V48 Q76 72 48 86 Z" fill="' + BD + '" opacity=".45"/>'
+          + '<path d="M48 26 V72 M32 40 H64" stroke="' + A + '" stroke-width="7" stroke-linecap="round"/>'
+          + '<circle cx="48" cy="48" r="7" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>';
+      } else if(kind === 'armor'){
+        d = '<circle cx="26" cy="30" r="11" fill="' + BD + '" stroke="' + B + '" stroke-width="2"/>'
+          + '<circle cx="70" cy="30" r="11" fill="' + BD + '" stroke="' + B + '" stroke-width="2"/>'
+          + '<path d="M34 20 Q48 30 62 20 L68 38 L64 78 Q48 84 32 78 L28 38 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<path d="M48 30 V78 M33 48 Q48 54 63 48 M34 64 Q48 70 62 64" fill="none" stroke="' + BD + '" stroke-width="3"/>'
+          + '<circle cx="48" cy="42" r="5" fill="' + A + '"/>';
+      } else if(kind === 'helmet'){
+        d = '<path d="M26 62 Q24 28 48 24 Q72 28 70 62 L62 62 L62 76 L34 76 L34 62 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<path d="M48 24 Q40 10 28 12 Q40 18 42 26 Z" fill="' + A + '"/>'
+          + '<rect x="38" y="52" width="20" height="5" rx="2.5" fill="#1d1a16"/>'
+          + '<path d="M42 64 V74 M48 64 V74 M54 64 V74" stroke="' + BD + '" stroke-width="3" stroke-linecap="round"/>';
+      } else if(kind === 'boots'){
+        d = '<path d="M28 18 H42 V56 L58 66 V78 H28 Z" fill="' + WD + '" stroke="' + W + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<path d="M52 18 H66 V56 L82 66 V78 H52 Z" fill="' + W + '" stroke="' + WD + '" stroke-width="2" stroke-linejoin="round" transform="translate(-8 4)"/>'
+          + '<rect x="28" y="70" width="30" height="8" fill="' + GD + '"/><rect x="44" y="74" width="30" height="8" fill="' + GD + '"/>';
+      } else if(kind === 'cloak'){
+        d = '<path d="M48 16 Q70 24 74 82 Q60 74 48 82 Q36 74 22 82 Q26 24 48 16 Z" fill="' + A + '" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-linejoin="round"/>'
+          + '<path d="M48 22 V78" stroke="rgba(0,0,0,.3)" stroke-width="4"/>'
+          + '<circle cx="48" cy="24" r="6" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>';
+      } else if(kind === 'ring'){
+        d = '<circle cx="48" cy="58" r="24" fill="none" stroke="' + G + '" stroke-width="9"/>'
+          + '<circle cx="48" cy="58" r="24" fill="none" stroke="' + GD + '" stroke-width="2" stroke-dasharray="4 7"/>'
+          + '<polygon points="48,12 62,28 48,42 34,28" fill="' + A + '" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linejoin="round"/>'
+          + '<polygon points="48,12 62,28 48,28" fill="#fff" opacity=".45"/>';
+      } else if(kind === 'necklace'){
+        d = '<path d="M26 14 Q48 52 70 14" fill="none" stroke="' + G + '" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/>'
+          + '<polygon points="48,44 64,62 48,84 32,62" fill="' + A + '" stroke="' + GD + '" stroke-width="3" stroke-linejoin="round"/>'
+          + '<polygon points="48,44 64,62 48,62" fill="#fff" opacity=".4"/>';
+      } else if(kind === 'gem'){
+        d = '<polygon points="48,14 74,38 48,84 22,38" fill="' + A + '" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linejoin="round"/>'
+          + '<polygon points="22,38 74,38 62,22 34,22" fill="#fff" opacity=".35"/>'
+          + '<path d="M34 22 L48 84 L62 22 M22 38 H74" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/>';
+      } else if(kind === 'coins'){
+        d = '<ellipse cx="38" cy="70" rx="20" ry="8" fill="' + GD + '"/><ellipse cx="38" cy="62" rx="20" ry="8" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>'
+          + '<ellipse cx="60" cy="76" rx="20" ry="8" fill="' + GD + '"/><ellipse cx="60" cy="68" rx="20" ry="8" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>'
+          + '<circle cx="48" cy="38" r="17" fill="' + G + '" stroke="' + GD + '" stroke-width="3"/>'
+          + '<path d="M48 28 L51 35 L58 35 L53 40 L55 47 L48 43 L41 47 L43 40 L38 35 L45 35 Z" fill="' + GD + '"/>';
+      } else if(kind === 'potion' || kind === 'bottle'){
+        d = '<rect x="41" y="14" width="14" height="12" rx="3" fill="' + W + '"/>'
+          + '<path d="M42 26 H54 L56 40 Q74 50 70 68 Q66 84 48 84 Q30 84 26 68 Q22 50 40 40 Z" fill="rgba(210,230,240,.28)" stroke="#cfe3ec" stroke-width="2.5" stroke-linejoin="round"/>'
+          + '<path d="M30 58 Q48 50 66 58 Q68 76 48 79 Q28 76 30 58 Z" fill="' + p.liquid + '"/>'
+          + '<circle cx="40" cy="66" r="3.5" fill="#fff" opacity=".55"/><circle cx="54" cy="71" r="2.5" fill="#fff" opacity=".55"/><circle cx="48" cy="60" r="2" fill="#fff" opacity=".55"/>'
+          + '<path d="M34 46 Q30 58 34 70" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>';
+      } else if(kind === 'apple'){
+        var fruit = /dourad|ouro/.test(normText(it.name)) ? G : (/verde/.test(normText(it.name)) ? '#57c84a' : '#d63a2e');
+        d = '<path d="M48 34 Q36 22 26 34 Q16 48 26 68 Q34 84 48 78 Q62 84 70 68 Q80 48 70 34 Q60 22 48 34 Z" fill="' + fruit + '" stroke="rgba(0,0,0,.3)" stroke-width="2"/>'
+          + '<path d="M48 32 Q50 20 58 16" fill="none" stroke="' + WD + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<path d="M56 18 Q72 10 76 22 Q64 30 56 18 Z" fill="#4da33f"/>'
+          + '<ellipse cx="36" cy="48" rx="6" ry="11" fill="#fff" opacity=".35" transform="rotate(-18 36 48)"/>';
+      } else if(kind === 'bread'){
+        d = '<path d="M20 58 Q16 34 48 32 Q80 34 76 58 Q74 72 60 74 H36 Q22 72 20 58 Z" fill="#d99a4e" stroke="#a96c2c" stroke-width="2"/>'
+          + '<path d="M34 44 L42 54 M48 42 L56 52 M62 44 L68 52" stroke="#a96c2c" stroke-width="4" stroke-linecap="round"/>';
+      } else if(kind === 'cheese'){
+        d = '<polygon points="16,70 80,70 80,34" fill="#f2c53d" stroke="#c9971f" stroke-width="2" stroke-linejoin="round"/>'
+          + '<polygon points="16,70 80,70 72,80 24,80" fill="#e0aa25"/>'
+          + '<circle cx="62" cy="58" r="6" fill="#d9a41f"/><circle cx="42" cy="64" r="4" fill="#d9a41f"/><circle cx="72" cy="44" r="3.5" fill="#d9a41f"/>';
+      } else if(kind === 'meat'){
+        d = '<ellipse cx="42" cy="42" rx="24" ry="20" fill="#b5523c" stroke="#8a3a28" stroke-width="2" transform="rotate(-32 42 42)"/>'
+          + '<ellipse cx="34" cy="34" rx="10" ry="6" fill="#d97b5f" transform="rotate(-32 34 34)"/>'
+          + '<line x1="56" y1="56" x2="72" y2="72" stroke="#f0e6d2" stroke-width="9" stroke-linecap="round"/>'
+          + '<circle cx="74" cy="70" r="7" fill="#f0e6d2"/><circle cx="70" cy="78" r="7" fill="#f0e6d2"/>';
+      } else if(kind === 'book'){
+        d = '<path d="M48 26 Q34 18 20 22 V76 Q34 72 48 80 Q62 72 76 76 V22 Q62 18 48 26 Z" fill="#f0e6d2" stroke="' + WD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<path d="M48 26 V80" stroke="' + WD + '" stroke-width="3"/>'
+          + '<path d="M27 34 Q37 31 43 35 M27 46 Q37 43 43 47 M53 35 Q59 31 69 34 M53 47 Q59 43 69 46" fill="none" stroke="#9a8a70" stroke-width="3" stroke-linecap="round"/>'
+          + '<path d="M20 22 Q34 18 48 26 Q62 18 76 22 L76 30 Q62 26 48 34 Q34 26 20 30 Z" fill="' + A + '"/>';
+      } else if(kind === 'scroll'){
+        d = '<rect x="26" y="22" width="44" height="52" rx="4" fill="#f0e6d2" stroke="#c9b48c" stroke-width="2"/>'
+          + '<ellipse cx="26" cy="48" rx="7" ry="26" fill="#e2d2ae" stroke="#c9b48c" stroke-width="2"/>'
+          + '<ellipse cx="70" cy="48" rx="7" ry="26" fill="#e2d2ae" stroke="#c9b48c" stroke-width="2"/>'
+          + '<path d="M38 36 H60 M38 47 H60 M38 58 H52" stroke="#9a8a70" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<circle cx="58" cy="62" r="6" fill="' + A + '"/>';
+      } else if(kind === 'key'){
+        d = '<circle cx="34" cy="34" r="16" fill="none" stroke="' + G + '" stroke-width="8"/>'
+          + '<line x1="45" y1="45" x2="76" y2="76" stroke="' + G + '" stroke-width="9" stroke-linecap="round"/>'
+          + '<line x1="64" y1="64" x2="76" y2="54" stroke="' + G + '" stroke-width="8" stroke-linecap="round"/>'
+          + '<line x1="74" y1="74" x2="84" y2="64" stroke="' + G + '" stroke-width="8" stroke-linecap="round"/>';
+      } else if(kind === 'rope'){
+        d = '<circle cx="46" cy="50" r="28" fill="none" stroke="#c9a35f" stroke-width="9"/>'
+          + '<circle cx="46" cy="50" r="17" fill="none" stroke="#b08a44" stroke-width="8"/>'
+          + '<circle cx="46" cy="50" r="7" fill="none" stroke="#c9a35f" stroke-width="6"/>'
+          + '<path d="M68 68 Q82 76 78 86" fill="none" stroke="#c9a35f" stroke-width="7" stroke-linecap="round"/>';
+      } else if(kind === 'torch'){
+        d = '<line x1="48" y1="52" x2="48" y2="84" stroke="' + WD + '" stroke-width="10" stroke-linecap="round"/>'
+          + '<path d="M48 8 Q64 28 58 44 Q54 56 48 56 Q42 56 38 44 Q32 28 48 8 Z" fill="#ff7a2f"/>'
+          + '<path d="M48 24 Q58 36 54 46 Q51 52 48 52 Q45 52 42 46 Q38 36 48 24 Z" fill="#ffc93d"/>'
+          + '<rect x="40" y="52" width="16" height="8" rx="3" fill="' + GD + '"/>';
+      } else if(kind === 'lantern'){
+        d = '<path d="M38 22 Q48 10 58 22" fill="none" stroke="' + GD + '" stroke-width="4"/>'
+          + '<rect x="32" y="22" width="32" height="8" rx="3" fill="' + GD + '"/>'
+          + '<rect x="34" y="30" width="28" height="40" rx="5" fill="rgba(255,201,61,.3)" stroke="' + GD + '" stroke-width="3"/>'
+          + '<circle cx="48" cy="50" r="11" fill="#ffc93d"/><circle cx="48" cy="50" r="5" fill="#fff3c4"/>'
+          + '<rect x="30" y="70" width="36" height="9" rx="3" fill="' + GD + '"/>';
+      } else if(kind === 'pack'){
+        d = '<rect x="26" y="30" width="44" height="52" rx="12" fill="' + W + '" stroke="' + WD + '" stroke-width="2"/>'
+          + '<path d="M26 44 Q48 34 70 44 L70 56 Q48 47 26 56 Z" fill="' + WD + '"/>'
+          + '<rect x="38" y="60" width="20" height="16" rx="4" fill="' + WD + '"/>'
+          + '<path d="M36 30 Q48 16 60 30" fill="none" stroke="' + WD + '" stroke-width="6"/>'
+          + '<rect x="43" y="48" width="10" height="8" rx="2" fill="' + G + '"/>';
+      } else if(kind === 'kit'){
+        d = '<rect x="18" y="40" width="60" height="40" rx="7" fill="' + WD + '" stroke="' + W + '" stroke-width="2"/>'
+          + '<rect x="18" y="40" width="60" height="13" rx="6" fill="' + W + '"/>'
+          + '<path d="M36 40 Q48 24 60 40" fill="none" stroke="' + GD + '" stroke-width="6"/>'
+          + '<rect x="42" y="50" width="12" height="14" rx="3" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>'
+          + '<circle cx="48" cy="57" r="3" fill="' + WD + '"/>';
+      } else if(kind === 'tool'){
+        d = '<path d="M62 16 a15 15 0 1 0 15 15 L64 44 L52 32 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<line x1="56" y1="40" x2="28" y2="76" stroke="' + B + '" stroke-width="11" stroke-linecap="round"/>'
+          + '<line x1="56" y1="40" x2="28" y2="76" stroke="' + BD + '" stroke-width="3" stroke-linecap="round"/>';
+      } else { /* chest / outro */
+        d = '<path d="M18 44 Q20 24 48 24 Q76 24 78 44 Z" fill="' + W + '" stroke="' + WD + '" stroke-width="2"/>'
+          + '<rect x="18" y="44" width="60" height="36" rx="5" fill="' + WD + '" stroke="' + W + '" stroke-width="2"/>'
+          + '<rect x="18" y="44" width="60" height="8" fill="' + GD + '"/>'
+          + '<rect x="41" y="46" width="14" height="18" rx="4" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>'
+          + '<circle cx="48" cy="54" r="3.5" fill="' + WD + '"/>';
+      }
+      var spark = p.magic
+        ? '<path d="M18 20 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="' + A + '"/>'
+          + '<path d="M78 62 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="' + A + '" opacity=".85"/>'
+        : '';
+      return '<svg viewBox="0 0 96 96" role="img" aria-label="' + esc(it.name || 'Item') + '">'
+        + '<rect x="2" y="2" width="92" height="92" rx="15" fill="' + bg + '"/>'
+        + '<circle cx="48" cy="46" r="33" fill="#ffffff" opacity=".07"/>'
+        + '<ellipse cx="48" cy="84" rx="26" ry="5" fill="#000" opacity=".3"/>'
+        + d + spark + '</svg>';
+    }
+    /* Propriedades inferidas pelo nome quando não é item da tabela
+       (espada de prata já nasce com dano/alcance; flechas com usada em;
+       poção de cura com efeito...). O jogador ajusta no Editar. */
+    function guessProps(name, cat){
+      var n = normText(name || ''), kind = itemKind(name, cat), out = {};
+      if(!n.trim()) return out;
+      if(cat === 'Arma'){
+        var dano = { sword:'1d8 cortante', longsword:'1d8 cortante', shortsword:'1d6 perfurante',
+                     greatsword:'2d6 cortante', scimitar:'1d6 cortante', rapier:'1d8 perfurante',
+                     dagger:'1d4 perfurante', sickle:'1d4 cortante',
+                     axe:'1d8 cortante', handaxe:'1d6 cortante', battleaxe:'1d8 cortante', greataxe:'1d12 cortante',
+                     mace:'1d6 concussão', morningstar:'1d8 perfurante', flail:'1d8 concussão',
+                     warhammer:'1d8 concussão', lighthammer:'1d4 concussão', maul:'2d6 concussão',
+                     club:'1d4 concussão', greatclub:'1d8 concussão', pick:'1d8 perfurante',
+                     bow:'1d6 perfurante', shortbow:'1d6 perfurante', longbow:'1d8 perfurante',
+                     crossbow:'1d8 perfurante', handcrossbow:'1d6 perfurante',
+                     lightcrossbow:'1d8 perfurante', heavycrossbow:'1d10 perfurante',
+                     spear:'1d6 perfurante', javelin:'1d6 perfurante', trident:'1d6 perfurante',
+                     lance:'1d12 perfurante', pike:'1d10 perfurante', halberd:'1d10 cortante',
+                     glaive:'1d10 cortante', quarterstaff:'1d6 concussão', staff:'1d6 concussão',
+                     whip:'1d4 cortante', dart:'1d4 perfurante', sling:'1d4 concussão',
+                     blowgun:'1 perfurante' }[kind];
+        if(dano) out.dano = dano;
+        out.alcance = kindIn(kind, BOW_KINDS) || kindIn(kind, XBOW_KINDS) ? '24/96 m'
+          : (kind === 'dart' ? '6/18 m' : (kind === 'sling' ? '9/36 m'
+          : (kind === 'blowgun' ? '7,5/30 m' : (kind === 'net' ? '1,5/4,5 m'
+          : (kind === 'whip' || kindIn(kind, ['halberd','glaive','pike','lance'])
+              ? '3 m (alcance)' : 'Corpo a corpo (1,5 m)')))));
+        if(kindIn(kind, ['dagger','sickle','shortsword','scimitar','handaxe','lighthammer','club','handcrossbow']))
+          out.propriedades = 'Leve';
+        if(kindIn(kind, BOW_KINDS)){ out.municao = 'Flechas'; out.propriedades = 'Duas mãos, munição'; }
+        if(kindIn(kind, XBOW_KINDS)){
+          out.municao = 'Virotes de besta';
+          out.propriedades = kind === 'handcrossbow' ? 'Carregamento, leve, munição' : 'Carregamento, duas mãos, munição';
+        }
+        if(kind === 'whip') out.propriedades = 'Acuidade, alcance';
+        if(kind === 'sling'){ out.municao = 'Pedras de funda'; out.propriedades = 'Munição'; }
+        if(kind === 'blowgun'){ out.municao = 'Agulhas de zarabatana'; out.propriedades = 'Carregamento, munição'; }
+        if(kind === 'net') out.propriedades = 'Arremesso, especial';
+        if(kind === 'dart') out.propriedades = 'Acuidade, arremesso';
+      } else if(cat === 'Munição'){
+        out.usadaEm = /virote/.test(n) ? 'Bestas' : (/pedras de funda/.test(n) ? 'Funda'
+          : (/agulha/.test(n) ? 'Zarabatana' : 'Arcos'));
+      } else if(cat === 'Poção'){
+        out.efeito = /cura/.test(n) ? 'Recupera 2d4 + 2 PV'
+          : (/veneno/.test(n) ? 'Envenena quem ingerir ou for atingido pela lâmina revestida'
+          : (/mana|magia/.test(n) ? 'Restaura energia mágica de quem beber'
+          : 'Efeito ao beber — defina no Editar'));
+      } else if(cat === 'Comida'){
+        out.efeito = /racao/.test(n) ? 'Alimenta por 1 dia de viagem' : 'Mata a fome e recupera o fôlego';
+      } else if(cat === 'Armadura'){
+        if(/couro|leve|acolchoada/.test(n)) out.ca = '11 + modificador de Des';
+        else if(/placas|pesada/.test(n)) out.ca = '18';
+        else if(/cota|malha/.test(n)) out.ca = '16';
+        if(/furtiv|silenciosa/.test(n)) out.furtividade = '—';
+      } else if(cat === 'Escudo'){
+        out.ca = '+2';
+      } else {
+        out.uso = { rope:'Amarrar, escalar e prender', torch:'Ilumina o caminho no escuro',
+          lantern:'Luz firme para explorar', key:'Abrir a fechadura certa', book:'Leitura e consulta',
+          scroll:'Ler, mostrar ou conjurar', pack:'Carregar o equipamento', kit:'Guardar e usar as ferramentas',
+          tool:'Trabalhos e reparos', ring:'Usar no dedo', necklace:'Usar no pescoço',
+          gem:'Vender ou guardar como tesouro', coins:'Gastar ou guardar' }[kind] || '';
+        if(!out.uso) delete out.uso;
+      }
+      return out;
+    }
+    /* Descrição curta gerada pelo nome/categoria/propriedades. */
+    function genItemDesc(name, cat, props){
+      props = props || {};
+      var n = normText(name || ''), kind = itemKind(name, cat);
+      var nome = String(name || 'Item').trim();
+      var cap = nome.charAt(0).toUpperCase() + nome.slice(1);
+      var mat = /prata/.test(n) ? ' de prata, com o fio claro que morde fundo em criaturas vulneráveis à prata'
+        : /ouro|dourad/.test(n) ? ' dourado, chamando atenção por onde passa'
+        : /negra|negro|sombra/.test(n) ? ' de um preto fosco que parece engolir a luz ao redor'
+        : /fogo|chama|flamejante/.test(n) ? ', quente ao toque, com brasas vivas correndo pela superfície'
+        : /gelo|gelada/.test(n) ? ', frio ao toque, com uma fina camada de geada que nunca derrete'
+        : /magica|magico|arcana|encantad/.test(n) ? ', com runas fracas pulsando sob a superfície'
+        : /gigante/.test(n) ? ', grande demais para mãos comuns'
+        : '';
+      var s1 = {
+        sword:'Uma lâmina bem equilibrada' + mat + ', pronta para o combate corpo a corpo.',
+        longsword:'Uma espada longa bem equilibrada' + mat + ', pronta para o combate corpo a corpo.',
+        shortsword:'Uma espada curta e rápida' + mat + ', feita para golpes precisos de perto.',
+        greatsword:'Uma espada grande de duas mãos' + mat + ', que corta com o peso do corpo inteiro.',
+        scimitar:'Uma cimitarra de lâmina curva' + mat + ', que corta deslizando no golpe.',
+        rapier:'Uma rapieira fina e precisa' + mat + ', feita para estocar onde a armadura falha.',
+        dagger:'Uma lâmina curta e discreta' + mat + ', fácil de esconder e rápida de sacar.',
+        sickle:'Uma foice curta de lâmina curva' + mat + ', que colhe no campo e no combate.',
+        axe:'Um machado de fio pesado' + mat + ', feito para golpes que derrubam.',
+        handaxe:'Uma machadinha leve' + mat + ', boa na mão e no arremesso.',
+        battleaxe:'Um machado de batalha de fio largo' + mat + ', feito para abrir caminho.',
+        greataxe:'Um machado grande de duas mãos' + mat + ', que derruba com um golpe só.',
+        mace:'Uma maça de cabeça pesada' + mat + ', que esmaga armadura e osso sem precisar de fio.',
+        morningstar:'Uma maça estrela de bola espinhosa' + mat + ', que fura e esmaga ao mesmo tempo.',
+        flail:'Um mangual de corrente e bola espinhosa' + mat + ', que contorna o escudo do inimigo.',
+        warhammer:'Um martelo de guerra com bico atrás' + mat + ', para amassar e perfurar armadura.',
+        lighthammer:'Um martelo leve' + mat + ', rápido na mão e bom de arremessar.',
+        maul:'Um malho enorme de duas mãos' + mat + ', que esmaga o que estiver na frente.',
+        club:'Um porrete de madeira dura' + mat + ', simples e direto.',
+        greatclub:'Uma clava grande de duas mãos' + mat + ', um tronco reforçado para esmagar.',
+        pick:'Uma picareta de guerra de bico curvo' + mat + ', feita para furar armadura com a ponta.',
+        bow:'Um arco flexível e preciso' + mat + ', para acertar de longe sem fazer barulho.',
+        shortbow:'Um arco curto e ágil' + mat + ', para acertar de longe sem fazer barulho.',
+        longbow:'Um arco longo de grande alcance' + mat + ', para acertar de muito longe sem fazer barulho.',
+        crossbow:'Uma besta de mecanismo firme' + mat + ', que dispara virotes com força brutal.',
+        handcrossbow:'Uma besta de mão compacta' + mat + ', para disparar com uma mão só.',
+        lightcrossbow:'Uma besta leve de mecanismo firme' + mat + ', que dispara virotes com força.',
+        heavycrossbow:'Uma besta pesada de mecanismo reforçado' + mat + ', que dispara virotes com força brutal.',
+        spear:'Uma lança de ponta afiada' + mat + ', que mantém o inimigo à distância.',
+        javelin:'Uma azagaia leve de arremesso' + mat + ', feita para voar longe e furar fundo.',
+        trident:'Um tridente de três pontas' + mat + ', que fura e prende ao mesmo tempo.',
+        lance:'Uma lança de montaria longa e pesada' + mat + ', feita para a carga a cavalo.',
+        pike:'Um pique bem longo' + mat + ', que alcança o inimigo antes que ele chegue.',
+        halberd:'Uma alabarda de machado, ponta e gancho' + mat + ', três armas numa haste só.',
+        glaive:'Uma glaive de lâmina longa na haste' + mat + ', que corta de longe com força.',
+        quarterstaff:'Um bordão de madeira resistente' + mat + ', apoio na estrada e arma nas horas ruins.',
+        staff:'Um cajado resistente' + mat + ', apoio na estrada e arma nas horas ruins.',
+        whip:'Um chicote longo e estalante' + mat + ', que alcança onde a espada não chega.',
+        dart:'Um dardo de arremesso' + mat + ', pequeno, rápido e preciso.',
+        sling:'Uma funda de couro' + mat + ', que gira e solta a pedra com força surpreendente.',
+        net:'Uma rede de arremesso com pesos nas bordas' + mat + ', para prender o inimigo no chão.',
+        blowgun:'Uma zarabatana longa e silenciosa' + mat + ', que sopra agulhas sem fazer barulho.',
+        gloves:'Manoplas reforçadas' + mat + ', proteção para as mãos no combate.',
+        shield:'Um escudo sólido' + mat + ', para segurar a linha e proteger quem está atrás.',
+        armor:'Uma armadura ajustada ao corpo' + mat + ', proteção para encarar o perigo de frente.',
+        helmet:'Proteção para a cabeça' + mat + ', sem tirar a visão do campo de batalha.',
+        boots:'Botas firmes' + mat + ', para estrada longa, lama e pedra.',
+        cloak:'Um manto pesado' + mat + ', que corta o vento e esconde o que vai por baixo.',
+        ring:'Um anel bem trabalhado' + mat + ', pequeno no dedo e grande no valor.',
+        necklace:'Uma peça de pescoço' + mat + ', daquelas que viram herança de família.',
+        gem:'Uma pedra preciosa lapidada' + mat + ', brilhando mesmo na penumbra.',
+        coins:'Moedas tilintando' + mat + ', o som favorito de qualquer aventureiro.',
+        potion:'Um frasco selado com um líquido ' + (/cura/.test(n) ? 'vermelho que cheira a ervas doces' : /veneno/.test(n) ? 'esverdeado e perigoso' : 'colorido que gira devagar') + ', pronto para usar na hora do aperto.',
+        apple:'Uma fruta fresca' + mat + ', suculenta e pronta para comer.',
+        bread:'Pão macio por dentro e crocante por fora, ainda com cheiro de forno.',
+        cheese:'Um pedaço generoso de queijo curado, forte no cheiro e no sabor.',
+        meat:'Carne bem temperada, daquelas que sustentam um dia inteiro de marcha.',
+        bottle:'Uma garrafa bem vedada, para brindar ou matar a sede na estrada.',
+        book:'Um livro de páginas gastas, cheio de anotações nas margens.',
+        scroll:'Um pergaminho enrolado e selado, esperando a hora de ser aberto.',
+        key:'Uma chave antiga' + mat + ', que certamente abre alguma porta importante.',
+        rope:'Um rolo firme e bem trançado, pronto para amarrar, descer ou prender.',
+        torch:'Uma tocha resinosa que pega fogo fácil e ilumina o caminho.',
+        lantern:'Uma lanterna de luz firme, que não apaga com o vento da masmorra.',
+        pack:'Uma bolsa espaçosa e reforçada, para carregar a vida de aventureiro.',
+        kit:'Uma caixa organizada com tudo no seu lugar, pronta para o trabalho.',
+        tool:'Uma ferramenta bem cuidada' + mat + ', que resolve o que a força bruta não resolve.',
+        arrows:'Munição bem feita' + mat + ', com pontas afiadas e penas alinhadas.',
+        chest:'Um recipiente reforçado' + mat + ', guardando o que quer que tenha sido posto dentro.'
+      }[kind] || (cap + ' — um item de ' + String(cat || 'outro').toLowerCase() + mat + ', guardado no inventário.');
+      var s2 = '';
+      if(cat === 'Arma' && props.dano) s2 = ' Causa ' + props.dano + (props.alcance ? ', com alcance de ' + props.alcance.toLowerCase() : '') + '.';
+      else if((cat === 'Armadura' || cat === 'Escudo') && props.ca) s2 = ' Classe de Armadura: ' + props.ca + '.';
+      else if((cat === 'Poção' || cat === 'Comida') && props.efeito) s2 = ' Efeito: ' + props.efeito.charAt(0).toLowerCase() + props.efeito.slice(1) + '.';
+      else if(cat === 'Munição' && props.usadaEm) s2 = ' Usada em: ' + props.usadaEm.toLowerCase() + '.';
+      else if(props.uso) s2 = ' Uso: ' + props.uso.charAt(0).toLowerCase() + props.uso.slice(1) + '.';
+      return s1 + s2;
+    }
+    /* ---------- Manequim anatômico articulado (2D, ossos) ----------
+       Nada de imagem estática segurando um desenho: a figura é um
+       manequim anatômico de esboço (cabeça oval com linhas-guia em
+       cruz, pescoço, tronco com linha central e arco do peito,
+       cintura, braços com antebraço e punho

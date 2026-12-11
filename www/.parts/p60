@@ -1,0 +1,548 @@
+NzZWQpIFhSZWYgZW50cnk6ICR7ZX1gKTtyZXR1cm4gdH1hc3luYyBmZXRjaElmUmVmQXN5bmMoZSx0KXtyZXR1cm4gZSBpbnN0YW5jZW9mIG4uUmVmP3RoaXMuZmV0Y2hBc3luYyhlLHQpOmV9YXN5bmMgZmV0Y2hBc3luYyhlLHQpe3RyeXtyZXR1cm4gdGhpcy5mZXRjaChlLHQpfWNhdGNoKGEpe2lmKCEoYSBpbnN0YW5jZW9mIHMuTWlzc2luZ0RhdGFFeGNlcHRpb24pKXRocm93IGE7YXdhaXQgdGhpcy5wZGZNYW5hZ2VyLnJlcXVlc3RSYW5nZShhLmJlZ2luLGEuZW5kKTtyZXR1cm4gdGhpcy5mZXRjaEFzeW5jKGUsdCl9fWdldENhdGFsb2dPYmooKXtyZXR1cm4gdGhpcy5yb290fX19LChlLHQsYSk9PntPYmplY3QuZGVmaW5lUHJvcGVydHkodCwiX19lc01vZHVsZSIse3ZhbHVlOiEwfSk7dC5NZXNzYWdlSGFuZGxlcj12b2lkIDA7dmFyIHI9YSgyKTtjb25zdCBuPTEsaT0yLHM9MSxvPTIsYz0zLGw9NCxoPTUsdT02LGQ9NyxmPTg7ZnVuY3Rpb24gd3JhcFJlYXNvbihlKXtlIGluc3RhbmNlb2YgRXJyb3J8fCJvYmplY3QiPT10eXBlb2YgZSYmbnVsbCE9PWV8fCgwLHIudW5yZWFjaGFibGUpKCd3cmFwUmVhc29uOiBFeHBlY3RlZCAicmVhc29uIiB0byBiZSBhIChwb3NzaWJseSBjbG9uZWQpIEVycm9yLicpO3N3aXRjaChlLm5hbWUpe2Nhc2UiQWJvcnRFeGNlcHRpb24iOnJldHVybiBuZXcgci5BYm9ydEV4Y2VwdGlvbihlLm1lc3NhZ2UpO2Nhc2UiTWlzc2luZ1BERkV4Y2VwdGlvbiI6cmV0dXJuIG5ldyByLk1pc3NpbmdQREZFeGNlcHRpb24oZS5tZXNzYWdlKTtjYXNlIlBhc3N3b3JkRXhjZXB0aW9uIjpyZXR1cm4gbmV3IHIuUGFzc3dvcmRFeGNlcHRpb24oZS5tZXNzYWdlLGUuY29kZSk7Y2FzZSJVbmV4cGVjdGVkUmVzcG9uc2VFeGNlcHRpb24iOnJldHVybiBuZXcgci5VbmV4cGVjdGVkUmVzcG9uc2VFeGNlcHRpb24oZS5tZXNzYWdlLGUuc3RhdHVzKTtjYXNlIlVua25vd25FcnJvckV4Y2VwdGlvbiI6cmV0dXJuIG5ldyByLlVua25vd25FcnJvckV4Y2VwdGlvbihlLm1lc3NhZ2UsZS5kZXRhaWxzKTtkZWZhdWx0OnJldHVybiBuZXcgci5Vbmtub3duRXJyb3JFeGNlcHRpb24oZS5tZXNzYWdlLGUudG9TdHJpbmcoKSl9fXQuTWVzc2FnZUhhbmRsZXI9Y2xhc3MgTWVzc2FnZUhhbmRsZXJ7Y29uc3RydWN0b3IoZSx0LGEpe3RoaXMuc291cmNlTmFtZT1lO3RoaXMudGFyZ2V0TmFtZT10O3RoaXMuY29tT2JqPWE7dGhpcy5jYWxsYmFja0lkPTE7dGhpcy5zdHJlYW1JZD0xO3RoaXMuc3RyZWFtU2lua3M9T2JqZWN0LmNyZWF0ZShudWxsKTt0aGlzLnN0cmVhbUNvbnRyb2xsZXJzPU9iamVjdC5jcmVhdGUobnVsbCk7dGhpcy5jYWxsYmFja0NhcGFiaWxpdGllcz1PYmplY3QuY3JlYXRlKG51bGwpO3RoaXMuYWN0aW9uSGFuZGxlcj1PYmplY3QuY3JlYXRlKG51bGwpO3RoaXMuX29uQ29tT2JqT25NZXNzYWdlPWU9Pntjb25zdCB0PWUuZGF0YTtpZih0LnRhcmdldE5hbWUhPT10aGlzLnNvdXJjZU5hbWUpcmV0dXJuO2lmKHQuc3RyZWFtKXt0aGlzLiNFKHQpO3JldHVybn1pZih0LmNhbGxiYWNrKXtjb25zdCBlPXQuY2FsbGJhY2tJZCxhPXRoaXMuY2FsbGJhY2tDYXBhYmlsaXRpZXNbZV07aWYoIWEpdGhyb3cgbmV3IEVycm9yKGBDYW5ub3QgcmVzb2x2ZSBjYWxsYmFjayAke2V9YCk7ZGVsZXRlIHRoaXMuY2FsbGJhY2tDYXBhYmlsaXRpZXNbZV07aWYodC5jYWxsYmFjaz09PW4pYS5yZXNvbHZlKHQuZGF0YSk7ZWxzZXtpZih0LmNhbGxiYWNrIT09aSl0aHJvdyBuZXcgRXJyb3IoIlVuZXhwZWN0ZWQgY2FsbGJhY2sgY2FzZSIpO2EucmVqZWN0KHdyYXBSZWFzb24odC5yZWFzb24pKX1yZXR1cm59Y29uc3Qgcj10aGlzLmFjdGlvbkhhbmRsZXJbdC5hY3Rpb25dO2lmKCFyKXRocm93IG5ldyBFcnJvcihgVW5rbm93biBhY3Rpb24gZnJvbSB3b3JrZXI6ICR7dC5hY3Rpb259YCk7aWYodC5jYWxsYmFja0lkKXtjb25zdCBlPXRoaXMuc291cmNlTmFtZSxzPXQuc291cmNlTmFtZTtuZXcgUHJvbWlzZSgoZnVuY3Rpb24oZSl7ZShyKHQuZGF0YSkpfSkpLnRoZW4oKGZ1bmN0aW9uKHIpe2EucG9zdE1lc3NhZ2Uoe3NvdXJjZU5hbWU6ZSx0YXJnZXROYW1lOnMsY2FsbGJhY2s6bixjYWxsYmFja0lkOnQuY2FsbGJhY2tJZCxkYXRhOnJ9KX0pLChmdW5jdGlvbihyKXthLnBvc3RNZXNzYWdlKHtzb3VyY2VOYW1lOmUsdGFyZ2V0TmFtZTpzLGNhbGxiYWNrOmksY2FsbGJhY2tJZDp0LmNhbGxiYWNrSWQscmVhc29uOndyYXBSZWFzb24ocil9KX0pKX1lbHNlIHQuc3RyZWFtSWQ/dGhpcy4jTih0KTpyKHQuZGF0YSl9O2EuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsdGhpcy5fb25Db21PYmpPbk1lc3NhZ2UpfW9uKGUsdCl7Y29uc3QgYT10aGlzLmFjdGlvbkhhbmRsZXI7aWYoYVtlXSl0aHJvdyBuZXcgRXJyb3IoYFRoZXJlIGlzIGFscmVhZHkgYW4gYWN0aW9uTmFtZSBjYWxsZWQgIiR7ZX0iYCk7YVtlXT10fXNlbmQoZSx0LGEpe3RoaXMuY29tT2JqLnBvc3RNZXNzYWdlKHtzb3VyY2VOYW1lOnRoaXMuc291cmNlTmFtZSx0YXJnZXROYW1lOnRoaXMudGFyZ2V0TmFtZSxhY3Rpb246ZSxkYXRhOnR9LGEpfXNlbmRXaXRoUHJvbWlzZShlLHQsYSl7Y29uc3Qgbj10aGlzLmNhbGxiYWNrSWQrKyxpPW5ldyByLlByb21pc2VDYXBhYmlsaXR5O3RoaXMuY2FsbGJhY2tDYXBhYmlsaXRpZXNbbl09aTt0cnl7dGhpcy5jb21PYmoucG9zdE1lc3NhZ2Uoe3NvdXJjZU5hbWU6dGhpcy5zb3VyY2VOYW1lLHRhcmdldE5hbWU6dGhpcy50YXJnZXROYW1lLGFjdGlvbjplLGNhbGxiYWNrSWQ6bixkYXRhOnR9LGEpfWNhdGNoKGUpe2kucmVqZWN0KGUpfXJldHVybiBpLnByb21pc2V9c2VuZFdpdGhTdHJlYW0oZSx0LGEsbil7Y29uc3QgaT10aGlzLnN0cmVhbUlkKyssbz10aGlzLnNvdXJjZU5hbWUsYz10aGlzLnRhcmdldE5hbWUsbD10aGlzLmNvbU9iajtyZXR1cm4gbmV3IFJlYWRhYmxlU3RyZWFtKHtzdGFydDphPT57Y29uc3Qgcz1uZXcgci5Qcm9taXNlQ2FwYWJpbGl0eTt0aGlzLnN0cmVhbUNvbnRyb2xsZXJzW2ldPXtjb250cm9sbGVyOmEsc3RhcnRDYWxsOnMscHVsbENhbGw6bnVsbCxjYW5jZWxDYWxsOm51bGwsaXNDbG9zZWQ6ITF9O2wucG9zdE1lc3NhZ2Uoe3NvdXJjZU5hbWU6byx0YXJnZXROYW1lOmMsYWN0aW9uOmUsc3RyZWFtSWQ6aSxkYXRhOnQsZGVzaXJlZFNpemU6YS5kZXNpcmVkU2l6ZX0sbik7cmV0dXJuIHMucHJvbWlzZX0scHVsbDplPT57Y29uc3QgdD1uZXcgci5Qcm9taXNlQ2FwYWJpbGl0eTt0aGlzLnN0cmVhbUNvbnRyb2xsZXJzW2ldLnB1bGxDYWxsPXQ7bC5wb3N0TWVzc2FnZSh7c291cmNlTmFtZTpvLHRhcmdldE5hbWU6YyxzdHJlYW06dSxzdHJlYW1JZDppLGRlc2lyZWRTaXplOmUuZGVzaXJlZFNpemV9KTtyZXR1cm4gdC5wcm9taXNlfSxjYW5jZWw6ZT0+eygwLHIuYXNzZXJ0KShlIGluc3RhbmNlb2YgRXJyb3IsImNhbmNlbCBtdXN0IGhhdmUgYSB2YWxpZCByZWFzb24iKTtjb25zdCB0PW5ldyByLlByb21pc2VDYXBhYmlsaXR5O3RoaXMuc3RyZWFtQ29udHJvbGxlcnNbaV0uY2FuY2VsQ2FsbD10O3RoaXMuc3RyZWFtQ29udHJvbGxlcnNbaV0uaXNDbG9zZWQ9ITA7bC5wb3N0TWVzc2FnZSh7c291cmNlTmFtZTpvLHRhcmdldE5hbWU6YyxzdHJlYW06cyxzdHJlYW1JZDppLHJlYXNvbjp3cmFwUmVhc29uKGUpfSk7cmV0dXJuIHQucHJvbWlzZX19LGEpfSNOKGUpe2NvbnN0IHQ9ZS5zdHJlYW1JZCxhPXRoaXMuc291cmNlTmFtZSxuPWUuc291cmNlTmFtZSxpPXRoaXMuY29tT2JqLHM9dGhpcyxvPXRoaXMuYWN0aW9uSGFuZGxlcltlLmFjdGlvbl0sdT17ZW5xdWV1ZShlLHM9MSxvKXtpZih0aGlzLmlzQ2FuY2VsbGVkKXJldHVybjtjb25zdCBjPXRoaXMuZGVzaXJlZFNpemU7dGhpcy5kZXNpcmVkU2l6ZS09cztpZihjPjAmJnRoaXMuZGVzaXJlZFNpemU8PTApe3RoaXMuc2lua0NhcGFiaWxpdHk9bmV3IHIuUHJvbWlzZUNhcGFiaWxpdHk7dGhpcy5yZWFkeT10aGlzLnNpbmtDYXBhYmlsaXR5LnByb21pc2V9aS5wb3N0TWVzc2FnZSh7c291cmNlTmFtZTphLHRhcmdldE5hbWU6bixzdHJlYW06bCxzdHJlYW1JZDp0LGNodW5rOmV9LG8pfSxjbG9zZSgpe2lmKCF0aGlzLmlzQ2FuY2VsbGVkKXt0aGlzLmlzQ2FuY2VsbGVkPSEwO2kucG9zdE1lc3NhZ2Uoe3NvdXJjZU5hbWU6YSx0YXJnZXROYW1lOm4sc3RyZWFtOmMsc3RyZWFtSWQ6dH0pO2RlbGV0ZSBzLnN0cmVhbVNpbmtzW3RdfX0sZXJyb3IoZSl7KDAsci5hc3NlcnQpKGUgaW5zdGFuY2VvZiBFcnJvciwiZXJyb3IgbXVzdCBoYXZlIGEgdmFsaWQgcmVhc29uIik7aWYoIXRoaXMuaXNDYW5jZWxsZWQpe3RoaXMuaXNDYW5jZWxsZWQ9ITA7aS5wb3N0TWVzc2FnZSh7c291cmNlTmFtZTphLHRhcmdldE5hbWU6bixzdHJlYW06aCxzdHJlYW1JZDp0LHJlYXNvbjp3cmFwUmVhc29uKGUpfSl9fSxzaW5rQ2FwYWJpbGl0eTpuZXcgci5Qcm9taXNlQ2FwYWJpbGl0eSxvblB1bGw6bnVsbCxvbkNhbmNlbDpudWxsLGlzQ2FuY2VsbGVkOiExLGRlc2lyZWRTaXplOmUuZGVzaXJlZFNpemUscmVhZHk6bnVsbH07dS5zaW5rQ2FwYWJpbGl0eS5yZXNvbHZlKCk7dS5yZWFkeT11LnNpbmtDYXBhYmlsaXR5LnByb21pc2U7dGhpcy5zdHJlYW1TaW5rc1t0XT11O25ldyBQcm9taXNlKChmdW5jdGlvbih0KXt0KG8oZS5kYXRhLHUpKX0pKS50aGVuKChmdW5jdGlvbigpe2kucG9zdE1lc3NhZ2Uoe3NvdXJjZU5hbWU6YSx0YXJnZXROYW1lOm4sc3RyZWFtOmYsc3RyZWFtSWQ6dCxzdWNjZXNzOiEwfSl9KSwoZnVuY3Rpb24oZSl7aS5wb3N0TWVzc2FnZSh7c291cmNlTmFtZTphLHRhcmdldE5hbWU6bixzdHJlYW06ZixzdHJlYW1JZDp0LHJlYXNvbjp3cmFwUmVhc29uKGUpfSl9KSl9I0UoZSl7Y29uc3QgdD1lLnN0cmVhbUlkLGE9dGhpcy5zb3VyY2VOYW1lLG49ZS5zb3VyY2VOYW1lLGk9dGhpcy5jb21PYmosZz10aGlzLnN0cmVhbUNvbnRyb2xsZXJzW3RdLHA9dGhpcy5zdHJlYW1TaW5rc1t0XTtzd2l0Y2goZS5zdHJlYW0pe2Nhc2UgZjplLnN1Y2Nlc3M/Zy5zdGFydENhbGwucmVzb2x2ZSgpOmcuc3RhcnRDYWxsLnJlamVjdCh3cmFwUmVhc29uKGUucmVhc29uKSk7YnJlYWs7Y2FzZSBkOmUuc3VjY2Vzcz9nLnB1bGxDYWxsLnJlc29sdmUoKTpnLnB1bGxDYWxsLnJlamVjdCh3cmFwUmVhc29uKGUucmVhc29uKSk7YnJlYWs7Y2FzZSB1OmlmKCFwKXtpLnBvc3RNZXNzYWdlKHtzb3VyY2VOYW1lOmEsdGFyZ2V0TmFtZTpuLHN0cmVhbTpkLHN0cmVhbUlkOnQsc3VjY2VzczohMH0pO2JyZWFrfXAuZGVzaXJlZFNpemU8PTAmJmUuZGVzaXJlZFNpemU+MCYmcC5zaW5rQ2FwYWJpbGl0eS5yZXNvbHZlKCk7cC5kZXNpcmVkU2l6ZT1lLmRlc2lyZWRTaXplO25ldyBQcm9taXNlKChmdW5jdGlvbihlKXtlKHAub25QdWxsPy4oKSl9KSkudGhlbigoZnVuY3Rpb24oKXtpLnBvc3RNZXNzYWdlKHtzb3VyY2VOYW1lOmEsdGFyZ2V0TmFtZTpuLHN0cmVhbTpkLHN0cmVhbUlkOnQsc3VjY2VzczohMH0pfSksKGZ1bmN0aW9uKGUpe2kucG9zdE1lc3NhZ2Uoe3NvdXJjZU5hbWU6YSx0YXJnZXROYW1lOm4sc3RyZWFtOmQsc3RyZWFtSWQ6dCxyZWFzb246d3JhcFJlYXNvbihlKX0pfSkpO2JyZWFrO2Nhc2UgbDooMCxyLmFzc2VydCkoZywiZW5xdWV1ZSBzaG91bGQgaGF2ZSBzdHJlYW0gY29udHJvbGxlciIpO2lmKGcuaXNDbG9zZWQpYnJlYWs7Zy5jb250cm9sbGVyLmVucXVldWUoZS5jaHVuayk7YnJlYWs7Y2FzZSBjOigwLHIuYXNzZXJ0KShnLCJjbG9zZSBzaG91bGQgaGF2ZSBzdHJlYW0gY29udHJvbGxlciIpO2lmKGcuaXNDbG9zZWQpYnJlYWs7Zy5pc0Nsb3NlZD0hMDtnLmNvbnRyb2xsZXIuY2xvc2UoKTt0aGlzLiNSKGcsdCk7YnJlYWs7Y2FzZSBoOigwLHIuYXNzZXJ0KShnLCJlcnJvciBzaG91bGQgaGF2ZSBzdHJlYW0gY29udHJvbGxlciIpO2cuY29udHJvbGxlci5lcnJvcih3cmFwUmVhc29uKGUucmVhc29uKSk7dGhpcy4jUihnLHQpO2JyZWFrO2Nhc2UgbzplLnN1Y2Nlc3M/Zy5jYW5jZWxDYWxsLnJlc29sdmUoKTpnLmNhbmNlbENhbGwucmVqZWN0KHdyYXBSZWFzb24oZS5yZWFzb24pKTt0aGlzLiNSKGcsdCk7YnJlYWs7Y2FzZSBzOmlmKCFwKWJyZWFrO25ldyBQcm9taXNlKChmdW5jdGlvbih0KXt0KHAub25DYW5jZWw/Lih3cmFwUmVhc29uKGUucmVhc29uKSkpfSkpLnRoZW4oKGZ1bmN0aW9uKCl7aS5wb3N0TWVzc2FnZSh7c291cmNlTmFtZTphLHRhcmdldE5hbWU6bixzdHJlYW06byxzdHJlYW1JZDp0LHN1Y2Nlc3M6ITB9KX0pLChmdW5jdGlvbihlKXtpLnBvc3RNZXNzYWdlKHtzb3VyY2VOYW1lOmEsdGFyZ2V0TmFtZTpuLHN0cmVhbTpvLHN0cmVhbUlkOnQscmVhc29uOndyYXBSZWFzb24oZSl9KX0pKTtwLnNpbmtDYXBhYmlsaXR5LnJlamVjdCh3cmFwUmVhc29uKGUucmVhc29uKSk7cC5pc0NhbmNlbGxlZD0hMDtkZWxldGUgdGhpcy5zdHJlYW1TaW5rc1t0XTticmVhaztkZWZhdWx0OnRocm93IG5ldyBFcnJvcigiVW5leHBlY3RlZCBzdHJlYW0gY2FzZSIpfX1hc3luYyNSKGUsdCl7YXdhaXQgUHJvbWlzZS5hbGxTZXR0bGVkKFtlLnN0YXJ0Q2FsbD8ucHJvbWlzZSxlLnB1bGxDYWxsPy5wcm9taXNlLGUuY2FuY2VsQ2FsbD8ucHJvbWlzZV0pO2RlbGV0ZSB0aGlzLnN0cmVhbUNvbnRyb2xsZXJzW3RdfWRlc3Ryb3koKXt0aGlzLmNvbU9iai5yZW1vdmVFdmVudExpc3RlbmVyKCJtZXNzYWdlIix0aGlzLl9vbkNvbU9iak9uTWVzc2FnZSl9fX0sKGUsdCxhKT0+e09iamVjdC5kZWZpbmVQcm9wZXJ0eSh0LCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTt0LlBERldvcmtlclN0cmVhbT12b2lkIDA7dmFyIHI9YSgyKTt0LlBERldvcmtlclN0cmVhbT1jbGFzcyBQREZXb3JrZXJTdHJlYW17Y29uc3RydWN0b3IoZSl7dGhpcy5fbXNnSGFuZGxlcj1lO3RoaXMuX2NvbnRlbnRMZW5ndGg9bnVsbDt0aGlzLl9mdWxsUmVxdWVzdFJlYWRlcj1udWxsO3RoaXMuX3JhbmdlUmVxdWVzdFJlYWRlcnM9W119Z2V0RnVsbFJlYWRlcigpeygwLHIuYXNzZXJ0KSghdGhpcy5fZnVsbFJlcXVlc3RSZWFkZXIsIlBERldvcmtlclN0cmVhbS5nZXRGdWxsUmVhZGVyIGNhbiBvbmx5IGJlIGNhbGxlZCBvbmNlLiIpO3RoaXMuX2Z1bGxSZXF1ZXN0UmVhZGVyPW5ldyBQREZXb3JrZXJTdHJlYW1SZWFkZXIodGhpcy5fbXNnSGFuZGxlcik7cmV0dXJuIHRoaXMuX2Z1bGxSZXF1ZXN0UmVhZGVyfWdldFJhbmdlUmVhZGVyKGUsdCl7Y29uc3QgYT1uZXcgUERGV29ya2VyU3RyZWFtUmFuZ2VSZWFkZXIoZSx0LHRoaXMuX21zZ0hhbmRsZXIpO3RoaXMuX3JhbmdlUmVxdWVzdFJlYWRlcnMucHVzaChhKTtyZXR1cm4gYX1jYW5jZWxBbGxSZXF1ZXN0cyhlKXt0aGlzLl9mdWxsUmVxdWVzdFJlYWRlcj8uY2FuY2VsKGUpO2Zvcihjb25zdCB0IG9mIHRoaXMuX3JhbmdlUmVxdWVzdFJlYWRlcnMuc2xpY2UoMCkpdC5jYW5jZWwoZSl9fTtjbGFzcyBQREZXb3JrZXJTdHJlYW1SZWFkZXJ7Y29uc3RydWN0b3IoZSl7dGhpcy5fbXNnSGFuZGxlcj1lO3RoaXMub25Qcm9ncmVzcz1udWxsO3RoaXMuX2NvbnRlbnRMZW5ndGg9bnVsbDt0aGlzLl9pc1JhbmdlU3VwcG9ydGVkPSExO3RoaXMuX2lzU3RyZWFtaW5nU3VwcG9ydGVkPSExO2NvbnN0IHQ9dGhpcy5fbXNnSGFuZGxlci5zZW5kV2l0aFN0cmVhbSgiR2V0UmVhZGVyIik7dGhpcy5fcmVhZGVyPXQuZ2V0UmVhZGVyKCk7dGhpcy5faGVhZGVyc1JlYWR5PXRoaXMuX21zZ0hhbmRsZXIuc2VuZFdpdGhQcm9taXNlKCJSZWFkZXJIZWFkZXJzUmVhZHkiKS50aGVuKChlPT57dGhpcy5faXNTdHJlYW1pbmdTdXBwb3J0ZWQ9ZS5pc1N0cmVhbWluZ1N1cHBvcnRlZDt0aGlzLl9pc1JhbmdlU3VwcG9ydGVkPWUuaXNSYW5nZVN1cHBvcnRlZDt0aGlzLl9jb250ZW50TGVuZ3RoPWUuY29udGVudExlbmd0aH0pKX1nZXQgaGVhZGVyc1JlYWR5KCl7cmV0dXJuIHRoaXMuX2hlYWRlcnNSZWFkeX1nZXQgY29udGVudExlbmd0aCgpe3JldHVybiB0aGlzLl9jb250ZW50TGVuZ3RofWdldCBpc1N0cmVhbWluZ1N1cHBvcnRlZCgpe3JldHVybiB0aGlzLl9pc1N0cmVhbWluZ1N1cHBvcnRlZH1nZXQgaXNSYW5nZVN1cHBvcnRlZCgpe3JldHVybiB0aGlzLl9pc1JhbmdlU3VwcG9ydGVkfWFzeW5jIHJlYWQoKXtjb25zdHt2YWx1ZTplLGRvbmU6dH09YXdhaXQgdGhpcy5fcmVhZGVyLnJlYWQoKTtyZXR1cm4gdD97dmFsdWU6dm9pZCAwLGRvbmU6ITB9Ont2YWx1ZTplLmJ1ZmZlcixkb25lOiExfX1jYW5jZWwoZSl7dGhpcy5fcmVhZGVyLmNhbmNlbChlKX19Y2xhc3MgUERGV29ya2VyU3RyZWFtUmFuZ2VSZWFkZXJ7Y29uc3RydWN0b3IoZSx0LGEpe3RoaXMuX21zZ0hhbmRsZXI9YTt0aGlzLm9uUHJvZ3Jlc3M9bnVsbDtjb25zdCByPXRoaXMuX21zZ0hhbmRsZXIuc2VuZFdpdGhTdHJlYW0oIkdldFJhbmdlUmVhZGVyIix7YmVnaW46ZSxlbmQ6dH0pO3RoaXMuX3JlYWRlcj1yLmdldFJlYWRlcigpfWdldCBpc1N0cmVhbWluZ1N1cHBvcnRlZCgpe3JldHVybiExfWFzeW5jIHJlYWQoKXtjb25zdHt2YWx1ZTplLGRvbmU6dH09YXdhaXQgdGhpcy5fcmVhZGVyLnJlYWQoKTtyZXR1cm4gdD97dmFsdWU6dm9pZCAwLGRvbmU6ITB9Ont2YWx1ZTplLmJ1ZmZlcixkb25lOiExfX1jYW5jZWwoZSl7dGhpcy5fcmVhZGVyLmNhbmNlbChlKX19fV0sdD17fTtmdW5jdGlvbiBfX3dfcGRmanNfcmVxdWlyZV9fKGEpe3ZhciByPXRbYV07aWYodm9pZCAwIT09cilyZXR1cm4gci5leHBvcnRzO3ZhciBuPXRbYV09e2V4cG9ydHM6e319O2VbYV0obixuLmV4cG9ydHMsX193X3BkZmpzX3JlcXVpcmVfXyk7cmV0dXJuIG4uZXhwb3J0c312YXIgYT17fTsoKCk9Pnt2YXIgZT1hO09iamVjdC5kZWZpbmVQcm9wZXJ0eShlLCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTtPYmplY3QuZGVmaW5lUHJvcGVydHkoZSwiV29ya2VyTWVzc2FnZUhhbmRsZXIiLHtlbnVtZXJhYmxlOiEwLGdldDpmdW5jdGlvbigpe3JldHVybiB0Lldvcmtlck1lc3NhZ2VIYW5kbGVyfX0pO3ZhciB0PV9fd19wZGZqc19yZXF1aXJlX18oMSl9KSgpO3JldHVybiBhfSkoKSkpOw=='; }catch(err){}
+      var st = readerState;
+      idbGetBookData(rec.id, function(buf){
+        if(readerState !== st) return;
+        if(!buf){
+          readerMsg('Não encontrei o PDF salvo deste livro neste aparelho. Toque em “Trocar PDF” no cartão do livro para anexar de novo.');
+          return;
+        }
+        /* cópia: o leitor consome o buffer que recebe */
+        pdfjsLib.getDocument({ data: buf.slice(0) }).promise.then(function(doc){
+        if(readerState !== st) { try{ doc.destroy(); }catch(err){} return; }
+        st.doc = doc;
+        st.numPages = doc.numPages;
+        st.page = Math.max(1, Math.min(doc.numPages, st.page));
+        return doc.getPage(1).then(function(p1){
+          var vp = p1.getViewport({ scale: 1 });
+          if(vp.width) st.ratio = vp.height / vp.width;
+        }).catch(function(){});
+      }).then(function(){
+        if(readerState !== st || !st.doc) return;
+        readerMsg('');
+        buildReaderPages();
+        layoutReaderPages();
+        scrollReaderToPage(st.page);
+        renderReaderVisible();
+        updateReaderLabel();
+        }).catch(function(err){
+          if(readerState !== st) return;
+          readerMsg('Não consegui abrir esse PDF. Ele pode estar corrompido ou protegido por senha — tente trocar o PDF no cartão do livro.');
+        });
+      });
+    }
+    function buildReaderPages(){
+      var st = readerState, e = readerEls();
+      e.pages.innerHTML = '';
+      st.els = []; st.renderedZoom = {}; st.tasks = {};
+      var frag = document.createDocumentFragment();
+      for(var i = 1; i <= st.numPages; i++){
+        var d = document.createElement('div');
+        d.className = 'reader-page';
+        d.innerHTML = '<span class="reader-pagenum">' + i + '</span>';
+        frag.appendChild(d);
+        st.els.push(d);
+      }
+      e.pages.appendChild(frag);
+    }
+    function layoutReaderPages(){
+      var st = readerState;
+      if(!st || !st.numPages) return;
+      var e = readerEls();
+      var avail = Math.max(240, e.scroll.clientWidth - 54);
+      st.pageW = Math.min(avail, 900) * st.zoom;
+      st.pageH = st.pageW * st.ratio;
+      for(var i = 0; i < st.els.length; i++){
+        st.els[i].style.width = st.pageW + 'px';
+        st.els[i].style.height = st.pageH + 'px';
+      }
+      updateReaderThumb();
+    }
+    function scrollReaderToPage(n){
+      var st = readerState;
+      if(!st || !st.numPages) return;
+      st.page = Math.max(1, Math.min(st.numPages, Math.round(n) || 1));
+      var e = readerEls();
+      e.scroll.scrollTop = (st.page - 1) * (st.pageH + READER_GAP);
+      updateReaderLabel();
+    }
+    function readerGo(){
+      var st = readerState, e = readerEls();
+      if(!st || !st.numPages) return;
+      var n = parseInt(e.go.value, 10);
+      if(!n){ toast('Digite o número da página (1 a ' + st.numPages + ').'); return; }
+      e.go.value = '';
+      e.go.blur();
+      scrollReaderToPage(n);
+      renderReaderVisible();
+      flushReaderPage();
+    }
+    function updateReaderLabel(){
+      var st = readerState, e = readerEls();
+      if(!st) return;
+      e.label.textContent = st.numPages ? ('Página ' + st.page + ' de ' + st.numPages) : 'Página – de –';
+      updateReaderThumb();
+    }
+    function updateReaderThumb(){
+      var st = readerState, e = readerEls();
+      if(!st || !st.numPages) return;
+      var railH = e.rail.clientHeight || 1;
+      var contentH = st.numPages * (st.pageH + READER_GAP);
+      var thumbH = Math.max(38, Math.min(railH, railH * (e.scroll.clientHeight / Math.max(1, contentH))));
+      var frac = st.numPages > 1 ? (st.page - 1) / (st.numPages - 1) : 0;
+      e.thumb.style.height = thumbH + 'px';
+      e.thumb.style.top = (frac * (railH - thumbH)) + 'px';
+    }
+    var readerSaveTimer = null;
+    function flushReaderPage(){
+      var st = readerState;
+      if(!st || !st.numPages) return;
+      var rec = booksCache.filter(function(b){ return b.id === st.id; })[0];
+      if(rec && rec.lastPage !== st.page){
+        rec.lastPage = st.page;
+        idbPutMeta(rec);
+      }
+      if(st.slot && state.settings.bookPages[st.slot] !== st.page){
+        state.settings.bookPages[st.slot] = st.page;
+        save();
+      }
+    }
+    function scheduleReaderSave(){
+      clearTimeout(readerSaveTimer);
+      readerSaveTimer = setTimeout(flushReaderPage, 700);
+    }
+    function renderReaderVisible(){
+      var st = readerState;
+      if(!st || !st.doc || !st.numPages) return;
+      var e = readerEls();
+      var vh = e.scroll.clientHeight || 600;
+      var step = st.pageH + READER_GAP;
+      var first = Math.max(1, Math.floor((e.scroll.scrollTop - vh) / step) + 1);
+      var last = Math.min(st.numPages, Math.floor((e.scroll.scrollTop + vh * 2) / step) + 1);
+      for(var n = first; n <= last; n++) renderReaderPage(n);
+      /* libera o desenho das páginas longe da tela (livro de 300+
+         páginas não pode ficar todo desenhado na memória) */
+      var keepFirst = Math.max(1, first - 4), keepLast = Math.min(st.numPages, last + 4);
+      for(var k in st.renderedZoom){
+        var pn = +k;
+        if(pn < keepFirst || pn > keepLast){
+          var el = st.els[pn - 1];
+          if(el){ var c = el.querySelector('canvas'); if(c) c.remove(); }
+          delete st.renderedZoom[k];
+          if(st.tasks[k]){ try{ st.tasks[k].cancel(); }catch(err){} delete st.tasks[k]; }
+        }
+      }
+    }
+    function renderReaderPage(n){
+      var st = readerState;
+      if(!st || !st.doc) return;
+      if(st.renderedZoom[n] === st.zoom || st.tasks[n]) return;
+      var gen = st.gen;
+      st.tasks[n] = true;
+      st.doc.getPage(n).then(function(page){
+        if(readerState !== st || st.gen !== gen){ delete st.tasks[n]; return; }
+        var vp1 = page.getViewport({ scale: 1 });
+        var scale = (st.pageW / vp1.width) * Math.min(window.devicePixelRatio || 1, 2);
+        var vp = page.getViewport({ scale: scale });
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        var task = page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+        st.tasks[n] = task;
+        return task.promise.then(function(){
+          delete st.tasks[n];
+          if(readerState !== st) return;
+          var el = st.els[n - 1];
+          if(!el) return;
+          /* troca o desenho só quando o novo está pronto: sem piscar */
+          var old = el.querySelector('canvas');
+          el.insertBefore(canvas, el.firstChild);
+          if(old) old.remove();
+          st.renderedZoom[n] = st.zoom;
+        }).catch(function(){ delete st.tasks[n]; });
+      }).catch(function(){ delete st.tasks[n]; });
+    }
+    /* zoom mantendo o ponto tocado sob o dedo (toque duplo e pinça) */
+    var readerZoomTimer = null;
+    function applyReaderZoom(z, clientX, clientY){
+      var st = readerState;
+      if(!st || !st.numPages) return;
+      z = Math.max(1, Math.min(3.5, z));
+      if(Math.abs(z - st.zoom) < 0.001) return;
+      var e = readerEls();
+      var rect = e.scroll.getBoundingClientRect();
+      var ax = clientX - rect.left, ay = clientY - rect.top;
+      var cx = e.scroll.scrollLeft + ax, cy = e.scroll.scrollTop + ay;
+      var ratio = z / st.zoom;
+      st.zoom = z;
+      layoutReaderPages();
+      e.scroll.scrollLeft = cx * ratio - ax;
+      e.scroll.scrollTop = cy * ratio - ay;
+      clearTimeout(readerZoomTimer);
+      readerZoomTimer = setTimeout(function(){
+        if(readerState) { readerState.gen++; renderReaderVisible(); }
+      }, 170);
+    }
+    (function initReader(){
+      var e = readerEls();
+      var rafPending = false;
+      e.scroll.addEventListener('scroll', function(){
+        if(rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(function(){
+          rafPending = false;
+          var st = readerState;
+          if(!st || !st.numPages || e.root.hidden) return;
+          var step = st.pageH + READER_GAP;
+          var page = Math.max(1, Math.min(st.numPages,
+            Math.floor((e.scroll.scrollTop + e.scroll.clientHeight * 0.35) / step) + 1));
+          if(page !== st.page){
+            st.page = page;
+            updateReaderLabel();
+            scheduleReaderSave();
+          } else {
+            updateReaderThumb();
+          }
+          renderReaderVisible();
+        });
+      }, { passive: true });
+      /* toque duplo / clique duplo: alterna zoom no ponto tocado */
+      var lastTap = null, downAt = null;
+      e.scroll.addEventListener('pointerdown', function(ev){
+        downAt = { t: Date.now(), x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+      });
+      e.scroll.addEventListener('pointerup', function(ev){
+        if(!downAt || ev.pointerId !== downAt.id) return;
+        var dt = Date.now() - downAt.t;
+        var moved = Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y);
+        downAt = null;
+        if(dt > 320 || moved > 14) { lastTap = null; return; }
+        var now = Date.now();
+        if(lastTap && now - lastTap.t < 380 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 52){
+          lastTap = null;
+          var st = readerState;
+          if(st) applyReaderZoom(st.zoom > 1.05 ? 1 : 2.2, ev.clientX, ev.clientY);
+        } else {
+          lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+        }
+      });
+      /* pinça de dois dedos */
+      var pinch = null;
+      e.scroll.addEventListener('touchstart', function(ev){
+        if(ev.touches.length === 2 && readerState){
+          var a = ev.touches[0], b = ev.touches[1];
+          pinch = {
+            dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+            zoom: readerState.zoom
+          };
+          lastTap = null;
+        }
+      }, { passive: true });
+      e.scroll.addEventListener('touchmove', function(ev){
+        if(pinch && ev.touches.length === 2){
+          ev.preventDefault();
+          var a = ev.touches[0], b = ev.touches[1];
+          var dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          if(pinch.dist > 0)
+            applyReaderZoom(pinch.zoom * dist / pinch.dist,
+              (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+        }
+      }, { passive: false });
+      var endPinch = function(ev){ if(ev.touches.length < 2) pinch = null; };
+      e.scroll.addEventListener('touchend', endPinch);
+      e.scroll.addEventListener('touchcancel', endPinch);
+      /* barra lateral: arrastar rola o livro ao vivo */
+      var railDown = false;
+      function railScrub(clientY){
+        var st = readerState;
+        if(!st || !st.numPages) return;
+        var rect = e.rail.getBoundingClientRect();
+        var frac = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
+        var page = 1 + frac * (st.numPages - 1);
+        e.scroll.scrollTop = (page - 1) * (st.pageH + READER_GAP);
+        e.bubble.hidden = false;
+        e.bubble.textContent = 'Página ' + Math.round(page) + ' de ' + st.numPages;
+        e.bubble.style.top = (frac * rect.height) + 'px';
+      }
+      e.rail.addEventListener('pointerdown', function(ev){
+        railDown = true;
+        try{ e.rail.setPointerCapture(ev.pointerId); }catch(err){}
+        railScrub(ev.clientY);
+        ev.preventDefault();
+      });
+      e.rail.addEventListener('pointermove', function(ev){ if(railDown) railScrub(ev.clientY); });
+      var railEnd = function(){
+        if(!railDown) return;
+        railDown = false;
+        e.bubble.hidden = true;
+        renderReaderVisible();
+        flushReaderPage();
+      };
+      e.rail.addEventListener('pointerup', railEnd);
+      e.rail.addEventListener('pointercancel', railEnd);
+      window.addEventListener('resize', function(){
+        if(readerOpen && readerState && !e.root.hidden){
+          var page = readerState.page;
+          layoutReaderPages();
+          scrollReaderToPage(page);
+          renderReaderVisible();
+        }
+      });
+    })();
+
+    /* ================= SOM + SPOTIFY =================
+       Igual ao app original, item a item: Sons do sistema com
+       Ligado/Desligado, volume 0–100% (dados, cliques, dano e cura)
+       e Testar som, tudo salvo; Spotify vinculado pelo link da
+       playlist, player embutido (prévias de 30s), Abrir no Spotify
+       para a música inteira, Desvincular, link salvo. Sem slider de
+       volume do Spotify. A aba fica sempre montada (só escondida),
+       então a música continua ao sair dela. */
+    var volRange = document.getElementById('volRange'), volVal = document.getElementById('volVal');
+    function renderSound(){
+      if(!volRange) return;
+      var on = state.settings.soundOn !== false;
+      var vol = Math.max(0, Math.min(100, state.settings.volume == null ? 100 : state.settings.volume));
+      var tgl = document.getElementById('soundToggle');
+      tgl.textContent = on ? 'Ligado' : 'Desligado';
+      tgl.setAttribute('aria-pressed', on ? 'true' : 'false');
+      tgl.setAttribute('aria-label', on ? 'Desligar os sons do sistema' : 'Ligar os sons do sistema');
+      tgl.style.color = on ? 'var(--gold)' : 'var(--muted)';
+      volRange.value = vol;
+      volVal.textContent = vol + '%';
+      document.getElementById('volZeroNote').hidden = vol !== 0;
+      document.getElementById('testSound').disabled = !on || vol === 0;
+    }
+    volRange.addEventListener('input', function(){
+      state.settings.volume = +this.value;
+      if(state.settings.volume > 0) state.settings.soundOn = true;
+      save(); renderSound();
+    });
+    document.getElementById('soundToggle').addEventListener('click', function(){
+      var next = state.settings.soundOn === false;
+      state.settings.soundOn = next;
+      if(next && !state.settings.volume) state.settings.volume = 80;
+      save(); renderSound();
+    });
+    document.getElementById('testSound').addEventListener('click', function(){
+      sndDice();
+      setTimeout(function(){ tone(660, .15, 'triangle', .12); }, 650);
+    });
+    renderSound();
+    /* Link do Spotify nunca entra cru no href/src: só o tipo e o ID
+       validados montam o endereço (um valor guardado/importado
+       malicioso, ex.: javascript:, não vira link clicável). Aceita o
+       link compartilhado, o link de embed e a URI spotify:tipo:id,
+       como no original. */
+    function spotParts(link){
+      if(!link) return null;
+      var v = String(link).trim();
+      var m = v.match(/open\.spotify\.com\/(?:embed\/)?(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/)
+        || v.match(/^spotify:(playlist|album|track|artist|show|episode):([A-Za-z0-9]+)$/);
+      return m ? { type: m[1], id: m[2] } : null;
+    }
+    function spotEmbedUrl(link){
+      var p = spotParts(link);
+      if(!p) return '';
+      return 'https://open.spotify.com/embed/' + p.type + '/' + p.id + '?utm_source=generator';
+    }
+    function spotOpenUrl(link){
+      var p = spotParts(link);
+      if(!p) return '';
+      return 'https://open.spotify.com/' + p.type + '/' + p.id;
+    }
+    function renderSpotify(){
+      var link = state.settings.spotify || '';
+      var inp = document.getElementById('spotLink');
+      if(document.activeElement !== inp) inp.value = link;
+      var url = spotEmbedUrl(link);
+      document.getElementById('spotActions').innerHTML =
+        (link ? '<button type="button" class="btn" data-act="disconnectSpotify">Desvincular</button>' : '')
+        + (url ? '<a class="btn" href="' + esc(spotOpenUrl(link)) + '" target="_blank" rel="noopener noreferrer">Abrir no Spotify</a>' : '');
+      var box = document.getElementById('spotBox');
+      var cur = box.querySelector('iframe');
+      /* Mesmo player já montado: não reconstrói o iframe — a música
+         que está tocando continua, mesmo saindo e voltando da aba. */
+      if(url && cur && cur.getAttribute('src') === url) return;
+      if(!url){
+        box.innerHTML = '<p class="muted small" style="margin:0">Nenhuma playlist vinculada ainda. No Spotify, abra a playlist da mesa, toque em Compartilhar, copie o link e cole acima.</p>';
+        return;
+      }
+      box.innerHTML = '<iframe title="Player do Spotify vinculado" style="border:0;display:block;border-radius:12px" src="' + url + '" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
+        + '<p class="muted small" style="margin:8px 0 0">No player embutido são prévias de 30 segundos; pelo “Abrir no Spotify” a música toca inteira.</p>';
+    }
+    document.getElementById('spotSave').addEventListener('click', function(){
+      var v = document.getElementById('spotLink').value.trim();
+      var err = document.getElementById('spotError');
+      if(!v){
+        err.textContent = 'Cole o link de uma playlist, álbum ou música do Spotify.';
+        err.hidden = false;
+        return;
+      }
+      if(!spotEmbedUrl(v)){
+        err.textContent = 'Esse link não parece do Spotify. Copie o link em Compartilhar no Spotify e cole aqui.';
+        err.hidden = false;
+        return;
+      }
+      err.hidden = true;
+      state.settings.spotify = spotOpenUrl(v);
+      save(); renderSpotify();
+    });
+    function disconnectSpotify(){
+      state.settings.spotify = '';
+      document.getElementById('spotError').hidden = true;
+      save(); renderSpotify();
+    }
+
+    /* ================= CEMITÉRIO 🪦 (aba Som) =================
+       Igual ao original: lápides com nome, classe, raça, nível, data
+       da morte por extenso, motivo e descrição; Reviver traz a ficha
+       de volta intacta e ativa; Editar registro ajusta motivo e
+       descrição na própria lápide; Registrar uma morte para os
+       vivos; excluir no seletor manda para cá; o último vivo não
+       pode ser enterrado. */
+    function buryChar(id, reason, desc){
+      var idx = -1;
+      state.chars.forEach(function(x, i){ if(x.id === id) idx = i; });
+      if(idx < 0) return;
+      if(state.chars.length <= 1) return;
+      var c = state.chars[idx];
+      state.chars.splice(idx, 1);
+      var now = new Date();
+      var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+      var dateStr = ('0' + now.getDate()).slice(-2) + ' de ' + meses[now.getMonth()] + ' de ' + now.getFullYear();
+      state.cemetery.unshift({ id: uid(), char: c, deathDate: dateStr, reason: reason || '', desc: desc || '' });
+      if(state.activeId === id) state.activeId = state.chars.length ? state.chars[0].id : null;
+      save(); sndDeath(); renderAll();
+    }
+    function buryPrompt(id){
+      var c = state.chars.filter(function(x){ return x.id === id; })[0]; if(!c) return;
+      if(state.chars.length <= 1) return;
+      openModal('<h2>Você deseja mesmo excluir ‘' + esc((c.name || '').trim() || 'Sem nome') + '’?</h2>'
+        + '<p class="small muted">Ele vai para o Cemitério 🪦, na aba Som — nada é apagado: a ficha, o inventário, as magias conhecidas e as anotações ficam guardados, e você pode reviver ele quando quiser. Lá dá para registrar o motivo e a descrição da morte.</p>'
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn danger" data-act="confirmBury" data-a1="' + esc(id) + '">Mandar para o Cemitério</button><button class="btn" data-act="closeModal">Cancelar</button></div>');
+    }
+    function confirmBury(id){
+      closeModal(); buryChar(id, '', ''); goTab('ficha');
+    }
+    var editingDeathId = null;
+    function renderCemetery(){
+      var box = document.getElementById('cemeteryList');
+      if(!state.cemetery.length){
+        box.innerHTML = '<p class="muted small">Nenhuma lápide por aqui — todos os personagens estão vivos. Que continue assim.</p>';
+      } else box.innerHTML = state.cemetery.map(function(e){
+        var c = e.char;
+        var sub = [(c.cls || '').trim(), (c.race || '').trim(), 'Nv ' + c.level]
+          .filter(function(x){ return x !== ''; }).join(' · ');
+        var h = '<div class="tomb"><div class="tomb-head"><div>'
+          + '<div class="tn">' + esc((c.name || '').trim() || 'Sem nome') + '</div>'
+          + '<div class="tm">' + esc(sub) + '</div></div>'
+          + '<span class="tomb-ico" aria-hidden="true">🪦</span></div>'
+          + '<div class="tdate">Morreu em ' + esc(e.deathDate) + '</div>';
+        if(editingDeathId === e.id){
+          h += '<div style="margin-top:12px"><label class="flabel" for="edReason">Motivo da morte</label>'
+            + '<input type="text" id="edReason" value="' + esc(e.reason || '') + '" placeholder="Ex.: caiu para o dragão vermelho" />'
+            + '<label class="flabel" for="edDesc" style="margin-top:12px">Descrição</label>'
+            + '<textarea id="edDesc" rows="3" placeholder="Como foi a morte, as últimas palavras, o que fica na lápide…">' + esc(e.desc || '') + '</textarea>'
+            + '<div class="rowflex" style="margin-top:10px"><button class="btn goldbtn" data-act="saveDeathEdit" data-a1="' + esc(e.id) + '">Salvar registro</button>'
+            + '<button class="btn" data-act="cancelDeathEdit">Cancelar</button></div></div>';
+        } else {
+          if((e.reason || '').trim())
+            h += '<div class="treason"><strong>Motivo da morte: </strong>' + esc(e.reason) + '</div>';
+          if((e.desc || '').trim())
+            h += '<div class="tdesc"><strong>Descrição: </strong><span>' + esc(e.desc) + '</span></div>';
+          h += '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn" data-act="revive" data-a1="' + esc(e.id) + '">✦ Reviver</button>'
+            + '<button class="btn" data-act="editDeath" data-a1="' + esc(e.id) + '">✎ Editar registro</button></div>';
+        }
+        return h + '</div>';
+      }).join('');
+      var df = document.getElementById('deathForm');
+      if(!state.chars.length){
+        df.innerHTML = '<p class="muted small">Nenhum personagem vivo no momento.</p>';
+        return;
+      }
+      if(state.chars.length === 1){
+        var only = state.chars[0];
+        df.innerHTML = '<p class="muted small">‘' + esc((only.name || '').trim() || 'Sem nome')
+          + '’ é o seu único personagem vivo: crie outro na Ficha antes de registrar a morte dele — o Cemitério guarda a ficha, mas o jogo continua com alguém vivo.</p>';
+        return;
+      }
+      df.innerHTML = '<label class="flabel" for="dfChar">Personagem que morreu</label><select id="dfChar">'
+        + state.chars.map(function(x){
+            var sub = [(x.cls || '').trim(), 'Nv ' + x.level].filter(function(v){ return v !== ''; }).join(' · ');
+            return '<option value="' + esc(x.id) + '">' + esc((x.name || '').trim() || 'Sem nome') + (sub ? ' — ' + esc(sub) : '') + '</option>';
+          }).join('')
+        + '</select>'
+        + '<label class="flabel" for="dfReason" style="margin-top:12px">Motivo da morte</label>'
+        + '<input type="text" id="dfReason" placeholder="Ex.: caiu para o dragão vermelho" />'
+        + '<label class="flabel" for="dfDesc" style="margin-top:12px">Descrição</label>'
+        + '<textarea id="dfDesc" rows="3" placeholder="Como foi a morte, as últimas palavras, o que fica na lápide…"></textarea>'
+        + '<button class="btn danger" style="margin-top:12px" data-act="buryFromForm">Mandar para o Cemitério</button>';
+    }
+    function buryFromForm(){
+      var id = document.getElementById('dfChar').value;
+      buryChar(id, document.getElementById('dfReason').value.trim(), document.getElementById('dfDesc').value.trim());
+    }
+    function revive(id){
+      var e = state.cemetery.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+      state.cemetery = state.cemetery.filter(function(x){ return x.id !== id; });
+      state.chars.push(e.char); state.activeId = e.char.id;
+      if(editingDeathId === id) editingDeathId = null;
+      try{ syncProfLines(e.char); }catch(err){}
+      save(); renderAll();
+    }
+    function editDeath(id){
+      editingDeathId = id;
+      renderCemetery();
+    }
+    function cancelDeathEdit(){
+      editingDeathId = null;
+      renderCemetery();
+    }
+    function saveDeathEdit(id){
+      var e = state.cemetery.filter(function(x){ return x.id === id; })[0]; if(!e) return;
+      e.reason = document.getElementById('edReason').value.trim();
+      e.desc = document.getElementById('edDesc').value.trim();
+      editingDeathId = null;
+      save(); renderCemetery();
+    }
+
+    /* ================= Render geral / início ================= */
+    function renderAll(){
+      try{ applyDiceStyles(false); }catch(e){}
+      /* Cada aba isolada: se uma renderização falhar com os dados deste
+         aparelho, as outras montam mesmo assim. */
+      [renderFicha, renderInv, renderSpells, renderNotes, renderTables, renderCemetery].forEach(function(fn){
+        try{ fn(); }catch(e){ if(window.console && console.error) console.error(e); }
+      });
+    }
+    /* Primeira carga: refaz as linhas automáticas de Raça/Antecedente
+       das fichas salvas (o normalizeState não pôde, os marcadores
+       ainda não existiam) e grava se algo mudou — assim o idioma do
+       antecedente já aparece somado na caixa de Proficiências ao
+       abrir, sem escolher de novo. */
+    (function(){
+      var changed = false;
+      state.chars.forEach(function(c){
+        var before = c.profText;
+        try{ syncProfLines(c); }catch(e){}
+        if(c.profText !== before) changed = true;
+      });
+      if(changed && hasChars(state)){ try{ save(true); }catch(e){} }
+    })();
+    /* A aba Dados abre visível desde o início (classe no HTML e goTab
+       aqui, antes de renderizar o resto). Cada passo é isolado: se uma
+       renderização falhar neste aparelho, ela não impede a mesa de
+       dados de aparecer nem as outras abas de montar. */
+    goTab('dados');
+    [buildDados, renderHist, renderAll, renderSpotify, renderBooks].forEach(function(fn){
+      try{ fn(); }catch(e){ if(window.console && console.error) console.error(e); }
+    });
+    goTab('dados');
+    /* Se esta abertura veio sem a ficha (armazenamento limpo/efêmero
+       ou outra versão da visualização), ela volta do cópia local que
+       tiver personagem: Cache Storage ou IndexedDB. */
+    if(!hasChars(state)) restoreFromCacheCopy();
+    restoreFromIdbCopy(true);
+  </script>
+  </body>
+</html>

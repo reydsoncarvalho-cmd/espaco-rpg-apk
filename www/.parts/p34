@@ -1,0 +1,1116 @@
+max(1, (c.hpMax || 0) + Math.max(0, c.hpTemp || 0)); }
+    function hpPct(c){ return Math.max(0, Math.min(100, (Math.max(0, c.hp || 0) / pvScale(c)) * 100)); }
+    function tempPct(c){ return Math.max(0, Math.min(100, (Math.max(0, c.hpTemp || 0) / pvScale(c)) * 100)); }
+    function hpColor(c){ return c.hp <= 0 ? '#5a1610' : (c.hp / c.hpMax < 0.10 ? '#c22f1f' : (c.hp / c.hpMax <= 0.30 ? '#e8893a' : '#69a84f')); }
+    /* Divisões dentro do segmento: uma por ponto enquanto couber;
+       com muitos pontos, agrupa de 2 em 2, 5 em 5 ou 10 em 10. */
+    function segTicksHtml(points, scale){
+      points = Math.floor(points || 0);
+      if(points <= 1) return '';
+      var step = scale > 240 ? 10 : (scale > 120 ? 5 : (scale > 60 ? 2 : 1));
+      var t = '';
+      for(var i = step; i < points; i += step){
+        t += '<i class="seg-tick' + (step === 1 && i % 5 === 0 ? ' major' : '') + '" style="left:' + ((i / points) * 100) + '%"></i>';
+      }
+      return t;
+    }
+    function pvBarLabel(c){
+      return 'Pontos de vida ' + c.hp + ' de ' + c.hpMax + (c.hpTemp > 0 ? ', mais ' + c.hpTemp + ' temporários' : '');
+    }
+    function deathHtml(c){
+      if(c.hp > 0) return '';
+      return '<div id="deathSaves" style="margin-top:12px; border:1px solid #7c2d20; border-radius:12px; padding:12px; background:#200d08">'
+        + '<div class="cz" style="color:#ffb4a6; letter-spacing:.06em; margin-bottom:8px">SALVAGUARDA CONTRA MORTE</div>'
+        + '<div class="dsdots"><span class="small">Sucessos</span><span class="dotgrp">'
+        + [0,1,2].map(function(i){ return '<button type="button" class="dot' + (c.dsS > i ? ' ok' : '') + '" aria-label="Sucesso ' + (i+1) + '" data-act="setDS" data-a1="S" data-n2="' + i + '"></button>'; }).join('')
+        + '</span><span class="small">Falhas</span><span class="dotgrp">'
+        + [0,1,2].map(function(i){ return '<button type="button" class="dot' + (c.dsF > i ? ' bad' : '') + '" aria-label="Falha ' + (i+1) + '" data-act="setDS" data-a1="F" data-n2="' + i + '"></button>'; }).join('')
+        + '</span></div>'
+        + (c.dsF >= 3 ? '<p class="red" style="margin:8px 0 0"><strong>' + esc(c.name || 'O personagem') + ' morreu.</strong> Você pode registrá-lo no Cemitério, na aba Som.</p>' : '')
+        + (c.dsS >= 3 ? '<p class="green" style="margin:8px 0 0"><strong>Estabilizado!</strong> O personagem para de rolar salvaguardas e fica inconsciente.</p>' : '')
+        + '</div>';
+    }
+    /* ---------- exaustão: 6 marcadores de enjoo ao lado do Descanso longo ----------
+       Losangos no porte dos D8 de superioridade, com carinha de enjoo
+       estilo Magic dentro (rosto esverdeado, olhos em X, boca ondulada).
+       Toque marca o nível atual (preenche até ali; tocar no nível atual
+       de novo desce um). Segurar (mouse ou dedo) abre a janela com o
+       efeito de cada nível. Salvo por personagem (c.exhaustion);
+       descanso longo reduz 1 nível, como manda a regra. */
+    var EXH_FX = [
+      'Desvantagem em testes de habilidade.',
+      'Deslocamento reduzido à metade.',
+      'Desvantagem em jogadas de ataque e salvaguardas.',
+      'PV máximo reduzido à metade.',
+      'Deslocamento reduzido a 0.',
+      'Morte.'
+    ];
+    function exhFaceSvg(){
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        + '<circle class="face" cx="12" cy="12" r="9.6"/>'
+        + '<path class="feat-line" d="M6.4 7.2 L9.6 10.4 M9.6 7.2 L6.4 10.4"/>'
+        + '<path class="feat-line" d="M14.4 7.2 L17.6 10.4 M17.6 7.2 L14.4 10.4"/>'
+        + '<path class="feat-line" d="M6.6 17.1 l1.8 -1.7 l1.8 1.7 l1.8 -1.7 l1.8 1.7 l1.8 -1.7"/>'
+        + '</svg>';
+    }
+    function exhLevel(c){ return Math.max(0, Math.min(6, Math.floor(+c.exhaustion || 0))); }
+    function exhHtml(c){
+      var lv = exhLevel(c), out = '';
+      for(var i = 1; i <= 6; i++){
+        var on = lv >= i;
+        out += '<button type="button" class="exhbtn lv' + i + (on ? ' on' : '') + '" aria-pressed="' + on + '"'
+          + ' title="Exaustão nível ' + i + ': ' + EXH_FX[i - 1] + ' Toque para marcar; segure para ver todos os níveis."'
+          + ' aria-label="Exaustão nível ' + i + ' de 6: ' + EXH_FX[i - 1] + (on ? ' (ativo)' : '') + ' Toque para marcar este nível; segure para ver o efeito de cada nível."'
+          + ' data-act="setExhaustion" data-n1="' + i + '">' + exhFaceSvg() + '</button>';
+      }
+      return '<div class="exh-wrap" id="exhWrap">'
+        + '<button type="button" class="exh-label" data-act="openExhaustion" aria-label="Exaustão nível ' + lv + ' de 6. Toque para ver o efeito de cada nível.">Exaustão <strong>' + lv + '/6</strong> <span class="exh-hint">· segure nos marcadores p/ ver os efeitos</span></button>'
+        + '<span class="exhdice">' + out + '</span></div>';
+    }
+    var exhSuppressUntil = 0;
+    function setExhaustion(i){
+      if(Date.now() < exhSuppressUntil) return; /* foi segurar p/ abrir a janela, não toque */
+      var c = char(); if(!c) return;
+      i = Math.max(1, Math.min(6, Math.floor(+i || 0)));
+      c.exhaustion = (exhLevel(c) === i) ? i - 1 : i;
+      sndClick(); save(); renderFicha();
+      if(c.exhaustion >= 6) toast('Exaustão nível 6: morte.');
+      else if(c.exhaustion > 0) toast('Exaustão nível ' + c.exhaustion + ': ' + EXH_FX[c.exhaustion - 1]);
+    }
+    function openExhaustionInfo(){
+      var c = char(); if(!c) return;
+      var lv = exhLevel(c), rows = '';
+      for(var i = 1; i <= 6; i++){
+        rows += '<div class="exh-row' + (lv >= i ? ' on' : '') + (lv === i ? ' cur' : '') + '">'
+          + '<span class="exhbtn lv' + i + (lv >= i ? ' on' : '') + '">' + exhFaceSvg() + '</span>'
+          + '<span class="exh-lv">Nível ' + i + '</span><span class="exh-fx">' + EXH_FX[i - 1] + '</span>'
+          + (lv === i ? '<span class="exh-cur">Atual</span>' : '') + '</div>';
+      }
+      openModal('<h2>Níveis de exaustão</h2>'
+        + '<p class="small muted" style="margin:0">Os efeitos são <strong>cumulativos</strong>: no nível 3, valem os efeitos dos níveis 1, 2 e 3 ao mesmo tempo. '
+        + 'Um descanso longo (com comida e bebida) reduz a exaustão em 1 nível. Toque num marcador para marcar o nível; toque no nível atual de novo para descer um.</p>'
+        + '<div class="exh-list">' + rows + '</div>'
+        + '<span class="pg">Livro do Jogador · Apêndice A: Condições</span>'
+        + '<div class="rowflex" style="margin-top:12px"><button type="button" class="btn goldbtn" data-act="closeModal">Fechar</button></div>');
+    }
+    /* Segurar em cima de um marcador (mouse ou dedo) abre a janela dos
+       níveis sem marcar/desmarcar: o clique que vem ao soltar é
+       suprimido por alguns instantes. */
+    function bindExhaustion(){
+      var wrap = document.getElementById('exhWrap');
+      if(!wrap || wrap._exhBound) return;
+      wrap._exhBound = true;
+      wrap.querySelectorAll('.exhbtn').forEach(function(btn){
+        var timer = null;
+        function cancel(){ if(timer){ clearTimeout(timer); timer = null; } }
+        btn.addEventListener('pointerdown', function(){
+          cancel();
+          timer = setTimeout(function(){
+            timer = null;
+            exhSuppressUntil = Date.now() + 700;
+            openExhaustionInfo();
+          }, 480);
+        });
+        btn.addEventListener('pointerup', cancel);
+        btn.addEventListener('pointerleave', cancel);
+        btn.addEventListener('pointercancel', cancel);
+      });
+      wrap.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    }
+    function pvHtml(c){
+      return '<div class="pvarea">'
+        + '<div class="pvrow"><span class="pvlab">Pontos de vida: <strong id="pvHpText">' + c.hp + '/' + c.hpMax + '</strong></span>'
+        + '<span><button type="button" class="dmgbtn" id="btnDmg" aria-label="Causar 1 de dano (segure para causar de 10 em 10)">-1 dano</button> <button type="button" class="healbtn" id="btnHeal" aria-label="Curar 1 ponto de vida (segure para curar de 10 em 10)">+1 cura</button></span></div>'
+        + '<div class="hpbar2" id="pvBar" role="img" aria-label="' + pvBarLabel(c) + '">'
+        + '<div id="pvBarFill" style="width:' + hpPct(c) + '%;background:' + hpColor(c) + '">' + segTicksHtml(Math.max(0, c.hp), pvScale(c)) + '</div>'
+        + '<div id="pvTempSeg" class="tempseg" style="width:' + tempPct(c) + '%">' + segTicksHtml(c.hpTemp, pvScale(c)) + '</div></div>'
+        + '<div class="pvrow" style="margin-top:8px"><span class="pvlab">Pontos de vida temporários: <strong id="pvTempText">' + c.hpTemp + '</strong></span>'
+        + '<span><button type="button" class="tempbtn" id="btnTempDown" aria-label="Tirar 1 ponto de vida temporário (segure para tirar de 10 em 10)">-1</button><button type="button" class="tempbtn" id="btnTempUp" aria-label="Adicionar 1 ponto de vida temporário (segure para adicionar de 10 em 10)">+1</button></span></div>'
+        + '<div class="restrow">' + exhHtml(c) + '<button type="button" class="btn sm" data-act="longRest">Descanso longo</button></div>'
+        + '<div id="deathSavesWrap">' + deathHtml(c) + '</div>'
+        + '</div>';
+    }
+    function renderPv(){
+      var c = char();
+      var box = document.getElementById('pvArea');
+      if(!c || !box){ renderFicha(); return; }
+      var hpText = document.getElementById('pvHpText');
+      var bar = document.getElementById('pvBar');
+      var fill = document.getElementById('pvBarFill');
+      var tempSeg = document.getElementById('pvTempSeg');
+      var tempText = document.getElementById('pvTempText');
+      var deathWrap = document.getElementById('deathSavesWrap');
+      if(!hpText || !bar || !fill || !tempSeg || !tempText || !deathWrap || !document.getElementById('btnHeal') || !document.getElementById('btnTempUp')){
+        box.innerHTML = pvHtml(c);
+        bindHpButtons();
+        return;
+      }
+      /* Atualização no lugar: os botões de dano/cura continuam os mesmos
+         elementos sob o dedo/mouse durante todo o segurar. */
+      hpText.textContent = c.hp + '/' + c.hpMax;
+      bar.setAttribute('aria-label', pvBarLabel(c));
+      fill.style.width = hpPct(c) + '%';
+      fill.style.background = hpColor(c);
+      fill.innerHTML = segTicksHtml(Math.max(0, c.hp), pvScale(c));
+      tempSeg.style.width = tempPct(c) + '%';
+      tempSeg.innerHTML = segTicksHtml(c.hpTemp, pvScale(c));
+      tempText.textContent = c.hpTemp;
+      deathWrap.innerHTML = deathHtml(c);
+    }
+    function renderFicha(){
+      var root = document.getElementById('fichaRoot');
+      var c = char();
+      if(!c){
+        root.innerHTML = '<div class="empty"><div class="big">Nenhum personagem ainda</div>'
+          + 'Crie o seu primeiro personagem — ele salva automaticamente enquanto você edita. Se você já tinha uma ficha e ela sumiu ao sair e voltar, esta visualização pode não guardar dados entre aberturas: importe um backup, ou use o APK instalado, onde o salvamento fica no aparelho.<br><br>'
+          + '<button type="button" class="btn goldbtn" data-act="createChar">Criar personagem</button> '
+          + '<button class="btn" data-act="openBackup">Importar backup</button></div>';
+        return;
+      }
+      var cd = classData(c);
+      var pb = profBonus(c.level);
+      var opts = state.chars.map(function(x){ return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc((x.name || 'Sem nome').toUpperCase()) + (x.cls ? ' ' + esc(x.cls) + ' · Nv ' + x.level : '') + '</option>'; }).join('');
+      var classOpts = '<option value="">— Classe —</option>' + Object.keys(CLASSES).map(function(k){ return '<option' + (c.cls === k ? ' selected' : '') + '>' + k + '</option>'; }).join('');
+      /* Seletores de Raça, Alinhamento e Antecedente, iguais ao da
+         Classe. Raça lista as raças do livro grátis (raça com
+         sub-raça pede a sub-raça na seção Características de Raça,
+         ou direto aqui); texto livre antigo continua aparecendo
+         como opção personalizada, sem apagar o que já estava. */
+      var raceVal = String(c.race || '');
+      var raceKnown = raceGroups().some(function(g){
+        return g.base === raceVal || g.entries.some(function(r){ return r.name === raceVal; });
+      });
+      var raceOpts = '<option value="">— Raça —</option>'
+        + (raceVal && !raceKnown ? '<option value="' + esc(raceVal) + '" selected>' + esc(raceVal) + ' (personalizada)</option>' : '')
+        + raceGroups().map(function(g){
+            if(g.entries.length === 1){
+              var r0 = g.entries[0];
+              return '<option value="' + esc(r0.name) + '"' + (raceVal === r0.name ? ' selected' : '') + '>' + esc(r0.name) + '</option>';
+            }
+            return '<optgroup label="' + esc(g.base) + '">'
+              + '<option value="' + esc(g.base) + '"' + (raceVal === g.base ? ' selected' : '') + '>' + esc(g.base) + ' — escolher sub-raça</option>'
+              + g.entries.map(function(r){
+                  return '<option value="' + esc(r.name) + '"' + (raceVal === r.name ? ' selected' : '') + '>' + esc(r.name) + '</option>';
+                }).join('')
+              + '</optgroup>';
+          }).join('');
+      var alignVal = String(c.align || '');
+      var alignOpts = '<option value="">— Alinhamento —</option>'
+        + (alignVal && ALIGNMENTS.indexOf(alignVal) < 0 ? '<option value="' + esc(alignVal) + '" selected>' + esc(alignVal) + ' (personalizado)</option>' : '')
+        + ALIGNMENTS.map(function(a){
+            return '<option value="' + esc(a) + '"' + (alignVal === a ? ' selected' : '') + '>' + esc(a) + '</option>';
+          }).join('');
+      var bgVal = String(c.bg || '');
+      var bgKnown = BACKGROUNDS.some(function(b){ return b.name === bgVal; });
+      var bgOpts = '<option value="">— Antecedente —</option>'
+        + (bgVal && !bgKnown ? '<option value="' + esc(bgVal) + '" selected>' + esc(bgVal) + ' (personalizado)</option>' : '')
+        + BACKGROUNDS.map(function(b){
+            return '<option value="' + esc(b.name) + '"' + (bgVal === b.name ? ' selected' : '') + '>' + esc(b.name) + '</option>';
+          }).join('');
+      var icoUser = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c1.3-3.4 3.9-5 7-5s5.7 1.6 7 5"/></svg>';
+      var h = '';
+
+      /* título + seletor pill */
+      h += '<div class="ficha-head"><h1 class="ficha-title">Ficha do Personagem</h1>'
+        + '<div class="charpill"><span class="cp-ico">' + icoUser + '</span><select aria-label="Personagem atual" data-act="change:setActive">' + opts + '</select><span class="cp-chev">▾</span></div>'
+        + '<button type="button" class="btn sm" data-act="createChar">+ Novo</button>'
+        + '<button class="btn sm" data-act="openBackup">Backup</button>'
+        + '<button class="btn sm danger" data-act="buryPrompt" data-a1="' + esc(c.id) + '"'
+        + (state.chars.length <= 1 ? ' disabled title="É o seu único personagem vivo: crie outro antes de mandar este para o Cemitério."' : '')
+        + '>Excluir</button></div>'
+        + '<p class="ficha-sub">Atributos, classe, nível e pontos de vida do personagem. Tudo salva automaticamente enquanto você edita.</p>';
+
+      /* cartão de cabeçalho */
+      h += '<div class="panel ficha-card">'
+        + '<div><label class="flabel">Nome do personagem</label><input type="text" class="name-input" value="' + esc(c.name) + '" data-act="input:updCharQuiet change:updChar" data-a1="name" /></div>'
+        + '<div class="grid3" style="margin-top:12px">'
+        + '<div><label class="flabel">Classe</label><select data-act="input:updCharQuiet change:updChar" data-a1="cls">' + classOpts + '</select></div>'
+        + fldNum('Nível','level', c.level, 1, 20)
+        + '<div><label class="flabel">Raça</label><select aria-label="Raça" data-act="input:updCharQuiet change:updChar" data-a1="race">' + raceOpts + '</select></div>'
+        + '<div><label class="flabel">Alinhamento</label><select aria-label="Alinhamento" data-act="input:updCharQuiet change:updChar" data-a1="align">' + alignOpts + '</select></div>'
+        + '<div><div class="bg-lab-row"><label class="flabel" for="bgSelect">Antecedente</label>'
+        + '<button type="button" class="bg-info-btn" data-act="openBackgroundInfo" aria-label="Explicação do antecedente e o que ele ganha" title="Explicação do antecedente e o que ele ganha">i</button></div>'
+        + '<select id="bgSelect" aria-label="Antecedente (segure para ver a explicação e o que ganha)" title="Segure para ver a explicação e o que ganha" data-act="input:updCharQuiet change:updChar" data-a1="bg">' + bgOpts + '</select>'
+        + '<span class="bg-hint">Segure em cima p/ ver o que ganha</span></div>'
+        + fldNum('Pontos de experiência (XP)','xp', c.xp, 0, 999999999)
+        + '</div></div>';
+
+      /* tabela de progresso (recolhível, fechada por padrão) */
+      if(cd){
+        var rows = '';
+        for(var lv = 1; lv <= 20; lv++){
+          var featsLv = cd.features.filter(function(f){ return f[0] === lv; }).map(function(f){ return esc(f[1]); }).join(', ');
+          rows += '<tr' + (lv === c.level ? ' class="cur"' : '') + '><td>' + lv + '</td><td>' + fmtMod(profBonus(lv)) + '</td><td>' + (featsLv || '—') + '</td></tr>';
+        }
+        h += '<div class="progbar"><button class="prog-head" data-act="toggleProg"><span>Tabela de Progresso — ' + esc(c.cls) + '</span><span class="prog-chev">▾</span></button>'
+          + '<div class="prog-body" style="display:none"><table class="prog-tbl"><thead><tr><th>Nível</th><th>Bônus de Proficiência</th><th>Características</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+      }
+
+      /* faixa de estatísticas */
+      var init = mod(c.attrs.DES);
+      var potion = '<svg viewBox="0 0 24 24" fill="none" stroke="#e6a93e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8h4"/><path d="M11 2.8v5.1L6.6 16.6A2.6 2.6 0 0 0 8.9 20.4h6.2a2.6 2.6 0 0 0 2.3-3.8L13 7.9V2.8"/><path d="M8.2 14.5h7.6" stroke="#d84b3a"/><path d="M8.6 17.8a3.4 2.2 0 0 0 6.8 0" fill="#d84b3a" stroke="none" opacity=".85"/></svg>';
+      h += '<div class="panel"><div class="stat-row">'
+        + '<div class="ca-shield"><svg viewBox="0 0 120 138" aria-hidden="true"><path d="M60 3 L109 15 V60 C109 95 89 119 60 134 C31 119 11 95 11 60 V15 Z" fill="#241a0d" stroke="#e6a93e" stroke-width="3.5"/><path d="M60 10 L102 20 V60 C102 91 85 112 60 126 C35 112 18 91 18 60 V20 Z" fill="none" stroke="rgba(230,169,62,.4)" stroke-width="1.5"/></svg>'
+        + '<div class="ca-in"><span class="ca-lab">Classe de<br>Armadura</span><input type="number" inputmode="numeric" min="0" max="40" value="' + c.ca + '" aria-label="Classe de Armadura" data-act="input:updCharNumQuiet change:updCharNum" data-a1="ca" /></div></div>'
+        + '<div class="statbox2"><div class="sl2">Iniciativa</div><div class="sv2">' + fmtMod(init) + '</div></div>'
+        + '<div class="statbox2 speedbox"><div class="sl2">Deslocamento</div><div class="sv2"><input class="speed-in" type="number" inputmode="decimal" min="0" max="60" step="1.5" value="' + c.speed + '" aria-label="Deslocamento" data-act="input:updCharNumQuiet change:updCharNum" data-a1="speed" /><span class="unit">m</span></div></div>'
+        + '</div>'
+        + '<div class="pvmax-row">'
+        + '<div class="pvmax"><span class="potion">' + potion + '</span><div><div class="sl2" style="text-align:left">PV Máximo</div><input class="pvmax-in" type="number" inputmode="numeric" min="1" max="999" value="' + c.hpMax + '" aria-label="PV máximo" data-act="input:updHpMaxQuiet change:updHpMax" /></div></div>'
+        + '<button type="button" class="statbox2 inspbox' + (c.inspiration ? ' on' : '') + '" data-act="toggleInsp" aria-label="Inspiração" aria-pressed="' + (c.inspiration ? 'true' : 'false') + '"><span class="sl2">Inspiração</span><span class="sv2">' + (c.inspiration ? 1 : 0) + '</span></button>'
+        + '<div class="statbox2"><div class="sl2">Bônus de<br>Proficiência</div><div class="sv2">' + fmtMod(pb) + '</div></div>'
+        + '</div>'
+        + '</div>';
+
+      /* colunas: atributos | PV + perícias */
+      h += '<div class="ficha-cols"><div class="attrs-col">';
+      ATTRS.forEach(function(a){
+        h += '<div class="attr2"><div class="an">' + ATTR_NAMES[a].toUpperCase() + '</div>'
+          + '<input type="number" inputmode="numeric" min="1" max="30" value="' + c.attrs[a] + '" aria-label="' + ATTR_NAMES[a] + '" data-act="input:updAttrQuiet change:updAttr" data-a1="' + esc(a) + '" />'
+          + '<span class="mod">' + fmtMod(mod(c.attrs[a])) + '</span></div>';
+      });
+      h += '</div><div class="ficha-main">';
+
+      /* PV (só esta área é atualizada quando o PV muda — ver renderPv) */
+      h += '<div id="pvArea">' + pvHtml(c) + '</div>';
+
+      /* perícias agrupadas por atributo — recolhível pelo botão
+         Minimizar/Mostrar do cabeçalho; o estado aberto/fechado fica
+         salvo em state.tablesOpen.pericias, igual às tabelas de
+         Anotações (só que aqui o padrão é aberto: só fecha se ele
+         minimizou). Minimizar só esconde a lista, não apaga nada. */
+      var skillGroups = [['FOR','DES','INT'],['SAB','CAR']];
+      var skillsOpen = state.tablesOpen.pericias !== false;
+      h += '<div class="panel' + (skillsOpen ? '' : ' skills-closed') + '" style="margin-bottom:0"><div class="skills-head"><h2>Perícias</h2>'
+        + '<button type="button" class="btn sm skills-toggle" data-act="toggleSkills" aria-expanded="' + (skillsOpen ? 'true' : 'false') + '" aria-controls="skillsBody" aria-label="' + (skillsOpen ? 'Minimizar perícias' : 'Mostrar perícias') + '">'
+        + (skillsOpen ? 'Minimizar' : 'Mostrar') + ' <span class="skills-chev' + (skillsOpen ? '' : ' closed') + '" aria-hidden="true">▾</span></button></div>'
+        + '<div id="skillsBody"' + (skillsOpen ? '' : ' style="display:none"') + '><div class="skill-cols">';
+      skillGroups.forEach(function(col){
+        h += '<div>';
+        col.forEach(function(a){
+          h += '<div class="attr-group-t"><span>' + ATTR_NAMES[a].toUpperCase() + '</span><span>' + fmtMod(mod(c.attrs[a])) + '</span></div>';
+          SKILLS.forEach(function(sk){
+            if(sk[1] !== a) return;
+            var st = c.skillExp.indexOf(sk[0]) >= 0 ? 2 : (c.skillProf.indexOf(sk[0]) >= 0 ? 1 : 0);
+            var val = mod(c.attrs[a]) + st * pb;
+            h += '<div class="skill-row"><button class="pdot' + (st === 1 ? ' on' : '') + (st === 2 ? ' exp' : '') + '" aria-label="Proficiência em ' + esc(sk[0]) + '" data-act="cycleSkill" data-a1="' + esc(sk[0]) + '"></button>'
+              + '<span class="sv2"' + (st > 0 ? ' style="color:var(--gold)"' : '') + '>' + fmtMod(val) + '</span><span class="sn">' + esc(sk[0]) + '</span></div>';
+          });
+        });
+        h += '</div>';
+      });
+      h += '</div><p class="tiny muted" style="margin:8px 0 0">Toque na bolinha para alternar: sem proficiência → proficiente → especialização.</p></div></div>';
+
+      h += '</div></div>'; /* fecha ficha-main + ficha-cols */
+
+      /* salvaguardas + proficiências */
+      var sp = saveProfs(c);
+      h += '<div class="ficha-cols2">'
+        + '<div class="panel save-card" style="margin-bottom:0"><h2>Salvaguardas</h2>'
+        + ATTRS.map(function(a){
+            var isP = sp.indexOf(a) >= 0;
+            var val = mod(c.attrs[a]) + (isP ? pb : 0);
+            return '<div class="skill-row"><span class="pdot' + (isP ? ' on' : '') + '" style="cursor:default"></span><span class="sv2"' + (isP ? ' style="color:var(--gold)"' : '') + '>' + fmtMod(val) + '</span><span class="sn">' + ATTR_NAMES[a] + '</span></div>';
+          }).join('')
+        + '</div>'
+        + '<div class="panel prof-card" style="margin-bottom:0">'
+        + '<div class="prof-head"><h2>Proficiências</h2>'
+        + '<button type="button" class="btn sm prof-edit-btn" id="profEditBtn" data-act="toggleProfEdit" aria-expanded="false" aria-controls="profEditWrap">Editar</button></div>'
+        /* Leitura organizada por origem (Classe/Raça/Antecedente);
+           o texto completo segue editável no Editar, embaixo. */
+        + profBlocksHtml(c, cd)
+        + '<div class="prof-edit-wrap" id="profEditWrap" style="display:none">'
+        + '<textarea id="profText" aria-label="Texto das proficiências" data-act="input:updProfText change:updProfText">' + esc(c.profText || '') + '</textarea>'
+        + '<p class="prof-edit-hint">Uma proficiência por linha, no formato “Armas: …”. As linhas de Raça e Antecedente são refeitas ao trocar de raça ou de antecedente.</p></div>'
+        /* "Reaplicar padrão" só aparece se o texto foi editado e está
+           diferente do padrão da classe; igual ao padrão, fica
+           escondido (o updProfText mostra/esconde ao digitar, sem
+           redesenhar a ficha e perder o cursor). */
+        + (cd ? '<button id="resetProfBtn" class="btn sm" style="margin-top:10px' + (profTextBase(c) === cd.prof ? ';display:none' : '') + '" data-act="resetProf">Reaplicar padrão da classe</button>' : '')
+        + '</div></div>';
+
+      /* habilidades da classe, na ordem dos niveis: o seletor do caminho
+         (Arquétipo Marcial, Caminho Primitivo, Domínio...) e o marcador de
+         uso (Fúria, Ki, Canalizar...) entram na posicao da habilidade deles,
+         nao no fim da lista — era assim no original e tinha sumido na copia. */
+      if(cd){
+        /* Do banner "Habilidades de <classe>" para baixo, tudo entra na
+           .hab-zone e recebe a cor predominante da classe (variantes
+           clara/escura/apagada). A ficha acima fica na cor padrao.
+           Clicar no banner minimiza/expande a seção inteira (igual às
+           Perícias), com transição suave e estado lembrado em
+           state.tablesOpen.habilidadesClasse. */
+        var classOpen = state.tablesOpen.habilidadesClasse !== false;
+        h += '<div class="hab-zone collapsible-zone' + (classOpen ? '' : ' section-closed') + '" style="' + habThemeStyle(c.cls) + '">';
+        h += habBanner(c);
+        h += '<div class="section-body" id="classSectionBody"' + (classOpen ? '' : ' style="display:none"') + '>';
+        h += classCdRow(c, cd);
+        h += '<div>' + cd.features.map(function(f, i){
+          if(cd.path && f[1] === cd.path.label) return pathHtml(c, cd, f);
+          if(cd.resource && f[1] === cd.resource.name && f[0] <= c.level) return resourceHtml(c, cd, f);
+          return featHtml(c, cd, f, i);
+        }).join('') + '</div></div></div>';
+      } else {
+        h += '<div class="panel" style="margin-top:14px"><p class="muted" style="margin:0">Escolha uma classe no cabeçalho para ver as habilidades, proficiências e recursos dela aqui.</p></div>';
+      }
+
+      /* Características de Raça, logo abaixo das Habilidades de Classe:
+         também minimizável clicando no banner, com a sub-raça
+         configurada dentro da própria seção. */
+      h += raceSectionHtml(c);
+
+      /* Caixa de Talentos: só aparece com talento escolhido. */
+      h += featBoxHtml(c);
+      root.innerHTML = h;
+      bindHpButtons();
+    }
+    function fld(label, key, val, type){
+      return '<div><label class="flabel">' + label + '</label><input type="' + type + '" value="' + esc(val) + '" data-act="input:updCharQuiet change:updChar" data-a1="' + esc(key) + '" /></div>';
+    }
+    function fldNum(label, key, val, min, max){
+      return '<div><label class="flabel">' + label + '</label><input type="number" inputmode="numeric" min="' + min + '" max="' + max + '" value="' + val + '" data-act="input:updCharNumQuiet change:updCharNum" data-a1="' + esc(key) + '" /></div>';
+    }
+    function lockSvg(sz){
+      return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke="#e5534b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
+    }
+    function lockedFeatHtml(name, lvl){
+      return '<div class="feat locked"><div class="fhead"><span class="fname">' + esc(name) + '</span><span class="flvl">' + lvl + 'º nível</span></div>'
+        + '<div class="lockwrap">' + lockSvg(27) + '<div class="locktxt">Desbloqueia no nível ' + lvl + '</div></div></div>';
+    }
+    function featHtml(c, cd, f, i){
+      if(f[0] > c.level) return lockedFeatHtml(f[1], f[0]);
+      if(f[1] === 'Estilo de Luta' && CLASS_STYLES[c.cls]) return styleCardHtml(c, f);
+      var id = 'feat' + i;
+      return '<div class="feat"><button class="head" data-act="toggleFeat" data-a1="' + esc(id) + '"><span class="fname">' + esc(f[1]) + '</span><span class="flvl">' + f[0] + 'º nível</span></button>'
+        + '<div class="fbody" id="' + id + '" style="display:none">' + esc(f[2]) + pgRef('Livro do Jogador', f[3]) + '</div></div>';
+    }
+    function toggleFeat(id){
+      var el = document.getElementById(id); if(!el) return;
+      var open = el.style.display === 'none';
+      el.style.display = open ? 'block' : 'none';
+      var btns = document.querySelectorAll('button[data-act="toggleFeat"]');
+      for(var i = 0; i < btns.length; i++)
+        if(btns[i].getAttribute('data-a1') === id) btns[i].setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function toggleProg(btn){ var b = btn.nextElementSibling; if(!b) return; var open = b.style.display !== 'none'; b.style.display = open ? 'none' : 'block'; btn.classList.toggle('open', !open); }
+    /* Minimizar/mostrar as Perícias: grava o estado (tablesOpen, igual
+       às tabelas de Anotações) e só esconde/mostra a lista no lugar,
+       sem redesenhar a ficha — assim a página não pula, nenhum campo
+       em edição se perde e proficiências/modificadores ficam intactos. */
+    function toggleSkills(btn){
+      var open = state.tablesOpen.pericias === false;
+      state.tablesOpen.pericias = open;
+      save();
+      var body = document.getElementById('skillsBody');
+      if(body) body.style.display = open ? '' : 'none';
+      var panel = btn && btn.closest ? btn.closest('.panel') : null;
+      if(panel) panel.classList.toggle('skills-closed', !open);
+      if(btn){
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Minimizar perícias' : 'Mostrar perícias');
+        btn.innerHTML = (open ? 'Minimizar' : 'Mostrar') + ' <span class="skills-chev' + (open ? '' : ' closed') + '" aria-hidden="true">▾</span>';
+      }
+    }
+    /* Abre/fecha um corpo recolhível com transição suave (~320ms
+       abrindo, ~280ms fechando): expande deslizando e desvanecendo a
+       partir do banner/botão clicado, em vez de aparecer/sumir de uma
+       vez. Clicar de novo no meio inverte da altura atual, sem salto.
+       Com prefers-reduced-motion (ou sem Web Animations), abre/fecha
+       direto. Só apresentação: quem chama guarda o estado. */
+    var collapsibleAnims = {};
+    function animateCollapsible(el, open, key){
+      if(!el) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce || !el.animate){
+        if(collapsibleAnims[key]){ collapsibleAnims[key].onfinish = null; collapsibleAnims[key].cancel(); collapsibleAnims[key] = null; }
+        el.classList.remove('is-animating'); el.classList.remove('is-closing');
+        el.style.display = open ? 'block' : 'none';
+        return;
+      }
+      var wasVisible = el.style.display !== 'none';
+      var csBefore = wasVisible ? window.getComputedStyle(el) : null;
+      var from = {
+        height: (wasVisible ? el.getBoundingClientRect().height : 0) + 'px',
+        marginTop: csBefore ? csBefore.marginTop : '0px',
+        paddingTop: csBefore ? csBefore.paddingTop : '0px',
+        opacity: csBefore ? csBefore.opacity : '0',
+        transform: (csBefore && csBefore.transform !== 'none') ? csBefore.transform : 'translateY(-8px)'
+      };
+      if(collapsibleAnims[key]){ collapsibleAnims[key].onfinish = null; collapsibleAnims[key].cancel(); collapsibleAnims[key] = null; }
+      var to;
+      if(open){
+        el.style.display = 'block';
+        el.classList.remove('is-closing');
+        var cs = window.getComputedStyle(el);
+        to = {
+          height: (el.scrollHeight + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0)) + 'px',
+          marginTop: cs.marginTop,
+          paddingTop: cs.paddingTop,
+          opacity: '1',
+          transform: 'translateY(0px)'
+        };
+      } else {
+        el.classList.add('is-closing');
+        to = { height:'0px', marginTop:'0px', paddingTop:'0px', opacity:'0', transform:'translateY(-8px)' };
+      }
+      el.classList.add('is-animating');
+      var anim = el.animate([from, to], {
+        duration: open ? 320 : 280,
+        easing: open ? 'cubic-bezier(.22,.61,.21,1)' : 'cubic-bezier(.4,0,.2,1)',
+        fill: 'forwards'
+      });
+      collapsibleAnims[key] = anim;
+      anim.onfinish = function(){
+        if(collapsibleAnims[key] !== anim) return;
+        collapsibleAnims[key] = null;
+        anim.onfinish = null;
+        if(!open) el.style.display = 'none';
+        el.classList.remove('is-animating'); el.classList.remove('is-closing');
+        anim.cancel();
+      };
+    }
+    /* Minimizar/mostrar uma seção da Ficha clicando no banner dela
+       (Habilidades de Classe, Características de Raça): grava o estado
+       em tablesOpen (igual às Perícias) e anima o corpo no lugar, sem
+       redesenhar a ficha — a página não pula e nada se perde. */
+    function toggleSection(btn, key, label){
+      var open = state.tablesOpen[key] === false;
+      state.tablesOpen[key] = open;
+      save();
+      var body = btn && btn.getAttribute('aria-controls') ? document.getElementById(btn.getAttribute('aria-controls')) : null;
+      var zone = btn && btn.closest ? btn.closest('.collapsible-zone') : null;
+      if(zone) zone.classList.toggle('section-closed', !open);
+      if(btn){
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', (open ? 'Minimizar ' : 'Mostrar ') + (label || 'seção'));
+        var hint = btn.querySelector('.section-hint-text');
+        if(hint) hint.textContent = open ? 'Minimizar' : 'Mostrar';
+        var chev = btn.querySelector('.section-chev');
+        if(chev) chev.classList.toggle('closed', !open);
+      }
+      animateCollapsible(body, open, key);
+    }
+    function styleCardHtml(c, f){
+      var names = CLASS_STYLES[c.cls] || [];
+      if(c.style && names.indexOf(c.style) >= 0){
+        var stDesc = '';
+        FIGHTING_STYLES.forEach(function(st){ if(st[0] === c.style) stDesc = st[1]; });
+        return '<div class="feat"><button class="head style-head" data-act="toggleFeat" data-a1="styleLearned" aria-expanded="false" aria-controls="styleLearned" aria-label="Estilo de Luta: ' + esc(c.style) + ' — toque para ver o que ele faz"><span class="fname">Estilo de Luta:</span><span class="style-chip">' + esc(c.style) + '</span><span class="flvl">' + f[0] + 'º nível</span></button>'
+          + '<div class="fbody" id="styleLearned" style="display:none">' + esc(stDesc) + pgRef('Livro do Jogador', f[3]) + '</div>'
+          + '<button class="linkbtn" data-act="unlearnStyle">Trocar estilo</button></div>';
+      }
+      var out = '<div class="feat"><button class="head" data-act="toggleFeat" data-a1="styleMain"><span class="fname">Estilo de Luta</span><span class="flvl">' + f[0] + 'º nível</span></button>'
+        + '<div class="fbody" id="styleMain" style="display:none"><p class="small muted" style="margin:0 0 8px">Escolha um estilo para ver a descrição dele.</p>';
+      FIGHTING_STYLES.forEach(function(st, i){
+        if(names.indexOf(st[0]) < 0) return;
+        out += '<div class="feat"><button class="head" data-act="toggleFeat" data-a1="style' + i + '"><span class="fname">' + esc(st[0]) + '</span></button>'
+          + '<div class="fbody" id="style' + i + '" style="display:none">' + esc(st[1]) + pgRef('Livro do Jogador', f[3]) + '<button class="btn goldbtn sm" style="margin-top:8px" data-act="learnStyle" data-a1="' + esc(st[0]) + '">Aprender</button></div></div>';
+      });
+      return out + '</div></div>';
+    }
+    /* Cor predominante de cada classe + variantes (clara p/ titulos,
+       apagada p/ bordas, profunda p/ fundos). Guerreiro = prata.
+       [principal, clara, apagada, texto apagado, fundo profundo, rgb] */
+    var HAB_THEMES = {
+      'Bárbaro':    ['#e2543a','#ffa488','#a83c26','#d99a86','#2b130d','226,84,58'],
+      'Bardo':      ['#d96fc0','#f4b8e4','#9c4a8a','#d3a3c6','#281222','217,111,192'],
+      'Bruxo':      ['#9a6be8','#cdb1ff','#6a45a8','#b39dd6','#1d1430','154,107,232'],
+      'Clérigo':    ['#f0c75e','#ffe9a8','#b98f2e','#dcc184','#2a200c','240,199,94'],
+      'Druida':     ['#7ac74f','#c0eda0','#4e8a2e','#a8c98e','#17260e','122,199,79'],
+      'Feiticeiro': ['#f08c3a','#ffc08a','#b05f1e','#dda87c','#2b1a0c','240,140,58'],
+      'Guerreiro':  ['#c7d2de','#f2f6fa','#7d8fa3','#aebdcb','#1c232c','183,199,214'],
+      'Ladino':     ['#3fb8a6','#93e6d8','#247a6e','#8fc4bc','#0e2422','63,184,166'],
+      'Mago':       ['#5b8def','#a9c6ff','#3a5fb0','#9db4dd','#121c33','91,141,239'],
+      'Monge':      ['#cf9a4a','#f0cf9a','#96702e','#d3b58a','#2a1e0e','207,154,74'],
+      'Paladino':   ['#7ab8e8','#c4e2ff','#4a7fb5','#a9c6dd','#142433','122,184,232'],
+      'Patrulheiro':['#5e9a4e','#aed69e','#3d6b32','#9cb894','#16240f','94,154,78']
+    };
+    function habThemeStyle(cls){
+      var t = HAB_THEMES[cls] || HAB_THEMES['Guerreiro'];
+      return '--cls:' + t[0] + ';--cls-light:' + t[1] + ';--cls-dim:' + t[2]
+        + ';--cls-muted:' + t[3] + ';--cls-deep:' + t[4]
+        + ';--cls-line:rgba(' + t[5] + ',.42);--cls-soft:rgba(' + t[5] + ',.12)'
+        + ';--cls-glow:rgba(' + t[5] + ',.20)';
+    }
+    /* Icone de cada classe (traco simples, currentColor): machados do
+       Barbaro, alaude do Bardo, olho do Bruxo, sol sagrado do Clerigo,
+       folha do Druida, chama do Feiticeiro, espada do Guerreiro, adaga
+       do Ladino, cajado do Mago, yin-yang do Monge, espada sagrada do
+       Paladino e arco do Patrulheiro. */
+    function habIcon(cls){
+      var p = {
+        'Bárbaro': '<path d="M24 12 V42"/><path d="M23 8 C14.5 4.5 7.5 9.5 6 20.5 C11.5 17.5 17.5 17.5 23 20.5 Z"/><path d="M25 8 C33.5 4.5 40.5 9.5 42 20.5 C36.5 17.5 30.5 17.5 25 20.5 Z"/><circle cx="24" cy="7.5" r="2.4"/><path d="M20.5 42 H27.5"/>',
+        'Bardo': '<ellipse cx="19" cy="33" rx="10.5" ry="9" transform="rotate(-32 19 33)"/><circle cx="19" cy="33" r="3.4"/><path d="M25.5 26.5 L39 9"/><path d="M39 9 L43 7.5 M40.5 12.5 L44 11"/><path d="M22 30 L36.5 12.5"/>',
+        'Bruxo': '<path d="M5 24 C13 12.5 35 12.5 43 24 C35 35.5 13 35.5 5 24 Z"/><circle cx="24" cy="24" r="6.6"/><circle cx="24" cy="24" r="2.4" fill="currentColor" stroke="none"/><path d="M24 5 V9 M12 8.5 L15 12 M36 8.5 L33 12"/>',
+        'Clérigo': '<circle cx="24" cy="24" r="7.5"/><path d="M24 20.5 V27.5 M20.5 24 H27.5"/><path d="M24 6 V11 M24 37 V42 M6 24 H11 M37 24 H42 M11.3 11.3 L14.8 14.8 M33.2 33.2 L36.7 36.7 M36.7 11.3 L33.2 14.8 M14.8 33.2 L11.3 36.7"/>',
+        'Druida': '<path d="M38.5 9.5 C24 9.5 12 19.5 10.5 36.5 C26.5 37.5 37.5 26 38.5 9.5 Z"/><path d="M12.5 35.5 C19 26.5 27.5 18 36 12"/><path d="M10.5 36.5 L7.5 41"/>',
+        'Feiticeiro': '<path d="M24 4.5 C27 12 35 16.5 35 27.5 a11 11 0 1 1 -22 0 C13 19.5 18.5 15.5 20.5 9.5 C21.5 13 23 15 25.5 16 C24.8 12 24.2 8 24 4.5 Z"/><path d="M24 27 C26 30 27.5 32 27.5 35 a3.6 3.6 0 1 1 -7 0 C20.5 32 22 30 24 27 Z"/>',
+        'Guerreiro': '<path d="M14.5 33.5 L35.5 12.5"/><path d="M35.5 12.5 L41.5 6.5 L39 15 Z" fill="currentColor" stroke="none"/><path d="M10.5 27 L21 37.5"/><path d="M14.5 33.5 L9 39"/><circle cx="6.8" cy="41.2" r="2.3"/>',
+        'Ladino': '<path d="M17 31 C24 23.5 31.5 16 40 7.5 C39.5 17 35.5 26 27 33.5 Z"/><path d="M12.5 27 L21 35.5"/><path d="M17 31 L10.5 37.5"/><circle cx="8.2" cy="39.8" r="2.3"/>',
+        'Mago': '<circle cx="24" cy="11" r="6"/><path d="M24 17 V42"/><path d="M18.5 20.5 C20 23 22 24 24 24 C26 24 28 23 29.5 20.5"/><path d="M9 9 L10.5 12.5 L14 14 L10.5 15.5 L9 19 L7.5 15.5 L4 14 L7.5 12.5 Z" fill="currentColor" stroke="none"/><path d="M38 22 L39 24.5 L41.5 25.5 L39 26.5 L38 29 L37 26.5 L34.5 25.5 L37 24.5 Z" fill="currentColor" stroke="none"/>',
+        'Monge': '<circle cx="24" cy="24" r="16"/><path d="M24 8 a8 8 0 0 1 0 16 a8 8 0 0 0 0 16"/><circle cx="24" cy="16" r="2.3" fill="currentColor" stroke="none"/><circle cx="24" cy="32" r="2.3" fill="currentColor" stroke="none"/>',
+        'Paladino': '<circle cx="24" cy="6.5" r="2.6"/><path d="M24 9.5 V15"/><path d="M13.5 15.5 H34.5"/><path d="M20 15.5 V30 L24 41 L28 30 V15.5"/><path d="M24 19 V34"/>',
+        'Patrulheiro': '<path d="M15 5.5 C29 15.5 29 32.5 15 42.5"/><path d="M15 5.5 V42.5"/><path d="M9 24 H37"/><path d="M37 24 L31.5 20.5 M37 24 L31.5 27.5"/><path d="M9 24 L13.5 20 M9 24 L13.5 28"/>'
+      };
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p[cls] || p['Guerreiro']) + '</svg>';
+    }
+    /* Banner decorado clicável das seções da Ficha: clicar em cima
+       minimiza/expande a seção (toggleSection), com a dica
+       Minimizar/Mostrar embaixo do ornamento. */
+    function sectionBannerHtml(o){
+      return '<button type="button" class="hab-banner section-banner' + (o.cls ? ' ' + o.cls : '') + '"'
+        + (o.style ? ' style="' + o.style + '"' : '')
+        + ' data-act="toggleSection" data-a1="' + esc(o.key) + '" data-a2="' + esc(o.label) + '"'
+        + ' aria-expanded="' + (o.open ? 'true' : 'false') + '" aria-controls="' + esc(o.bodyId) + '"'
+        + ' aria-label="' + (o.open ? 'Minimizar ' : 'Mostrar ') + esc(o.label) + '">'
+        + '<span class="hab-wm" aria-hidden="true">' + o.icon + '</span>'
+        + '<span class="hab-corner tl" aria-hidden="true"></span><span class="hab-corner tr" aria-hidden="true"></span>'
+        + '<span class="hab-corner bl" aria-hidden="true"></span><span class="hab-corner br" aria-hidden="true"></span>'
+        + '<span class="hab-inner">'
+        + '<span class="hab-sub-row"><span class="hab-sub-line"></span><span class="hab-sub-dot"></span>'
+        + '<span class="hab-sub">' + esc(o.sub) + '</span>'
+        + '<span class="hab-sub-dot"></span><span class="hab-sub-line r"></span></span>'
+        + '<span class="hab-row"><span class="hab-med" aria-hidden="true"><span class="hab-med-ico">' + o.icon + '</span></span>'
+        + '<span class="hab-name">' + esc(o.name) + '</span>'
+        + '<span class="hab-med r" aria-hidden="true"><span class="hab-med-ico">' + o.icon + '</span></span></span>'
+        + '<span class="hab-orn"><span class="hab-line"></span><span class="hab-orn-dot"></span>'
+        + '<span class="hab-dia" aria-hidden="true"><i></i></span>'
+        + '<span class="hab-orn-dot"></span><span class="hab-line r"></span></span>'
+        + '<span class="section-hint"><span class="section-hint-text">' + (o.open ? 'Minimizar' : 'Mostrar') + '</span>'
+        + '<span class="section-chev' + (o.open ? '' : ' closed') + '" aria-hidden="true">▾</span></span>'
+        + '</span></button>';
+    }
+    function habBanner(c){
+      return sectionBannerHtml({
+        sub:'Habilidades de', name:c.cls, icon:habIcon(c.cls),
+        key:'habilidadesClasse', bodyId:'classSectionBody',
+        label:'Habilidades de ' + c.cls,
+        open: state.tablesOpen.habilidadesClasse !== false,
+        style:'margin-top:14px'
+      });
+    }
+
+    /* ================= Características de Raça =================
+       A raça do cabeçalho liga com esta seção: texto exato de uma
+       raça/sub-raça do livro preenche a seção; só a raça base (Anão,
+       Elfo, Halfling, Humano, Gnomo) pede a sub-raça aqui dentro;
+       texto livre/ vazio oferece a escolha entre as raças do livro.
+       Escolher aplica automaticamente na ficha (atributos, perícias,
+       proficiências, deslocamento, PV, magia inata) e trocar
+       recalcula sem duplicar nem deixar resíduo. */
+    var raceOptsOpen = false;
+    function raceIcon(){
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + '<path d="M24 42 V26"/><path d="M24 32 C18 30 13 26 11 19"/><path d="M24 29 C30 27 35 23 37 16"/>'
+        + '<path d="M24 26 C24 20 22 15 18 11"/><path d="M24 26 C24 19 27 14 31 10"/>'
+        + '<circle cx="11" cy="15" r="3.4"/><circle cx="37" cy="12" r="3.4"/><circle cx="18" cy="8" r="3"/><circle cx="32" cy="7" r="3"/>'
+        + '<path d="M24 42 C20 44 16 44.5 12 44"/><path d="M24 42 C28 44 32 44.5 36 44"/></svg>';
+    }
+    function normText(s){
+      return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+    }
+    function raceByKey(key){
+      for(var i = 0; i < RACES.length; i++) if(RACES[i].key === key) return RACES[i];
+      return null;
+    }
+    function raceByText(text){
+      var n = normText(text);
+      if(!n) return null;
+      for(var i = 0; i < RACES.length; i++){
+        var r = RACES[i];
+        if(normText(r.name) === n) return r;
+        var aliases = r.aliases || [];
+        for(var j = 0; j < aliases.length; j++) if(normText(aliases[j]) === n) return r;
+      }
+      return null;
+    }
+    function raceGroups(){
+      var groups = [], seen = {};
+      RACES.forEach(function(r){
+        if(!seen[r.base]){ seen[r.base] = { base:r.base, entries:[] }; groups.push(seen[r.base]); }
+        seen[r.base].entries.push(r);
+      });
+      return groups;
+    }
+    function selectedRace(c){
+      var exact = raceByText(c.race);
+      if(exact) return exact;
+      var byKey = raceByKey(c.raceKey);
+      if(byKey && (!String(c.race || '').trim() || normText(c.race) === normText(byKey.base))) return byKey;
+      return null;
+    }
+    function pendingRaceBase(c){
+      if(selectedRace(c)) return null;
+      var n = normText(c.race);
+      if(!n) return null;
+      var groups = raceGroups();
+      for(var i = 0; i < groups.length; i++)
+        if(groups[i].entries.length > 1 && normText(groups[i].base) === n) return groups[i];
+      return null;
+    }
+    function ensureRaceState(c){
+      if(!c.raceChoices || typeof c.raceChoices !== 'object') c.raceChoices = { attrs:[], skills:[], tool:'', language:'', cantrip:'', ancestry:'', feat:'' };
+      if(!Array.isArray(c.raceChoices.attrs)) c.raceChoices.attrs = [];
+      if(!Array.isArray(c.raceChoices.skills)) c.raceChoices.skills = [];
+      if(!c.raceApplied || typeof c.raceApplied !== 'object') c.raceApplied = { key:'', everApplied:false, attrs:{}, skills:[], spells:[], hpMax:0, speed:9 };
+      if(!c.raceApplied.attrs) c.raceApplied.attrs = {};
+      if(!Array.isArray(c.raceApplied.skills)) c.raceApplied.skills = [];
+      if(!Array.isArray(c.raceApplied.spells)) c.raceApplied.spells = [];
+      if(!c.raceUses || typeof c.raceUses !== 'object') c.raceUses = {};
+      if(!Array.isArray(c.feats)) c.feats = [];
+      if(!Array.isArray(c.skillProf)) c.skillProf = [];
+      if(!Array.isArray(c.skillExp)) c.skillExp = [];
+      if(!Array.isArray(c.spells)) c.spells = [];
+    }
+    function raceApplyData(entry){ return (entry && RACE_APPLY[entry.key]) || {}; }
+    function raceIsApplied(c, entry){
+      return !!(entry && c.raceApplied && c.raceApplied.key === entry.key);
+    }
+    function desiredRaceAttrs(c, entry){
+      var data = raceApplyData(entry), out = {}, a;
+      var bonus = data.bonus || {};
+      for(a in bonus) out[a] = (out[a] || 0) + bonus[a];
+      if(data.bonusChoice){
+        var chosen = (c.raceChoices.attrs || []).filter(function(x, i, arr){
+          return ATTRS.indexOf(x) >= 0 && (data.bonusChoice.exclude || []).indexOf(x) < 0 && arr.indexOf(x) === i;
+        }).slice(0, data.bonusChoice.count);
+        chosen.forEach(function(x){ out[x] = (out[x] || 0) + 1; });
+      }
+      return out;
+    }
+    function raceLanguages(c, entry){
+      var data = raceApplyData(entry), lang = entry.languages;
+      if(data.languageChoice && c.raceChoices.language)
+        lang = lang.replace('um idioma adicional à sua escolha', c.raceChoices.language);
+      return lang;
+    }
+    /* Idiomas somados na caixa de Proficiências: os da raça (fixos +
+       o adicional escolhido) MAIS os escolhidos no antecedente, numa
+       lista só, sem duplicar — ex.: Humano com Orc na raça e Élfico
+       no antecedente lê "Comum, Orc e Élfico" na linha Idiomas do
+       bloco Raça, e o bloco Antecedente não repete a linha. Era o
+       bug relatado: o Élfico do antecedente não caía junto do
+       "Comum e Orc" e parecia que a escolha tinha sumido. Escolha
+       feita na janela de explicação conta mesmo se o antecedente
+       antigo ainda não foi aplicado na ficha; o aviso de idioma que
+       falta escolher só entra com o antecedente aplicado. */
+    function splitLanguageList(text){
+      var real = [], pending = [];
+      String(text || '').split(',').forEach(function(part){
+        part.split(' e ').forEach(function(p){
+          p = p.trim();
+          if(!p) return;
+          if(/à (sua )?escolha/.test(p)) pending.push(p);
+          else real.push(p);
+        });
+      });
+      return { real:real, pending:pending };
+    }
+    function knownRaceLanguages(c, entry){
+      if(!entry) return { real:[], pending:[] };
+      ensureRaceState(c);
+      return splitLanguageList(raceLanguages(c, entry));
+    }
+    function bgChosenLanguages(c){
+      ensureBgState(c);
+      var entry = selectedBackground(c);
+      if(!entry || !entry.languages) return [];
+      var out = [];
+      (c.bgChoices.languages || []).filter(Boolean).slice(0, entry.languages)
+        .forEach(function(lang){ if(out.indexOf(lang) < 0) out.push(lang); });
+      return out;
+    }
+    function joinLanguageList(items){
+      if(items.length <= 1) return items.join('');
+      return items.slice(0, -1).join(', ') + ' e ' + items[items.length - 1];
+    }
+    function combinedLanguagesText(c, raceEntry){
+      var race = knownRaceLanguages(c, raceEntry);
+      var real = race.real.slice(), seen = {};
+      real.forEach(function(lang){ seen[normText(lang)] = true; });
+      bgChosenLanguages(c).forEach(function(lang){
+        if(!seen[normText(lang)]){ seen[normText(lang)] = true; real.push(lang); }
+      });
+      var pending = race.pending.slice();
+      var bgEntry = selectedBackground(c);
+      if(bgEntry && bgEntry.languages && bgIsApplied(c, bgEntry)){
+        var missing = bgEntry.languages - bgChosenLanguages(c).length;
+        if(missing > 0) pending.push(missing + (missing > 1 ? ' idiomas à escolha' : ' idioma à escolha'));
+      }
+      return joinLanguageList(real.concat(pending));
+    }
+    function ancestryData(c){
+      var name = c.raceChoices && c.raceChoices.ancestry;
+      for(var i = 0; i < DRAGON_ANCESTRIES.length; i++)
+        if(DRAGON_ANCESTRIES[i].name === name) return DRAGON_ANCESTRIES[i];
+      return null;
+    }
+    function innateSpells(c, entry){
+      var data = raceApplyData(entry), out = [];
+      var ability = entry && entry.key === 'alto-elfo' ? 'Inteligência' : (entry && entry.key === 'gnomo-floresta' ? 'Inteligência' : 'Carisma');
+      (data.innate || []).forEach(function(x){ out.push({ lvl:x[0], name:x[1], ability:ability }); });
+      if(data.cantripChoice && c.raceChoices.cantrip)
+        out.push({ lvl:1, name:c.raceChoices.cantrip, ability:'Inteligência' });
+      return out;
+    }
+    /* Linhas de raça e antecedente na caixa de Proficiências:
+       proficiências, ferramenta, idiomas, talento, herança e magia
+       inata da raça; perícias, ferramentas, idiomas e característica
+       do antecedente. O marcador ("Raça: Nome — ...") permite
+       trocar/remover sem resíduo e sem apagar o texto que o jogador
+       escreveu — e é ele que a leitura organizada usa para separar
+       os blocos por origem. O marcador antigo, com "(automático)",
+       ainda é reconhecido em fichas/importações anteriores. */
+    var RACE_PROF_MARK = 'Raça:';
+    var BG_PROF_MARK = 'Antecedente:';
+    function isProfAutoLine(line){
+      return /^(Raça|Antecedente)( \(automático\))?: .+ — /.test(line);
+    }
+    function profTextBase(c){
+      return String(c.profText || '').split('\n')
+        .filter(function(line){ return !isProfAutoLine(line); })
+        .join('\n').replace(/\s+$/, '');
+    }
+    function profAutoLine(c, origin){
+      var lines = String(c.profText || '').split('\n');
+      for(var i = 0; i < lines.length; i++)
+        if(isProfAutoLine(lines[i]) && lines[i].indexOf(origin) === 0) return lines[i];
+      return '';
+    }
+    /* Um item por marcador: quebra linhas e os " · " das linhas de
+       raça/antecedente; "Rótulo: conteúdo" ganha o rótulo destacado
+       na cor da origem, o resto vai como item simples. */
+    function profItemsHtml(text){
+      var items = [];
+      String(text || '').split('\n').forEach(function(line){
+        line.split(' · ').forEach(function(part){
+          part = part.trim();
+          if(part) items.push(part);
+        });
+      });
+      return items.map(function(item){
+        var m = item.match(/^([^:]{2,28}):\s*(.+)$/);
+        if(m && !/[.!?;]/.test(m[1])){
+          var val = m[2].charAt(0).toUpperCase() + m[2].slice(1);
+          return '<li><span class="plabel">' + esc(m[1]) + ':</span> ' + esc(val) + '</li>';
+        }
+        return '<li>' + esc(item.charAt(0).toUpperCase() + item.slice(1)) + '</li>';
+      }).join('');
+    }
+    function profBlockHtml(cls, origin, name, itemsHtml){
+      return '<div class="prof-block ' + cls + '"><div class="prof-block-title">'
+        + '<span class="prof-origin">' + esc(origin) + '</span>'
+        + (name ? '<span class="prof-name">' + esc(name) + '</span>' : '')
+        + '</div><ul class="prof-list">' + itemsHtml + '</ul></div>';
+    }
+    /* Blocos Classe / Raça / Antecedente a partir do mesmo texto
+       salvo (profText): a base é o texto da classe (ou o que o
+       jogador escreveu) e as linhas marcadas viram os outros dois. */
+    function profBlocksHtml(c, cd){
+      var blocks = [];
+      var base = profTextBase(c);
+      if(base.trim() || cd){
+        blocks.push(profBlockHtml('cls', cd ? 'Classe' : 'Anotações', cd ? c.cls : '',
+          base.trim() ? profItemsHtml(base)
+                      : '<li class="muted">Sem texto — toque em Editar ou reaplique o padrão da classe.</li>'));
+      }
+      [['race', 'Raça'], ['bg', 'Antecedente']].forEach(function(pair){
+        var line = profAutoLine(c, pair[1]);
+        if(!line) return;
+        var rest = line.replace(/^(Raça|Antecedente)( \(automático\))?:\s*/, '');
+        var sep = rest.indexOf(' — ');
+        var name = sep >= 0 ? rest.slice(0, sep) : '';
+        var body = sep >= 0 ? rest.slice(sep + 3) : rest;
+        blocks.push(profBlockHtml(pair[0], pair[1], name, profItemsHtml(body)));
+      });
+      if(!blocks.length)
+        return '<p class="prof-empty">Nenhuma proficiência ainda. Escolha classe, raça e antecedente no cabeçalho — ou toque em Editar para escrever.</p>';
+      return '<div class="prof-blocks">' + blocks.join('') + '</div>';
+    }
+    function raceProfLine(c, entry){
+      if(!entry) return '';
+      var data = raceApplyData(entry), parts = [];
+      if(data.profs && data.profs.length) parts.push('Proficiências: ' + data.profs.join(', '));
+      if(data.toolChoice) parts.push('Ferramenta: ' + (c.raceChoices.tool || 'escolher na seção de raça'));
+      /* Idiomas da raça + do antecedente somados aqui (ver
+         combinedLanguagesText); o bloco Antecedente não repete. */
+      parts.push('Idiomas: ' + combinedLanguagesText(c, entry));
+      if(data.featChoice) parts.push('Talento: ' + (c.raceChoices.feat || 'escolher na seção de raça'));
+      if(data.ancestryChoice){
+        var anc = ancestryData(c);
+        parts.push('Herança dracônica: ' + (anc ? anc.name + ' (dano de ' + anc.damage + ', ' + anc.shape + ', salvaguarda de ' + anc.save + ')' : 'escolher na seção de raça'));
+      }
+      var innate = innateSpells(c, entry);
+      if(innate.length) parts.push('Magia inata: ' + innate.map(function(s){ return s.name + (s.lvl > 1 ? ' (a partir do ' + s.lvl + 'º nível)' : ''); }).join(', '));
+      if(data.mech) parts.push(data.mech);
+      return RACE_PROF_MARK + ' ' + entry.name + ' — ' + parts.join(' · ');
+    }
+    function bgProfLine(c, entry){
+      if(!entry) return '';
+      ensureBgState(c);
+      var parts = ['Perícias: ' + entry.skills.join(', ')];
+      var tools = bgToolsText(c, entry);
+      if(tools) parts.push('Ferramentas: ' + tools);
+      /* Com raça aplicada, os idiomas do antecedente já somam na
+         linha Idiomas do bloco Raça — aqui não repete. Sem raça
+         aplicada, a linha fica neste bloco mesmo. */
+      var raceEntry = selectedRace(c);
+      if(!(raceEntry && raceIsApplied(c, raceEntry))){
+        var langs = bgLanguagesText(c, entry);
+        if(langs) parts.push('Idiomas: ' + langs);
+      }
+      parts.push('Característica: ' + entry.feature[0]);
+      return BG_PROF_MARK + ' ' + entry.name + ' — ' + parts.join(' · ');
+    }
+    /* Reconstrói as linhas de raça e antecedente por cima
+       do texto do jogador, sem apagar o que ele escreveu e sem uma
+       apagar a linha da outra. */
+    function syncProfLines(c){
+      var lines = [];
+      var raceEntry = selectedRace(c);
+      if(raceEntry && raceIsApplied(c, raceEntry)) lines.push(raceProfLine(c, raceEntry));
+      ensureBgState(c);
+      var bgEntry = backgroundByKey(c.bgApplied.key);
+      if(bgEntry) lines.push(bgProfLine(c, bgEntry));
+      c.profText = [profTextBase(c)].concat(lines).filter(Boolean).join('\n');
+    }
+    /* Aplica (ou remove, com entry null) tudo que a raça dá na ficha,
+       recalculando a partir do que foi aplicado antes: atributos
+       somam/subtraem o bônus exato, perícias e magias inatas que a
+       raça acendeu apagam, deslocamento e PV extra ajustam pela
+       diferença. Edição manual por cima continua valendo. */
+    function syncRace(c, entry){
+      ensureRaceState(c);
+      var old = c.raceApplied;
+      ATTRS.forEach(function(a){
+        if(old.attrs[a]) c.attrs[a] = Math.max(1, Math.min(30, c.attrs[a] - old.attrs[a]));
+      });
+      ensureBgState(c);
+      var bgEntryOld = backgroundByKey(c.bgApplied.key);
+      var bgGranted = bgEntryOld ? bgEntryOld.skills : [];
+      c.skillProf = c.skillProf.filter(function(s){
+        return old.skills.indexOf(s) < 0 || bgGranted.indexOf(s) >= 0;
+      });
+      bgGranted.forEach(function(s){
+        if(old.skills.indexOf(s) >= 0 && c.bgApplied.skills.indexOf(s) < 0
+          && c.skillProf.indexOf(s) >= 0) c.bgApplied.skills.push(s);
+      });
+      c.spells = c.spells.filter(function(s){ return old.spells.indexOf(s) < 0; });
+      if(Array.isArray(c.preparedSpells))
+        c.preparedSpells = c.preparedSpells.filter(function(s){ return old.spells.indexOf(s) < 0; });
+      var data = raceApplyData(entry);
+      /* deslocamento */
+      var newSpeed = entry ? (data.speed || 9) : 9;
+      if(old.everApplied) c.speed = Math.max(0, Math.round((c.speed + (newSpeed - (old.speed || 9))) * 10) / 10);
+      else if(entry) c.speed = newSpeed;
+      /* PV extra por nível (Anão da Colina) */
+      var newHp = entry && data.hpPerLevel ? data.hpPerLevel * c.level : 0;
+      var hpDiff = newHp - (old.hpMax || 0);
+      if(hpDiff){
+        c.hpMax = Math.max(1, c.hpMax + hpDiff);
+        if(hpDiff > 0) c.hp += hpDiff;
+        if(c.hp > c.hpMax) c.hp = c.hpMax;
+      }
+      /* atributos */
+      var desired = entry ? desiredRaceAttrs(c, entry) : {};
+      var actual = {};
+      ATTRS.forEach(function(a){
+        if(!desired[a]) return;
+        var before = c.attrs[a];
+        c.attrs[a] = Math.max(1, Math.min(30, before + desired[a]));
+        if(c.attrs[a] !== before) actual[a] = c.attrs[a] - before;
+      });
+      /* perícias raciais */
+      var wantSkills = [];
+      if(entry){
+        (data.skills || []).forEach(function(s){ if(wantSkills.indexOf(s) < 0) wantSkills.push(s); });
+        if(data.skillChoice){
+          (c.raceChoices.skills || []).filter(function(s, i, arr){
+            return SKILLS.some(function(sk){ return sk[0] === s; }) && arr.indexOf(s) === i;
+          }).slice(0, data.skillChoice).forEach(function(s){ if(wantSkills.indexOf(s) < 0) wantSkills.push(s); });
+        }
+      }
+      var addedSkills = wantSkills.filter(function(s){
+        return c.skillProf.indexOf(s) < 0 && c.skillExp.indexOf(s) < 0;
+      });
+      addedSkills.forEach(function(s){ c.skillProf.push(s); });
+      /* magia inata conhecida (só a já desbloqueada pelo nível) */
+      var wantSpells = entry ? innateSpells(c, entry)
+        .filter(function(s){ return c.level >= s.lvl; })
+        .map(function(s){ return s.name; }) : [];
+      var addedSpells = wantSpells.filter(function(s){ return c.spells.indexOf(s) < 0; });
+      addedSpells.forEach(function(s){ c.spells.push(s); });
+      /* magia inata já nasce preparada no grimório */
+      if(!Array.isArray(c.preparedSpells)) c.preparedSpells = [];
+      addedSpells.forEach(function(s){
+        if(c.preparedSpells.indexOf(s) < 0) c.preparedSpells.push(s);
+      });
+      c.raceApplied = {
+        key: entry ? entry.key : '', everApplied:true,
+        attrs:actual, skills:addedSkills, spells:addedSpells,
+        hpMax:newHp, speed:newSpeed
+      };
+      syncProfLines(c);
+    }
+    function renderRaceChange(){
+      save(); renderFicha(); renderInv(); renderSpells();
+    }
+    function applyRace(){
+      var c = char(); if(!c) return;
+      var entry = selectedRace(c); if(!entry) return;
+      syncRace(c, entry);
+      renderRaceChange();
+      toast(entry.name + ' aplicado na ficha: atributos, proficiências e traços somados.');
+    }
+    function chooseRaceBase(base){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      var group = raceGroups().filter(function(g){ return g.base === base; })[0];
+      if(!group) return;
+      if(group.entries.length === 1){ chooseRace(group.entries[0].key); return; }
+      c.race = base; c.raceKey = ''; c.raceUses = {}; raceOptsOpen = false;
+      syncRace(c, null);
+      renderRaceChange();
+      toast('Agora escolha a sub-raça de ' + base + ' na seção de raça.');
+    }
+    function chooseRace(key){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      var entry = raceByKey(key); if(!entry) return;
+      c.race = entry.name; c.raceKey = entry.key; c.raceUses = {}; raceOptsOpen = false;
+      syncRace(c, entry);
+      renderRaceChange();
+      toast(entry.name + ' aplicado na ficha.');
+    }
+    function clearRaceChoice(){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      c.race = ''; c.raceKey = ''; c.raceUses = {}; raceOptsOpen = false;
+      syncRace(c, null);
+      renderRaceChange();
+    }
+    function toggleRaceOpts(btn){
+      raceOptsOpen = !raceOptsOpen;
+      if(btn){
+        btn.setAttribute('aria-expanded', raceOptsOpen ? 'true' : 'false');
+        btn.textContent = raceOptsOpen ? 'Fechar opções de raça' : 'Trocar raça';
+      }
+      animateCollapsible(document.getElementById('raceOpts'), raceOptsOpen, 'raceOpts');
+    }
+    function syncRaceIfApplied(c){
+      var entry = selectedRace(c);
+      if(entry && raceIsApplied(c, entry)) syncRace(c, entry);
+    }
+    function toggleRaceAttr(a){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      var entry = selectedRace(c); if(!entry) return;
+      var data = raceApplyData(entry);
+      if(!data.bonusChoice) return;
+      var list = c.raceChoices.attrs;
+      var i = list.indexOf(a);
+      if(i >= 0) list.splice(i, 1);
+      else if(list.length < data.bonusChoice.count && (data.bonusChoice.exclude || []).indexOf(a) < 0) list.push(a);
+      else return;
+      syncRaceIfApplied(c);
+      renderRaceChange();
+    }
+    function chooseRaceSkill(idx, val){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      c.raceChoices.skills[idx] = val || '';
+      syncRaceIfApplied(c);
+      renderRaceChange();
+    }
+    function updRaceChoice(field, val){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      /* o seletor de herança mostra "Preto — dano de ácido"; guarda só o nome */
+      c.raceChoices[field] = field === 'ancestry' ? String(val || '').split(' — ')[0] : (val || '');
+      syncRaceIfApplied(c);
+      renderRaceChange();
+    }
+    function toggleRaceUse(key, i){
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      var used = c.raceUses[key] || 0;
+      c.raceUses[key] = (used === i + 1) ? i : i + 1;
+      save(); renderFicha();
+    }
+    function raceBaseOptionsHtml(){
+      return '<div class="race-opts">' + raceGroups().map(function(g){
+        var sub = g.entries.length > 1
+          ? g.entries.map(function(r){ return r.name; }).join(' · ')
+          : g.entries[0].ability;
+        return '<button type="button" class="race-opt-btn" data-act="chooseRaceBase" data-a1="' + esc(g.base) + '">'
+          + '<span class="roname">' + esc(g.base) + '</span><span class="rosub">' + esc(sub) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    function raceSubOptionsHtml(group){
+      return '<div class="race-opts">' + group.entries.map(function(r){
+        return '<button type="button" class="race-opt-btn" data-act="chooseRace" data-a1="' + esc(r.key) + '">'
+          + '<span class="roname">' + esc(r.name) + '</span><span class="rosub">' + esc(r.ability) + '</span></button>';
+      }).join('') + '</div>'
+        + '<div class="race-foot"><button type="button" class="race-opts-link" data-act="clearRaceChoice">Escolher outra raça</button></div>';
+    }
+    function raceSelectHtml(field, label, options, current, placeholder, disabledOptions){
+      return '<div class="race-choice-row"><span class="rclab">' + esc(label) + '</span>'
+        + '<select aria-label="' + esc(label) + '" data-act="change:updRaceChoice" data-a1="' + esc(field) + '">'
+        + '<option value="">' + esc(placeholder) + '</option>'
+        + options.map(function(o){
+            var taken = disabledOptions && disabledOptions.indexOf(o) >= 0 && o !== current;
+            return '<option value="' + esc(o) + '"' + (o === current ? ' selected' : '') + (taken ? ' disabled' : '') + '>' + esc(o) + '</option>';
+          }).join('')
+        + '</select></div>';
+    }
+    function raceChoicesHtml(c, entry){
+      var data = raceApplyData(entry), rows = '';
+      if(data.bonusChoice){
+        var chosen = c.raceChoices.attrs || [];
+        rows += '<div class="race-choice-row"><span class="rclab">+1 em ' + data.bonusChoice.count + ' atributos à escolha (' + chosen.length + ' de ' + data.bonusChoice.count + ')</span>'
+          + '<div class="race-attr-opts">' + ATTRS.map(function(a){
+              var excluded = (data.bonusChoice.exclude || []).indexOf(a) >= 0;
+              var on = chosen.indexOf(a) >= 0;
+              var dis = excluded || (!on && chosen.length >= data.bonusChoice.count);
+              return '<button type="button" class="race-attr-btn' + (on ? ' on' : '') + '"' + (dis ? ' disabled' : '')
+                + ' aria-pressed="' + (on ? 'true' : 'false') + '" data-act="toggleRaceAttr" data-a1="' + a + '">'
+                + ATTR_NAMES[a] + ' +1</button>';
+            }).join('') + '</div></div>';
+      }
+      if(data.skillChoice){
+        var sels = '';
+        for(var i = 0; i < data.skillChoice; i++){
+          var cur = (c.raceChoices.skills || [])[i] || '';
+          sels += '<select aria-label="Perícia racial ' + (i + 1) + '" data-act="change:chooseRaceSkill" data-n1="' + i + '">'
+            + '<option value="">— Perícia ' + (i + 1) + ' —</option>'
+            + SKILLS.map(function(sk){
+                var taken = (c.raceChoices.skills || []).indexOf(sk[0]) >= 0 && sk[0] !== cur;
+                return '<option value="' + esc(sk[0]) + '"' + (sk[0] === cur ? ' selected' : '') + (taken ? ' disabled' : '') + '>' + esc(sk[0]) + '</option>';
+              }).join('')
+            + '</select>';
+        }
+        rows += '<div class="race-choice-row"><span class="rclab">Proficiência em ' + data.skillChoice + (data.skillChoice > 1 ? ' perícias' : ' perícia') + ' à escolha</span>'
+          + '<div class="race-choice-grid">' + sels + '</div></div>';
+      }
+      if(data.toolChoice) rows += raceSelectHtml('tool', 'Ferramenta de artesão', RACE_TOOLS, c.raceChoices.tool, '— Escolha a ferramenta —');
+      /* idioma já escolhido no antecedente não pode repetir aqui */
+      if(data.languageChoice) rows += raceSelectHtml('language', 'Idioma adicional', RACE_LANGUAGES, c.raceChoices.language, '— Escolha o idioma —', bgChosenLanguages(c));
+      if(data.cantripChoice) rows += raceSelectHtml('cantrip', 'Truque de mago', WIZARD_CANTRIPS, c.raceChoices.cantrip, '— Escolha o truque —');
+      if(data.ancestryChoice) rows += raceSelectHtml('ancestry', 'Herança dracônica',
+        DRAGON_ANCESTRIES.map(function(d){ return d.name + ' — dano de ' + d.damage; }),
+        c.raceChoices.ancestry ? (function(){ var a = ancestryData(c); return a ? a.name + ' — dano de ' + a.damage : ''; })() : '',
+        '— Escolha o dragão —');
+      if(data.featChoice) rows += raceSelectHtml('feat', 'Talento do Humano Variante',
+        FEATS.map(function(f){ return f[0]; }), c.raceChoices.feat, '— Escolha o talento —');
+      if(!rows) return '';
+      return '<div class="race-choices"><h3>Escolhas da raça</h3>'
+        + '<p>Configure aqui — cada escolha entra na ficha na hora.</p>' + rows + '</div>';
+    }
+    function spellDesc(name){
+      for(var i = 0; i < SPELLS.length; i++) if(SPELLS[i][0] === name) return SPELLS[i][4];
+      return '';
+    }
+    /* Habilidades ativas da raça: caixa própria explicando o que faz
+       (dano, tipo, área, CD, usos/recarga), com marcador de uso
+       quando há limite. Descanso longo 

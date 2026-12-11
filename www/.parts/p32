@@ -1,0 +1,1061 @@
+as (concentração). Nos turnos seguintes, com sua ação, você pode transformar os afetados em novas formas.', 'Aliados viram bestas de ND 4 ou menor', 'Buff', 'Druida', 'V (verbal) · S (somático)', 'Concentração, até 24 horas', 'Nenhum', 'Concentração', ''],
+      ['Labirinto', 8, 'Conjuração', '1 ação · 18 metros', 'Bane uma criatura para um labirinto demiplanar; ela escapa com um teste de Inteligência CD 20 ou ao fim de 10 minutos.', 'Bane uma criatura para um labirinto demiplanar', 'Controle', 'Mago', 'V (verbal) · S (somático)', 'Concentração, até 10 minutos', 'Nenhum', 'Concentração', ''],
+      ['Lábia', 8, 'Transmutação', '1 ação · Pessoal', 'Por 1 hora, quando você fizer um teste de Carisma, pode substituir o número rolado por 15. Além disso, magia que determine se você está dizendo a verdade indica que você está sendo sincero, não importa o que diga.', 'Testes de Carisma viram no mínimo 15', 'Buff', 'Bardo, Bruxo', 'V (verbal)', '1 hora', 'Nenhum', '', ''],
+      ['Mente em Branco', 8, 'Abjuração', '1 ação · Toque', 'Por 24 horas, uma criatura voluntária tocada fica imune a dano psíquico, a qualquer efeito que sinta suas emoções ou leia seus pensamentos, a magias de adivinhação e à condição enfeitiçado — frustrando até desejo usado para afetar a mente dela ou obter informações sobre ela.', 'Imune a dano psíquico, leitura mental e adivinhação', 'Buff', 'Bardo, Mago', 'V (verbal) · S (somático)', '24 horas', 'Nenhum', '', ''],
+      ['Nuvem Incendiária', 8, 'Conjuração', '1 ação · 45 metros', 'Uma nuvem giratória de fumaça com brasas incandescentes surge numa esfera de 6 metros de raio por até 1 minuto (concentração), fortemente obscurecida, movendo-se 3 metros por turno para longe de você. Quem estiver na área ao surgir, entrar ou começar o turno nela faz teste de resistência de Destreza ou sofre 10d8 de dano de fogo (metade se passar).', '10d8 de dano de fogo por turno', 'Dano', 'Feiticeiro, Mago', 'V (verbal) · S (somático)', 'Concentração, até 1 minuto', 'Destreza', 'Concentração', 'Esfera de 6 metros de raio'],
+      ['Palavra de Poder: Atordoar', 8, 'Encantamento', '1 ação · 18 metros', 'Você fala uma palavra de poder que avassala a mente de uma criatura dentro do alcance: se ela tiver 150 pontos de vida ou menos, fica atordoada; caso contrário, a magia não tem efeito. O alvo atordoado repete teste de resistência de Constituição ao fim de cada turno dele para encerrar.', 'Atordoa quem tiver 150 PV ou menos', 'Controle', 'Bardo, Feiticeiro, Bruxo, Mago', 'V (verbal)', 'Instantânea', 'Constituição', '', ''],
+      ['Semiplano', 8, 'Conjuração', '1 ação · 18 metros', 'Você cria uma porta sombria numa superfície sólida e plana dentro do alcance por 1 hora: aberta, ela leva a um semiplano que parece uma sala vazia de 9 metros em cada dimensão, de madeira ou pedra. Ao terminar, a porta some e quem estiver dentro fica preso lá.', 'Porta para sala extradimensional de 9 metros', 'Utilidade', 'Bruxo, Mago', 'S (somático)', '1 hora', 'Nenhum', '', ''],
+      ['Terremoto', 8, 'Evocação', '1 ação · 150 metros', 'Um tremor intenso num raio de 30 m por até 1 minuto: derruba criaturas, abre fissuras e pode desabar estruturas.', 'Um tremor intenso num raio de 30 m por até 1 minuto: derruba…', 'Dano', 'Clérigo, Druida, Feiticeiro', 'V (verbal) · S (somático) · M (material)', 'Concentração, até 1 minuto', 'Destreza', 'Concentração', 'Raio de 30 metros'],
+      ['Aprisionamento', 9, 'Abjuração', '1 minuto · 9 metros', 'Você cria uma contenção mágica para segurar uma criatura dentro do alcance: ela faz teste de resistência de Sabedoria ou fica presa até a magia ser dissipada, sem precisar respirar, comer ou beber e sem envelhecer. Escolha a forma: sepultamento, acorrentamento, jaula em miniatura, sono eterno ou prisão num semiplano.', 'Prisão mágica até ser dissipada', 'Controle', 'Bruxo, Mago', 'V (verbal) · S (somático) · M (material)', 'Até ser dissipada', 'Sabedoria', '', ''],
+      ['Chuva de Meteoros', 9, 'Evocação', '1 ação · 1,6 km', 'Quatro rochas incandescentes caem em pontos à sua escolha: cada criatura a até 12 m de um impacto sofre 20d6 de dano de fogo e 20d6 de concussão (Destreza reduz à metade).', 'Quatro rochas incandescentes caem em pontos à sua escolha: cada…', 'Dano', 'Feiticeiro, Mago', 'V (verbal) · S (somático)', 'Instantânea', 'Destreza', '', 'Esfera de 12 metros de raio'],
+      ['Cura em Massa', 9, 'Evocação', '1 ação · 18 metros', 'Uma enxurrada de energia curativa flui de você: restaure até 700 pontos de vida, divididos como quiser entre qualquer número de criaturas que possa ver dentro do alcance. Quem for curado também é livrado de todas as doenças e de cegueira e surdez.', 'Até 700 PV divididos entre criaturas', 'Cura', 'Clérigo', 'V (verbal) · S (somático)', 'Instantânea', 'Nenhum', '', ''],
+      ['Desejo', 9, 'Conjuração', '1 ação · Pessoal', 'A magia mais poderosa: duplica qualquer magia de até 8º nível ou cria efeitos quase ilimitados — com risco de o feitiço sair do controle.', 'A magia mais poderosa: duplica qualquer magia de até 8º nível ou…', 'Utilidade', 'Feiticeiro, Mago', 'V (verbal)', 'Instantânea', 'Nenhum', '', ''],
+      ['Metamorfose Verdadeira', 9, 'Transmutação', '1 ação · Pessoal', 'Você assume a forma de outra criatura por até 1 hora (concentração): qualquer criatura de ND igual ou menor que seu nível, que não seja construto nem morto-vivo e que você já tenha visto. Você mantém Inteligência, Sabedoria e Carisma, e pode mudar de forma de novo com sua ação.', 'Forma de criatura de ND até seu nível', 'Buff', 'Druida, Mago', 'V (verbal) · S (somático) · M (material)', 'Concentração, até 1 hora', 'Nenhum', 'Concentração', ''],
+      ['Muralha Prismática', 9, 'Abjuração', '1 ação · 18 metros', 'Um plano cintilante e multicolorido de luz forma uma parede vertical opaca de até 27 metros de comprimento e 9 metros de altura, ou uma esfera de até 9 metros de diâmetro, por 10 minutos. Cada camada colorida bloqueia e fere de um jeito — fogo, ácido, elétrico, venenoso, frio, contenção e petrificação, e cegueira e banimento — e precisa ser dissipada na ordem certa.', 'Parede de sete camadas coloridas por 10 minutos', 'Dano', 'Mago', 'V (verbal) · S (somático)', '10 minutos', 'Varia conforme a camada', '', 'Parede de 27 × 9 metros ou esfera de 9 metros'],
+      ['Palavra de Poder: Matar', 9, 'Encantamento', '1 ação · 18 metros', 'Você pronuncia uma palavra de poder que pode compelir uma criatura dentro do alcance a morrer instantaneamente: se ela tiver 100 pontos de vida ou menos, ela morre; caso contrário, a magia não tem efeito.', 'Mata quem tiver 100 PV ou menos', 'Dano', 'Bardo, Feiticeiro, Bruxo, Mago', 'V (verbal)', 'Instantânea', 'Nenhum', '', ''],
+      ['Parar o Tempo', 9, 'Transmutação', '1 ação · Pessoal', 'O tempo para para todos menos você: ganhe 1d4 + 1 turnos seguidos, sem afetar criaturas com ataques ou magias.', 'O tempo para para todos menos você: ganhe 1d4 + 1 turnos seguidos,…', 'Controle', 'Feiticeiro, Mago', 'V (verbal)', 'Instantânea', 'Nenhum', '', ''],
+      ['Pesadelo', 9, 'Ilusão', '1 ação · 36 metros', 'Você cria criaturas ilusórias nas mentes de um grupo, visíveis só para elas: cada criatura numa esfera de 9 metros de raio faz teste de resistência de Sabedoria ou fica amedrontada por até 1 minuto (concentração), sofrendo 4d10 de dano psíquico no início de cada turno dela enquanto a ilusão a persegue.', '4d10 de dano psíquico por turno de medo', 'Dano', 'Mago', 'V (verbal) · S (somático)', 'Concentração, até 1 minuto', 'Sabedoria', 'Concentração', 'Esfera de 9 metros de raio'],
+      ['Polimorfia Verdadeira', 9, 'Transmutação', '1 ação · 9 metros', 'Transforma uma criatura ou objeto em outra forma permanentemente se a concentração durar a hora inteira.', 'Transforma uma criatura ou objeto em outra forma permanentemente se…', 'Controle', 'Bardo, Bruxo, Mago', 'V (verbal) · S (somático) · M (material)', 'Concentração, até 1 hora', 'Sabedoria', 'Concentração', ''],
+      ['Portal', 9, 'Conjuração', '1 ação · 18 metros', 'Você abre um portal para um local preciso em outro plano de existência, que dura até 1 minuto (concentração); criaturas podem atravessá-lo nos dois sentidos.', 'Você abre um portal para um local preciso em outro plano de…', 'Utilidade', 'Clérigo, Feiticeiro, Mago', 'V (verbal) · S (somático) · M (material)', 'Concentração, até 1 minuto', 'Nenhum', 'Concentração', ''],
+      ['Pressentimento', 9, 'Adivinhação', '1 minuto · Toque', 'Você toca uma criatura voluntária e concede a ela a habilidade limitada de ver o futuro imediato por 8 horas: ela não pode ser surpreendida, tem vantagem em jogadas de ataque, testes de habilidade e testes de resistência, e outras criaturas têm desvantagem nos ataques contra ela.', 'Vantagem em tudo; ataques contra têm desvantagem', 'Buff', 'Bardo, Druida, Bruxo, Mago', 'V (verbal) · S (somático) · M (material)', '8 horas', 'Nenhum', '', ''],
+      ['Projeção Astral', 9, 'Necromancia', '1 hora · 3 metros', 'Você e até oito aliados projetam corpos astrais para o Plano Astral, deixando os corpos em transe.', 'Você e até oito aliados projetam corpos astrais para o Plano…', 'Utilidade', 'Clérigo, Bruxo, Mago', 'V (verbal) · S (somático) · M (material)', 'Especial', 'Nenhum', '', ''],
+      ['Ressurreição Verdadeira', 9, 'Necromancia', '1 hora · Toque', 'Você toca uma criatura morta há no máximo 200 anos, por qualquer motivo exceto velhice: se a alma estiver livre e disposta, ela é restaurada à vida com todos os pontos de vida, feridas fechadas, venenos e doenças curados e maldições removidas — mesmo sem corpo, se você souber o nome dela.', 'Volta à vida com PV cheios, até 200 anos depois', 'Cura', 'Clérigo, Druida', 'V (verbal) · S (somático) · M (material)', 'Instantânea', 'Nenhum', '', ''],
+      ['Tempestade da Vingança', 9, 'Conjuração', '1 ação · Linha de visão', 'Uma nuvem de tempestade se forma centrada num ponto que você possa ver, espalhando-se num raio de 108 metros, por até 1 minuto (concentração): relâmpagos, trovões, chuva ácida, granizo e ventos violentos castigam a área rodada após rodada, com dano trovejante, ácido, de concussão e elétrico, além de obscurecimento e terreno difícil.', 'Tempestade de 108 metros de raio por 1 minuto', 'Dano', 'Druida', 'V (verbal) · S (somático)', 'Concentração, até 1 minuto', 'Constituição e Destreza', 'Concentração', 'Raio de 108 metros']
+    ];
+
+    /* ================= Estado (salvo neste aparelho) ================= */
+    var DB_KEY = 'espacoRpgApk.v1';
+    var DB_BAK_KEY = 'espacoRpgApk.v1.bak';
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    /* Selo de referencia ao livro, separado da descricao (ver .pg no CSS):
+       toda descricao com pagina usa este selo, nunca texto corrido. */
+    function pgRef(book, page){ return '<span class="pg">' + esc(book) + ', Pág: ' + esc(page) + '</span>'; }
+    function fmtN(v){ var n = Math.round((+v || 0) * 100) / 100; return String(n).replace('.', ','); }
+    function parseNum(v){ var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; }
+    /* "Vazio" = nenhuma ficha, morto, anotação ou magia própria. É o
+       estado da tela "Nenhum personagem ainda" — ele nunca pode
+       sobrescrever um estado guardado que tenha conteúdo. */
+    function isEmptyState(s){
+      return !s || ((!(s.chars && s.chars.length)) && (!(s.cemetery && s.cemetery.length))
+        && (!(s.notes && s.notes.length)) && (!(s.customSpells && s.customSpells.length)));
+    }
+    function parseStored(raw){
+      if(!raw) return null;
+      try{ var s = JSON.parse(raw); return (s && typeof s === 'object') ? s : null; }catch(e){ return null; }
+    }
+    /* Lê a chave principal e a cópia de segurança e fica com a melhor:
+       conteúdo ganha de vazio; entre dois com conteúdo, o mais novo. */
+    function readStoredState(){
+      var a = null, b = null;
+      try{ a = parseStored(localStorage.getItem(DB_KEY)); }catch(e){}
+      try{ b = parseStored(localStorage.getItem(DB_BAK_KEY)); }catch(e){}
+      if(!a) return b;
+      if(!b) return a;
+      if(isEmptyState(a) && !isEmptyState(b)) return b;
+      if(isEmptyState(b) && !isEmptyState(a)) return a;
+      return (b._savedAt || 0) > (a._savedAt || 0) ? b : a;
+    }
+    function loadState(){ return readStoredState(); }
+    /* Completa campos que faltarem (ficha de versão anterior ou edição
+       interrompida no meio da digitação) sem apagar nada. */
+    function normalizeState(s){
+      if(!Array.isArray(s.chars)) s.chars = [];
+      if(!Array.isArray(s.cemetery)) s.cemetery = [];
+      if(!Array.isArray(s.notes)) s.notes = [];
+      /* Caderno por categorias: anotação antiga (sem categoria) cai
+         em "Outras anotações", sem perder título nem texto. */
+      s.notes = s.notes.filter(function(n){ return n && typeof n === 'object'; }).map(function(n){
+        if(!n.id) n.id = uid();
+        n.title = String(n.title == null ? '' : n.title);
+        n.text = String(n.text == null ? '' : n.text);
+        if(typeof n.cat !== 'string' || !n.cat) n.cat = 'outras';
+        n.done = !!n.done;
+        return n;
+      });
+      if(!Array.isArray(s.customSpells)) s.customSpells = [];
+      if(!Array.isArray(s.history)) s.history = [];
+      /* Marcador antigo das linhas de raça/antecedente nas
+         Proficiências perde o "(automático)" também no texto salvo. */
+      var fixProfMark = function(x){
+        if(x && typeof x.profText === 'string')
+          x.profText = x.profText.replace(/^Raça \(automático\):/gm, 'Raça:')
+                                 .replace(/^Antecedente \(automático\):/gm, 'Antecedente:');
+      };
+      s.chars.forEach(fixProfMark);
+      s.cemetery.forEach(function(e){ fixProfMark(e && e.char); });
+      if(!s.settings) s.settings = { volume: 100, spotify: '', soundOn: true };
+      if(s.settings.volume == null) s.settings.volume = 100;
+      if(s.settings.soundOn == null) s.settings.soundOn = true;
+      if(!s.settings.diceStyles || typeof s.settings.diceStyles !== 'object') s.settings.diceStyles = {};
+      if(!s.settings.bookPages || typeof s.settings.bookPages !== 'object') s.settings.bookPages = {};
+      if(!s.tablesOpen) s.tablesOpen = {};
+      s.chars.forEach(function(c){
+        /* Grimório: ficha antiga tinha conhecidas/preparadas numa
+           lista só — antes de completar os padrões, a lista vira as
+           duas, sem perder nenhuma magia já marcada. */
+        if(!Array.isArray(c.preparedSpells) && Array.isArray(c.spells))
+          c.preparedSpells = c.spells.slice();
+        var d = newChar();
+        for(var k in d) if(c[k] == null) c[k] = d[k];
+        for(var a in d.attrs) if(c.attrs[a] == null) c.attrs[a] = d.attrs[a];
+        for(var m in d.coins) if(c.coins[m] == null) c.coins[m] = d.coins[m];
+        if(!c.cdOverrides || typeof c.cdOverrides !== 'object') c.cdOverrides = {};
+        if(!c.diceStyles || typeof c.diceStyles !== 'object') c.diceStyles = {};
+        if(c.cdOverride != null && c.cdOverrides.manobras == null) c.cdOverrides.manobras = c.cdOverride;
+        if(!Array.isArray(c.learned)) c.learned = [];
+        if(c.raceKey && !RACES.some(function(r){ return r.key === c.raceKey; })) c.raceKey = '';
+        if(!c.raceChoices || typeof c.raceChoices !== 'object') c.raceChoices = { attrs:[], skills:[], tool:'', language:'', cantrip:'', ancestry:'', feat:'' };
+        if(!Array.isArray(c.raceChoices.attrs)) c.raceChoices.attrs = [];
+        if(!Array.isArray(c.raceChoices.skills)) c.raceChoices.skills = [];
+        if(!c.raceApplied || typeof c.raceApplied !== 'object') c.raceApplied = { key:'', everApplied:false, attrs:{}, skills:[], spells:[], hpMax:0, speed:9 };
+        if(!c.raceApplied.attrs || typeof c.raceApplied.attrs !== 'object') c.raceApplied.attrs = {};
+        if(!Array.isArray(c.raceApplied.skills)) c.raceApplied.skills = [];
+        if(!Array.isArray(c.raceApplied.spells)) c.raceApplied.spells = [];
+        if(!c.raceUses || typeof c.raceUses !== 'object') c.raceUses = {};
+        if(!Array.isArray(c.feats)) c.feats = [];
+        if(c.bgKey && !BACKGROUNDS.some(function(b){ return b.key === c.bgKey; })) c.bgKey = '';
+        if(!c.bgChoices || typeof c.bgChoices !== 'object') c.bgChoices = { languages:[], tool:'' };
+        if(!Array.isArray(c.bgChoices.languages)) c.bgChoices.languages = [];
+        if(!c.bgApplied || typeof c.bgApplied !== 'object') c.bgApplied = { key:'', everApplied:false, skills:[], coinsPo:0, items:[] };
+        if(!Array.isArray(c.bgApplied.skills)) c.bgApplied.skills = [];
+        if(!Array.isArray(c.bgApplied.items)) c.bgApplied.items = [];
+        var cd0 = c.cls && CLASSES[c.cls] ? CLASSES[c.cls] : null;
+        if(cd0 && cd0.path && c.archetype && !cd0.path.options.some(function(o){ return o.name === c.archetype; })){
+          /* caminho de outra classe (troca de classe antiga): limpa pra o seletor voltar */
+          c.archetype = ''; c.learned = []; c.supUsed = 0;
+        }
+        c.exhaustion = Math.max(0, Math.min(6, Math.floor(+c.exhaustion || 0)));
+        c.level = Math.max(1, Math.min(20, +c.level || 1));
+        c.hpMax = Math.max(1, +c.hpMax || 1);
+        if(c.hp > c.hpMax) c.hp = c.hpMax;
+        /* Linhas automáticas de Raça/Antecedente refeitas a partir
+           das escolhas salvas: ficha antiga com a linha de idiomas
+           desatualizada (ex.: Élfico do antecedente fora da soma)
+           se corrige ao abrir, sem precisar escolher de novo. Na
+           primeira carga os marcadores ainda não existem (são
+           definidos mais abaixo no script) — quem refaz é o início,
+           antes da primeira renderização. */
+        if(typeof RACE_PROF_MARK === 'string'){
+          try{ syncProfLines(c); }catch(e){}
+        }
+      });
+      /* Lista fechada no SRD 5.1 (319): magias conhecidas com nome
+         antigo acompanham a renomeação e as que não são do SRD saem
+         das conhecidas, sem apagar o resto da ficha. */
+      var SPELL_RENAME = { 'Crescer Plantas':'Ampliar Plantas', 'Deslocamento':'Piscar' };
+      var SPELL_DROP = ['Proteção contra Lâminas','Amizade','Causar Medo','Raio de Bruxa','Sussurros Dissonantes','Coroa da Loucura'];
+      var fixKnown = function(c){
+        if(!c) return;
+        var clean = function(list){
+          var out = [];
+          (Array.isArray(list) ? list : []).forEach(function(n){
+            n = SPELL_RENAME[n] || n;
+            if(SPELL_DROP.indexOf(n) < 0 && out.indexOf(n) < 0) out.push(n);
+          });
+          return out;
+        };
+        c.spells = clean(c.spells);
+        /* Sem lista de preparadas (ficha antiga): as conhecidas
+           também estavam preparadas. Com lista: limpa igual e
+           preparada sempre conta como conhecida. */
+        c.preparedSpells = Array.isArray(c.preparedSpells)
+          ? clean(c.preparedSpells) : c.spells.slice();
+        c.preparedSpells.forEach(function(n){
+          if(c.spells.indexOf(n) < 0) c.spells.push(n);
+        });
+      };
+      s.chars.forEach(fixKnown);
+      s.cemetery.forEach(function(e){ fixKnown(e && e.char); });
+      return s;
+    }
+    var state = normalizeState(loadState() || {
+      chars: [], activeId: null, cemetery: [], notes: [], customSpells: [], history: [],
+      settings: { volume: 100, spotify: '', soundOn: true }, tablesOpen: {}
+    });
+    /* Salvamento imediato e síncrono a cada criação/edição — sem timer
+       nem debounce: se o aparelho fechar o app ou a tela recarregar em
+       segundo plano (ex.: ficar mais de 10s no chat), o que já foi
+       criado/digitado já está gravado, na chave principal e na cópia de
+       segurança, e uma cópia cópia local vai para o IndexedDB.
+       Blindagem contra a ficha sumir (bug relatado de novo mesmo com a
+       gravação a cada tecla): cada abertura lembra o carimbo
+       (_savedAt) do estado que carregou/gravou por último
+       (lastKnownSavedAt). Se, ao gravar, o guardado for MAIS NOVO que
+       isso, esta abertura está desatualizada (outra tela/versão gravou
+       depois, ou esta abriu vazia) — ela adota o guardado em vez de
+       sobrescrevê-lo. Estado vazio nunca sobrescreve estado com ficha.
+       E sair da tela não grava mais "por garantia": toda edição já
+       gravou na hora, e gravar sem mudança era justamente o caminho
+       pelo qual uma abertura vazia apagava a ficha ao ir ao chat. */
+    var saveSeq = 0, idbRestorePending = true, idbConnP = null;
+    var lastKnownSavedAt = state._savedAt || 0;
+    /* Cópias locais extras contra o sumiço relatado de novo em 2026-12-11
+       (criar a ficha, sair poucos segundos para o chat e voltar para
+       "Nenhum personagem ainda", mesmo gravando a cada tecla): a
+       visualização dentro do chat pode destruir a tela e recarregá-la
+       com armazenamento efêmero ou particionado por versão — nesse
+       caso o armazenamento daquela origem volta vazio e nenhum código
+       recupera o que nunca saiu dela. Por isso cada gravação com
+       personagem também vai para o Cache Storage (terceiro canal da
+       mesma origem, além de localStorage e IndexedDB), a gravação é
+       conferida lendo de volta (falha mostra aviso persistente, não
+       toast que some) e há o Backup (exportar/importar) na Ficha como
+       ponte manual entre visualização, PC e APK. Estado sem
+       personagem NUNCA sobrescreve os cópias locais (rolar dados numa
+       abertura vazia não apaga a ficha guardada na cópia local). No APK instalado a
+       origem é estável e o localStorage persiste entre
+       fechar/reabrir, como já confirmado no aparelho. */
+    var CACHE_NAME = 'espaco-rpg-apk', CACHE_KEY = 'espaco-rpg-estado';
+    var cacheQueue = Promise.resolve();
+    function hasChars(s){ return !!(s && ((s.chars && s.chars.length) || (s.cemetery && s.cemetery.length))); }
+    /* Distingue "esvaziou de propósito nesta sessão" (limpa os
+       cópias locais, sem ressuscitar personagem excluído) de "abriu vazia
+       sem nunca ter visto a ficha" (nunca apaga cópia local). */
+    var hadCharsThisSession = hasChars(state);
+    function setSaveWarning(bad){
+      var el = document.getElementById('saveWarn');
+      if(el) el.hidden = !bad;
+    }
+    var cachePending = null, cacheBusy = false;
+    /* Em visualização sandboxed (ex.: iframe do chat), só LER
+       window.caches / window.indexedDB pode lançar SecurityError
+       síncrono. Cópia local é opcional: sem acesso, segue sem ele — nunca
+       pode derrubar quem chamou (era o botão "Criar personagem"
+       morrendo sem abrir a ficha: save() lançava antes do render). */
+    function cacheApi(){ try{ return window.caches || null; }catch(e){ return null; } }
+    function writeCacheCopy(payload, savedAt){
+      var caches = cacheApi();
+      if(!hasChars(state) || !caches) return;
+      /* Coalesce: digitando, só o payload mais recente vai ao Cache. */
+      cachePending = { payload: payload, savedAt: savedAt };
+      if(cacheBusy) return;
+      cacheBusy = true;
+      cacheQueue = cacheQueue.then(function drain(){
+        var job = cachePending; cachePending = null;
+        if(!job){ cacheBusy = false; return null; }
+        return caches.open(CACHE_NAME).then(function(cache){
+          return cache.match(CACHE_KEY).then(function(res){
+            return res ? res.text() : null;
+          }).then(function(raw){
+            var cur = parseStored(raw);
+            if(hasChars(cur) && (cur._savedAt || 0) > job.savedAt) return null;
+            return cache.put(CACHE_KEY, new Response(job.payload, { headers: { 'Content-Type': 'application/json' } }));
+          });
+        }).then(function(){
+          if(cachePending) return drain();
+          cacheBusy = false;
+          return null;
+        });
+      }).catch(function(){ cacheBusy = false; });
+    }
+    function clearLocalCopies(){
+      var caches = cacheApi();
+      if(caches) cacheQueue = cacheQueue.then(function(){ return caches.delete(CACHE_NAME); }).catch(function(){});
+      idbConn().then(function(db){
+        try{ db.transaction('kv', 'readwrite').objectStore('kv').delete('state'); }catch(e){}
+      }).catch(function(){});
+    }
+    function adoptLocalCopyState(s){
+      /* Preserva o histórico de dados mais recente desta abertura
+         (ex.: rolou dados numa tela que abriu sem a ficha). */
+      if(state.history && state.history.length && (!s.history || state.history.length > s.history.length)) s.history = state.history;
+      adoptStored(s);
+      save(true); /* regrava o que voltou do cópia local em todos os canais */
+    }
+    function restoreFromCacheCopy(){
+      var caches = cacheApi();
+      if(!caches) return;
+      var matched;
+      try{ matched = caches.match(CACHE_KEY); }catch(e){ return; }
+      matched.then(function(res){
+        return res ? res.text() : null;
+      }).then(function(raw){
+        var s = parseStored(raw);
+        if(!hasChars(s)) return;
+        if(hasChars(state) && (s._savedAt || 0) <= (lastKnownSavedAt || 0)) return;
+        adoptLocalCopyState(s);
+      }).catch(function(){});
+    }
+    function idbConn(){
+      var idb = null;
+      try{ idb = window.indexedDB || null; }catch(e){ idb = null; }
+      if(!idb) return Promise.reject(new Error('sem IndexedDB'));
+      if(!idbConnP){
+        idbConnP = new Promise(function(resolve, reject){
+          var req;
+          try{ req = idb.open('espacoRpgApkEstado', 1); }catch(e){ reject(e); return; }
+          req.onupgradeneeded = function(){ req.result.createObjectStore('kv'); };
+          req.onsuccess = function(){ resolve(req.result); };
+          req.onerror = function(){ idbConnP = null; reject(req.error); };
+        });
+      }
+      return idbConnP;
+    }
+    function adoptStored(s){
+      state = normalizeState(s);
+      lastKnownSavedAt = state._savedAt || 0;
+      if(hasChars(state)) hadCharsThisSession = true;
+      try{
+        renderAll(); renderHist(); renderSpotify();
+        if(typeof renderSound === 'function') renderSound();
+      }catch(e){ if(window.console && console.error) console.error(e); }
+    }
+    function save(silent){
+      var stored = readStoredState();
+      if(stored && (stored._savedAt || 0) > lastKnownSavedAt
+         && !(isEmptyState(stored) && !isEmptyState(state))){
+        /* Guardado mais novo que o desta abertura: não sobrescreve. */
+        adoptStored(stored);
+        return;
+      }
+      if(!hasChars(state) && hadCharsThisSession){
+        /* Tinha personagem nesta sessão e ficou sem nenhum: exclusão
+           intencional — limpa os cópias locais para não ressuscitar. */
+        hadCharsThisSession = false;
+        clearLocalCopies();
+      }
+      if(hasChars(state)) hadCharsThisSession = true;
+      saveSeq++;
+      state._savedAt = Math.max(Date.now(), lastKnownSavedAt + 1);
+      var payload;
+      try{ payload = JSON.stringify(state); }
+      catch(e){ setSaveWarning(true); return; }
+      try{ writeCacheCopy(payload, state._savedAt); }catch(e){}
+      var wrote = false, verified = false;
+      try{
+        localStorage.setItem(DB_KEY, payload); wrote = true;
+        verified = localStorage.getItem(DB_KEY) === payload;
+      }catch(e){}
+      try{
+        localStorage.setItem(DB_BAK_KEY, payload); wrote = true;
+        if(!verified) verified = localStorage.getItem(DB_BAK_KEY) === payload;
+      }catch(e){}
+      if(wrote) lastKnownSavedAt = state._savedAt;
+      /* Aviso persistente (não toast, que a próxima mensagem apagava —
+         ex.: "Personagem criado" cobria o aviso de falha ao salvar). */
+      setSaveWarning(!verified);
+      var idbP;
+      try{ idbP = idbConn(); }catch(e){ return; }
+      idbP.then(function(db){
+        try{
+          var store = db.transaction('kv', 'readwrite').objectStore('kv');
+          var getReq = store.get('state');
+          getReq.onsuccess = function(){
+            var cur = parseStored(getReq.result);
+            var incomingAt = state._savedAt || 0;
+            /* Cópia local também blindado: gravação antiga/vazia que chegue
+               atrasada não apaga a ficha guardada no IndexedDB. */
+            if(cur && !isEmptyState(cur) && isEmptyState(state) && (cur._savedAt || 0) >= incomingAt) return;
+            if(cur && (cur._savedAt || 0) > incomingAt && !(isEmptyState(cur) && !isEmptyState(state))) return;
+            try{ store.put(payload, 'state'); }catch(e){}
+          };
+        }catch(e){}
+      }).catch(function(){});
+    }
+    function restoreFromIdbCopy(forceIfEmpty){
+      idbConn().then(function(db){
+        return new Promise(function(resolve){
+          var req;
+          try{ req = db.transaction('kv', 'readonly').objectStore('kv').get('state'); }
+          catch(e){ resolve(null); return; }
+          req.onsuccess = function(){ resolve(req.result || null); };
+          req.onerror = function(){ resolve(null); };
+        });
+      }).then(function(raw){
+        idbRestorePending = false;
+        var s = parseStored(raw);
+        if(!s || isEmptyState(s)) return; /* cópia local vazio nunca apaga nada */
+        var newer = (s._savedAt || 0) > lastKnownSavedAt;
+        /* Na abertura, se esta tela abriu vazia mas o cópia local tem a
+           ficha, ela volta — mesmo que um estado vazio tenha sido
+           gravado depois por cima do localStorage. */
+        if(!newer && !(forceIfEmpty && isEmptyState(state))) return;
+        adoptStored(s);
+        save(true); /* regrava no localStorage o que voltou do cópia local */
+      }).catch(function(){ idbRestorePending = false; });
+    }
+    /* Ao voltar para a tela (sair do chat, reabrir, focar): se o
+       guardado estiver mais novo que o desta abertura, adota ele —
+       a ficha reaparece em vez de a tela vazia ficar por cima. */
+    function checkStoredState(){
+      if(document.hidden) return;
+      var stored = readStoredState();
+      if(stored && (stored._savedAt || 0) > lastKnownSavedAt
+         && !(isEmptyState(stored) && !isEmptyState(state))){
+        var ae = document.activeElement;
+        var editing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '');
+        if(!editing || isEmptyState(state)) adoptStored(stored);
+      }
+      if(!hasChars(state)) restoreFromCacheCopy();
+      restoreFromIdbCopy(false);
+    }
+    /* Ao sair da tela (trocar de app, ir ao chat, fechar): confirma só
+       o campo que estiver em edição. Sem gravação incondicional — ver
+       a blindagem acima. */
+    function flushSave(){
+      try{
+        var el = document.activeElement;
+        if(el && el.getAttribute && el.getAttribute('data-act')) commitFieldQuiet(el);
+      }catch(e){}
+      /* Ao sair, regrava o estado COM conteúdo em todos os canais
+         (localStorage, Cache Storage, IndexedDB). Estado vazio
+         continua sem gravar nada: uma abertura vazia nunca apaga a
+         ficha guardada/guardada na cópia local ao ir para o chat. */
+      if(!isEmptyState(state)){ try{ save(true); }catch(e){} }
+    }
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden) flushSave(); else checkStoredState();
+    });
+    window.addEventListener('pagehide', flushSave);
+    window.addEventListener('beforeunload', flushSave);
+    window.addEventListener('blur', flushSave);
+    window.addEventListener('pageshow', checkStoredState);
+    window.addEventListener('focus', checkStoredState);
+    if(navigator.storage && navigator.storage.persist){
+      try{ navigator.storage.persist().catch(function(){}); }catch(e){}
+    }
+    /* Sonda de armazenamento: se nem gravar/ler de volta funciona
+       nesta abertura, o aviso de salvamento aparece já no início. */
+    (function probeStorage(){
+      try{
+        localStorage.setItem(DB_KEY + '.probe', '1');
+        var ok = localStorage.getItem(DB_KEY + '.probe') === '1';
+        localStorage.removeItem(DB_KEY + '.probe');
+        if(!ok) setSaveWarning(true);
+      }catch(e){ setSaveWarning(true); }
+    })();
+    function char(){ for(var i=0;i<state.chars.length;i++) if(state.chars[i].id === state.activeId) return state.chars[i]; return state.chars[0] || null; }
+    function newChar(){
+      return { id: uid(), name:'', cls:'', level:1, race:'', raceKey:'',
+        raceChoices:{ attrs:[], skills:[], tool:'', language:'', cantrip:'', ancestry:'', feat:'' },
+        raceApplied:{ key:'', everApplied:false, attrs:{}, skills:[], spells:[], hpMax:0, speed:9 },
+        raceUses:{}, feats:[], align:'', bg:'', bgKey:'',
+        bgChoices:{ languages:[], tool:'' },
+        bgApplied:{ key:'', everApplied:false, skills:[], coinsPo:0, items:[] }, xp:0,
+        attrs:{FOR:10,DES:10,CON:10,INT:10,SAB:10,CAR:10},
+        hpMax:10, hp:10, hpTemp:0, ca:10, speed:9, inspiration:false,
+        skillProf:[], skillExp:[], profText:'', profCustom:false,
+        coins:{po:0,pp:0,pc:0,pe:0,pl:0}, items:[], invExtraSpaces:0, spells:[], preparedSpells:[],
+        dsS:0, dsF:0, style:'', archetype:'', circleTerrain:'', learned:[], supUsed:0, resUsed:0, pool:0, exhaustion:0, cdOverride:null, cdOverrides:{}, diceStyles:{} };
+    }
+    function toast(msg){
+      var box = document.getElementById('toastBox');
+      box.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+      clearTimeout(toast._t); toast._t = setTimeout(function(){ box.innerHTML=''; }, 3200);
+    }
+    var modalEl = document.getElementById('modal');
+    function openModal(html){
+      if(window.__dicePreviewCleanup) window.__dicePreviewCleanup();
+      modalEl.innerHTML = html;
+      if(!modalEl.open) modalEl.showModal();
+      /* janela sempre abre no topo (explicacao do antecedente e da
+         exaustao comecam pelo titulo, nao roladas p/ o fim) */
+      modalEl.scrollTop = 0;
+    }
+    function closeModal(){
+      if(window.__dicePreviewCleanup) window.__dicePreviewCleanup();
+      if(modalEl.open) modalEl.close();
+    }
+    modalEl.addEventListener('close', function(){
+      if(window.__dicePreviewCleanup) window.__dicePreviewCleanup();
+    });
+    modalEl.addEventListener('click', function(e){ if(e.target === modalEl) closeModal(); });
+
+    /* ================= Backup (exportar/importar) =================
+       Ponte manual entre visualização no chat, PC e APK: se o
+       armazenamento de uma abertura não persistir, o backup em
+       arquivo/código traz a ficha de volta em qualquer aparelho. */
+    var pendingImport = null;
+    function openBackup(){
+      var n = state.chars.length;
+      openModal('<h2>Backup dos personagens</h2>'
+        + '<p class="small muted">' + n + ' personagem(ns) vivo(s), ' + state.cemetery.length + ' no Cemitério, ' + state.notes.length + ' anotação(ões). Exporte e guarde o arquivo ou o código; importe aqui ou no APK para trazer tudo de volta.</p>'
+        + '<label class="flabel" for="backupCode">Código do backup atual</label>'
+        + '<textarea id="backupCode" readonly rows="4"></textarea>'
+        + '<div class="rowflex" style="margin-top:10px"><button type="button" class="btn goldbtn" data-act="exportBackup">Exportar arquivo</button>'
+        + '<button type="button" class="btn" data-act="copyBackup">Copiar código</button></div>'
+        + '<label class="flabel" for="importCode" style="margin-top:16px">Importar: cole um código de backup</label>'
+        + '<textarea id="importCode" rows="4" placeholder="Cole aqui o código exportado…"></textarea>'
+        + '<div class="rowflex" style="margin-top:10px"><button type="button" class="btn goldbtn" data-act="importBackup">Importar código</button>'
+        + '<label class="btn" for="importFile" style="cursor:pointer">Importar arquivo</label>'
+        + '<input type="file" id="importFile" accept=".json,application/json" data-act="change:importBackupFile" style="display:none" />'
+        + '<button type="button" class="btn" data-act="closeModal">Fechar</button></div>');
+      var ta = document.getElementById('backupCode');
+      if(ta) ta.value = JSON.stringify(state);
+    }
+    function exportBackup(){
+      try{
+        var blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'espaco-rpg-backup.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
+        toast('Backup exportado. Se o arquivo não baixar aqui, copie o código.');
+      }catch(e){ toast('Não foi possível baixar aqui — copie o código do backup.'); }
+    }
+    function copyBackup(){
+      var ta = document.getElementById('backupCode');
+      if(!ta) return;
+      function fallback(){
+        try{ ta.focus(); ta.select(); document.execCommand('copy'); toast('Código de backup copiado. Guarde num lugar seguro.'); }
+        catch(e){ toast('Selecione o código e copie manualmente.'); }
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(function(){
+          toast('Código de backup copiado. Guarde num lugar seguro.');
+        }, fallback);
+      } else fallback();
+    }
+    function stageImport(raw){
+      var s = parseStored(String(raw || '').trim());
+      if(!s || !Array.isArray(s.chars)){
+        toast('Backup inválido: confira se colou o código inteiro.');
+        return;
+      }
+      pendingImport = s;
+      if(isEmptyState(state)){ applyImport(); return; }
+      openModal('<h2>Substituir tudo pelo backup?</h2>'
+        + '<p class="small muted">O backup tem ' + s.chars.length + ' personagem(ns). Importar substitui os personagens, inventário, magias e anotações atuais deste aparelho.</p>'
+        + '<div class="rowflex" style="margin-top:12px"><button type="button" class="btn goldbtn" data-act="confirmImport">Sim, importar</button>'
+        + '<button type="button" class="btn" data-act="openBackup">Cancelar</button></div>');
+    }
+    function importBackup(){
+      var ta = document.getElementById('importCode');
+      stageImport(ta ? ta.value : '');
+    }
+    function importBackupFile(el){
+      var f = el && el.files && el.files[0];
+      if(!f) return;
+      var r = new FileReader();
+      r.onload = function(){ stageImport(String(r.result || '')); };
+      r.onerror = function(){ toast('Não foi possível ler esse arquivo.'); };
+      r.readAsText(f);
+    }
+    function confirmImport(){ applyImport(); }
+    function applyImport(){
+      if(!pendingImport) return;
+      var s = pendingImport; pendingImport = null;
+      state = normalizeState(s);
+      var stored = readStoredState();
+      lastKnownSavedAt = stored ? (stored._savedAt || 0) : 0;
+      if(!hasChars(state)) clearLocalCopies();
+      save(true);
+      closeModal();
+      renderAll(); renderHist();
+      goTab('ficha');
+      toast('Backup importado: ' + state.chars.length + ' personagem(ns) restaurado(s).');
+    }
+
+    /* ================= Sons (WebAudio, sem arquivos) ================= */
+    var AC = null, masterGain = null;
+    function audio(){
+      if(!AC){
+        try{
+          AC = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = AC.createGain(); masterGain.connect(AC.destination);
+        }catch(e){ return null; }
+      }
+      if(AC.state === 'suspended') AC.resume();
+      if(masterGain) masterGain.gain.value = state.settings.soundOn === false ? 0 : (state.settings.volume || 0) / 100;
+      return AC;
+    }
+    function tone(freq, dur, type, vol, when, slideTo){
+      var ac = audio(); if(!ac || !masterGain) return;
+      var t = ac.currentTime + (when || 0);
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || .2, t + .012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + dur + .05);
+    }
+    function noiseBurst(dur, vol, when){
+      var ac = audio(); if(!ac || !masterGain) return;
+      var t = ac.currentTime + (when || 0);
+      var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      var buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var f = ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value = 900 + Math.random()*700;
+      var g = ac.createGain(); g.gain.value = vol || .25;
+      src.connect(f); f.connect(g); g.connect(masterGain); src.start(t);
+    }
+    function sndClick(){ tone(660, .06, 'triangle', .10); }
+    function sndDice(){ for(var i=0;i<5;i++) noiseBurst(.07, .22, i*.09 + Math.random()*.03); tone(190, .12, 'square', .05, .42); }
+    function sndHeal(){ tone(523, .16, 'sine', .16); tone(659, .16, 'sine', .16, .09); tone(784, .24, 'sine', .16, .18); }
+    function sndDmg(){ tone(150, .22, 'sawtooth', .2, 0, 60); noiseBurst(.15, .18); }
+    function sndCoin(){ tone(1320, .08, 'square', .1); tone(1760, .14, 'square', .1, .07); }
+    function sndTension(){ tone(98, .7, 'sawtooth', .16, 0, 92); tone(104, .7, 'sawtooth', .12, .05, 98); }
+    function sndDeath(){ tone(392, .3, 'triangle', .18); tone(330, .3, 'triangle', .18, .28); tone(262, .55, 'triangle', .18, .56); }
+    /* Risada da criatura do easter egg: pulsos descendentes de
+       serra+quadrada (voz áspera) sobre um ronco grave, com uma
+       segunda leva mais baixa — tudo pelo volume/som do Espaço. */
+    function sndDemonLaugh(){
+      var i, f;
+      tone(72, 1.5, 'sawtooth', .07, 0, 48);
+      for(i = 0; i < 7; i++){
+        f = 348 - i * 27;
+        tone(f, .17, 'sawtooth', .15, i * .175, f * .52);
+        tone(f * 1.5, .13, 'square', .045, i * .175, f * .78);
+        noiseBurst(.05, .05, i * .175);
+      }
+      for(i = 0; i < 4; i++){
+        f = 268 - i * 24;
+        tone(f, .15, 'sawtooth', .09, 1.85 + i * .19, f * .55);
+        tone(f * 1.5, .11, 'square', .03, 1.85 + i * .19, f * .8);
+      }
+    }
+    /* Coro celestial da Valquíria: acorde maior sustentado (seno +
+       harmônicos, como vozes) com uma harpa subindo por cima — tudo
+       pelo volume/som do Espaço. */
+    function sndValkChoir(){
+      var pad = [261.63, 329.63, 392.00, 523.25];
+      pad.forEach(function(f, i){
+        tone(f, 2.6, 'sine', .085, i * .07);
+        tone(f * 2, 2.2, 'sine', .028, i * .07 + .05);
+        tone(f, 2.6, 'triangle', .035, i * .07);
+      });
+      tone(130.81, 2.8, 'sine', .07, 0);
+      var harp = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+      harp.forEach(function(f, i){ tone(f, 1.1, 'triangle', .07, .18 + i * .16); });
+      tone(2093.00, 1.4, 'sine', .035, 1.25);
+      tone(2637.02, 1.2, 'sine', .022, 1.55);
+    }
+    document.addEventListener('click', function(e){ if(e.target.closest('button')) sndClick(); });
+
+    /* ================= Navegação entre abas ================= */
+    var TAB_IDS = { dados:'tab-dados', ficha:'tab-ficha', inv:'tab-inv', magias:'tab-magias', notas:'tab-notas', livros:'tab-livros', som:'tab-som' };
+    function goTab(name){
+      for(var k in TAB_IDS) document.getElementById(TAB_IDS[k]).classList.toggle('active', k === name);
+      var btns = document.querySelectorAll('nav.tabs button');
+      for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === name);
+      window.scrollTo(0,0);
+      /* Ao entrar na aba Dados, garante que a mesa está montada e que o
+         dado 3D é redesenhado (ver refreshDadosView). */
+      if(name === 'dados') refreshDadosView();
+      if(name === 'magias' && typeof renderSpells === 'function') renderSpells();
+      if(name === 'inv' && typeof ensureFigAnim === 'function') ensureFigAnim();
+      /* Leitor de PDF: ir à Ficha e voltar aos Livros reabre o livro
+         na mesma página; só o botão "← Livros" fecha o leitor. */
+      if(typeof readerTabSync === 'function') readerTabSync(name);
+    }
+    (function(){
+      var btns = document.querySelectorAll('nav.tabs button');
+      for(var i=0;i<btns.length;i++) btns[i].addEventListener('click', function(){ goTab(this.getAttribute('data-tab')); });
+    })();
+
+    /* ================= Ações dos controles (data-act) =================
+       NENHUM controle usa handler inline (onclick="..." etc.): no PC, na
+       versão web, esses handlers não executam — o clique chegava ao botão
+       (ele até ganhava foco), mas nada abria, ex.: "Criar personagem".
+       No celular/APK funcionava. Agora todo controle gerado nos templates
+       carrega data-act="nomeDaAcao" (com data-a1/data-a2 p/ textos e
+       data-n1/data-n2 p/ números) e um único despachante delegado via
+       addEventListener executa a ação — clique de mouse e toque iguais.
+       Prefixos no data-act: "change:", "input:", "pointerdown:",
+       "keydown-enter:" (só Enter) e "keydown-act:" (Enter ou Espaço);
+       sem prefixo é clique. Várias ações no mesmo elemento se separam
+       por espaço. */
+    var ACTIONS = {
+      addInvSpace: function(){ addInvSpace(); },
+      buryFromForm: function(el, e, a1, a2){ buryFromForm(a1, a2); }, cancelDeathEdit: function(){ cancelDeathEdit(); }, buryPrompt: function(el, e, a1, a2){ buryPrompt(a1, a2); }, buyItem: function(el, e, a1, a2){ buyItem(a1, a2); },
+      castSpell: function(el, e, a1, a2){ castSpell(a1, a2); }, choosePath: function(el, e, a1, a2){ choosePath(a1, a2); }, closeModal: function(el, e, a1, a2){ closeModal(a1, a2); },
+      coinDelta: function(el, e, a1, a2){ coinDelta(a1, a2); }, confirmBury: function(el, e, a1, a2){ confirmBury(a1, a2); }, createChar: function(el, e, a1, a2){ createChar(a1, a2); },
+      createCustomSpell: function(el, e, a1, a2){ createCustomSpell(a1, a2); }, createItemQuick: function(el, e, a1, a2){ createItemQuick(a1, a2); }, cycleSkill: function(el, e, a1, a2){ cycleSkill(a1, a2); },
+      deleteCustomSpell: function(el, e, a1, a2){ deleteCustomSpell(a1, a2); },
+      bookCard: function(el, e, a1){ bookCard(a1); },
+      bookAttach: function(el, e, a1){ attachPdf(a1); },
+      bookRemovePrompt: function(el, e, a1){ bookRemovePrompt(a1); },
+      bookRemoveConfirm: function(){ bookRemoveConfirm(); },
+      bookAdd: function(){ addBook(); },
+      bookTitle: function(el, e, a1){ bookTitle(el, e, a1); },
+      bookDeletePrompt: function(el, e, a1){ bookDeletePrompt(a1); },
+      bookDeleteConfirm: function(){ bookRemoveConfirm(); },
+      readerBack: function(){ readerBack(); },
+      readerGo: function(){ readerGo(); },
+      disconnectSpotify: function(el, e, a1, a2){ disconnectSpotify(a1, a2); }, editCD: function(el, e, a1, a2){ editCD(a1, a2); }, editDeath: function(el, e, a1, a2){ editDeath(a1, a2); },
+      editItem: function(el, e, a1, a2){ editItem(a1, a2); }, equipItem: function(el, e, a1, a2){ equipItem(a1, a2); }, equipPrompt: function(el, e, a1, a2){ equipPrompt(a1, a2); },
+      goTab: function(el, e, a1, a2){ goTab(a1, a2); }, itemInfo: function(el, e, a1, a2){ itemInfo(a1, a2); }, itemQty: function(el, e, a1, a2){ itemQty(a1, a2); },
+      learnFeat: function(el, e, a1, a2){ learnFeat(a1, a2); }, learnStyle: function(el, e, a1, a2){ learnStyle(a1, a2); }, longRest: function(el, e, a1, a2){ longRest(a1, a2); },
+      magicInfo: function(el, e, a1, a2){ magicInfo(a1, a2); }, maxTable: function(el, e, a1, a2){ maxTable(a1, a2); },
+      openSpell: function(el, e, a1, a2){ openSpell(a1, a2); }, poolAdj: function(el, e, a1, a2){ poolAdj(a1, a2); }, removeItem: function(el, e, a1, a2){ removeItem(a1, a2); }, confirmRemoveItem: function(el, e, a1, a2){ confirmRemoveItem(a1, a2); },
+      resetProf: function(el, e, a1, a2){ resetProf(a1, a2); }, revive: function(el, e, a1, a2){ revive(a1, a2); }, saveCD: function(el, e, a1, a2){ saveCD(a1, a2); },
+      saveDeathEdit: function(el, e, a1, a2){ saveDeathEdit(a1, a2); }, saveItemEdit: function(el, e, a1, a2){ saveItemEdit(a1, a2); }, saveSlots: function(el, e, a1, a2){ saveSlots(a1, a2); },
+      setDS: function(el, e, a1, a2){ setDS(a1, a2); }, slotInfo: function(el, e, a1, a2){ slotInfo(a1, a2); }, toggleFeat: function(el, e, a1, a2){ toggleFeat(a1, a2); },
+      toggleInsp: function(el){ toggleInsp(el); }, toggleKnownFromModal: function(el, e, a1, a2){ toggleKnownFromModal(a1, a2); }, toggleRes: function(el, e, a1, a2){ toggleRes(a1, a2); },
+      toggleSlot: function(el, e, a1, a2){ toggleSlot(a1, a2); }, toggleSup: function(el, e, a1, a2){ toggleSup(a1, a2); }, toggleTable: function(el, e, a1, a2){ toggleTable(a1, a2); },
+      setExhaustion: function(el, e, a1, a2){ setExhaustion(a1, a2); }, openExhaustion: function(el, e, a1, a2){ openExhaustionInfo(); },
+      unchoosePath: function(el, e, a1, a2){ unchoosePath(a1, a2); }, unequip: function(el, e, a1, a2){ unequip(a1, a2); }, unlearnFeat: function(el, e, a1, a2){ unlearnFeat(a1, a2); },
+      unlearnStyle: function(el, e, a1, a2){ unlearnStyle(a1, a2); }, updTemp: function(el, e, a1, a2){ updTemp(a1, a2); },
+      /* ações que precisam do elemento, do evento ou do valor do campo */
+      closeGoSom: function(){ closeModal(); goTab('som'); },
+      invDragPointer: function(el, e, a1){ invDragPointer(e, a1); },
+      magicSearch: function(el){ magicSearch(el.value); },
+      saveCDAuto: function(el, e, a1){ saveCD(a1, true); },
+      setActive: function(el){ setActive(el.value); },
+      setInvDraft: function(el){ invDraft = el.value; refreshCreateFields(); },
+      setInvCat: function(el){ invDraftCat = el.value; refreshCreateFields(true); },
+      setInvProp: function(el, e, a1){ invDraftProps[a1] = el.value; invDraftTyped[a1] = 1; },
+      editItemCat: function(el, e, a1){ editItemCat(a1, el.value); },
+      toggleKnownStop: function(el, e, a1){ e.stopPropagation(); toggleKnown(a1); },
+      setCircleTerrain: function(el){ setCircleTerrain(el.value); },
+      togglePreparedStop: function(el, e, a1){ e.stopPropagation(); togglePrepared(a1); },
+      togglePreparedFromModal: function(el, e, a1, a2){ togglePreparedFromModal(a1, a2); },
+      grimGo: function(el, e, a1){ grimGo(a1); },
+      grimPrev: function(){ grimGo(grimPage - 1); },
+      grimNext: function(){ grimGo(grimPage + 1); },
+      toggleGrimSection: function(el, e, a1){ toggleGrimSection(a1); },
+      grimExpandAll: function(){ grimExpandAll(); },
+      grimCollapseAll: function(){ grimCollapseAll(); },
+      clearSpellFilters: function(){ clearSpellFilters(); },
+      editCustomSpell: function(el, e, a1){ editCustomSpell(a1); },
+      cancelEditCustom: function(){ cancelEditCustom(); },
+      toggleProg: function(el){ toggleProg(el); },
+      toggleSkills: function(el){ toggleSkills(el); },
+      toggleSection: function(el, e, a1, a2){ toggleSection(el, a1, a2); },
+      chooseRaceBase: function(el, e, a1){ chooseRaceBase(a1); },
+      chooseRace: function(el, e, a1){ chooseRace(a1); },
+      clearRaceChoice: function(){ clearRaceChoice(); },
+      toggleRaceOpts: function(el){ toggleRaceOpts(el); },
+      applyRace: function(){ applyRace(); },
+      toggleRaceAttr: function(el, e, a1){ toggleRaceAttr(a1); },
+      chooseRaceSkill: function(el, e, a1){ chooseRaceSkill(a1, el.value); },
+      updRaceChoice: function(el, e, a1){ updRaceChoice(a1, el.value); },
+      toggleRaceUse: function(el, e, a1, a2){ toggleRaceUse(a1, a2); },
+      featInfo: function(el, e, a1){ featInfo(a1); },
+      learnFeatTable: function(el, e, a1){ learnFeatTable(a1); },
+      unlearnFeatTable: function(el, e, a1){ unlearnFeatTable(a1); },
+      removeFeat: function(el, e, a1){ removeFeat(a1); },
+      applyBackground: function(){ applyBackground(); },
+      openBackgroundInfo: function(){ openBackgroundInfo(); },
+      chooseBgLanguage: function(el, e, a1){ chooseBgLanguage(a1, el.value); },
+      updBgChoice: function(el, e, a1){ updBgChoice(a1, el.value); },
+      featSearch: function(el){ featSearch(el.value); },
+      togglePathOpts: function(el){ togglePathOpts(el); },
+      updAttr: function(el, e, a1){ updAttr(a1, el.value); },
+      updAttrQuiet: function(el, e, a1){ updAttrQuiet(a1, el.value); },
+      updCharNumQuiet: function(el, e, a1){ updCharNumQuiet(a1, el.value); },
+      updCharQuiet: function(el, e, a1){ updCharQuiet(a1, el.value); },
+      updCoinQuiet: function(el, e, a1){ updCoinQuiet(a1, el.value); },
+      updHpMaxQuiet: function(el){ updHpMaxQuiet(el.value); },
+      updChar: function(el, e, a1){ updChar(a1, el.value); },
+      updCharNum: function(el, e, a1){ updCharNum(a1, el.value); },
+      updCoin: function(el, e, a1){ updCoin(a1, el.value); },
+      updHpMax: function(el){ updHpMax(el.value, el); },
+      noteSearch: function(el){ noteSearch(el.value); },
+      noteNew: function(el, e, a1){ noteEditor(a1 || 'outras', null); },
+      noteEdit: function(el, e, a1){ noteEditor(null, a1); },
+      noteSave: function(){ noteSave(); },
+      noteToggleDone: function(el, e, a1){ noteToggleDone(a1); },
+      noteDelPrompt: function(el, e, a1, a2){ noteDelPrompt(a1, a2); },
+      noteDelConfirm: function(){ noteDelConfirm(); },
+      noteDelCancel: function(){ noteDelCancel(); },
+      updProfText: function(el){ updProfText(el.value); },
+      toggleProfEdit: function(el){ toggleProfEdit(el); },
+      diceCustomTarget: function(el, e, a1){ diceCustomSetTarget(a1); },
+      diceCustomColor: function(el, e, a1, a2){ diceCustomPick(a2, a1); },
+      diceCustomPicker: function(el, e, a1){ diceCustomPick(a1, el.value); },
+      toggleDiceFaces: function(){ toggleDiceFaces(); },
+      diceCustomFace: function(el, e, a1){ diceCustomSetFace(a1); },
+      diceCustomFaceTarget: function(el, e, a1){ diceCustomSetFaceTarget(a1); },
+      clearDiceFace: function(){ clearDiceFace(false); },
+      clearDiceFaces: function(){ clearDiceFace(true); },
+      resetDiceStyle: function(){ resetDiceStyle(); },
+      openBackup: function(){ openBackup(); },
+      exportBackup: function(){ exportBackup(); },
+      copyBackup: function(){ copyBackup(); },
+      importBackup: function(){ importBackup(); },
+      confirmImport: function(){ confirmImport(); },
+      importBackupFile: function(el){ importBackupFile(el); }
+    };
+    function actArg(el, n){
+      var num = el.getAttribute('data-n' + n);
+      if(num != null) return parseFloat(num);
+      var s = el.getAttribute('data-a' + n);
+      return s == null ? undefined : s;
+    }
+    function dispatchAct(e, kind){
+      var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if(!el || el.disabled) return;
+      var specs = el.getAttribute('data-act').split(' ');
+      for(var i = 0; i < specs.length; i++){
+        var spec = specs[i], ev = 'click', name = spec, ci = spec.indexOf(':');
+        if(ci >= 0){ ev = spec.slice(0, ci); name = spec.slice(ci + 1); }
+        if(ev !== kind) continue;
+        if(kind === 'keydown-enter' || kind === 'keydown-act'){
+          var ok = kind === 'keydown-enter' ? e.key === 'Enter' : (e.key === 'Enter' || e.key === ' ');
+          if(!ok) continue;
+          e.preventDefault();
+        }
+        var fn = ACTIONS[name];
+        if(fn){
+          try{ fn(el, e, actArg(el, 1), actArg(el, 2)); }
+          catch(err){
+            if(window.console && console.error) console.error(err);
+            if(kind === 'click') toast('Algo falhou ao executar essa ação. Tente de novo.');
+          }
+        }
+        return; /* só a ação do elemento mais próximo, como no handler inline */
+      }
+    }
+    document.addEventListener('click', function(e){ dispatchAct(e, 'click'); });
+    document.addEventListener('change', function(e){ dispatchAct(e, 'change'); });
+    document.addEventListener('input', function(e){ dispatchAct(e, 'input'); });
+    document.addEventListener('pointerdown', function(e){ dispatchAct(e, 'pointerdown'); });
+    document.addEventListener('keydown', function(e){
+      dispatchAct(e, 'keydown-enter');
+      dispatchAct(e, 'keydown-act');
+    });
+
+    /* ================= Dados ================= */
+    var DICE = [
+      { sides:4,  label:'D4',   color:'#7a4fa3' },
+      { sides:6,  label:'D6',   color:'#2e6fb0' },
+      { sides:8,  label:'D8',   color:'#2f9e6e' },
+      { sides:10, label:'D10',  color:'#c9852a' },
+      { sides:12, label:'D12',  color:'#a8503c' },
+      { sides:20, label:'D20',  color:'#d84b3a' },
+      { sides:100,label:'D100', color:'#4a4f57' }
+    ];
+    var diceSel = { idx:5, qty:1, mod:0, mode:'normal', result:20, rolling:false, rollSeq:0 };
+    /* Customização do dado (segurar no dado): cor do dado e dos
+       números separadas e, no avançado, cor por face (face e número
+       dela). Salvo por personagem; sem personagem, vale o padrão do
+       aparelho (settings). Personagem sem cor própria herda a do
+       aparelho. Vale p/ dado grande, mesa/histórico e D20 rápido. */
+    var DICE_PALETTE = [
+      ['Preto','#171717'],['Grafite','#3a3f44'],['Branco','#f5f2ea'],['Prata','#c0c6cc'],
+      ['Dourado','#d4af37'],['Bronze','#b87333'],['Vermelho','#d84b3a'],['Vinho','#7a1f2b'],
+      ['Laranja','#e8893a'],['Amarelo','#f2c230'],['Verde','#2f9e6e'],['Verde escuro','#1e5c3f'],
+      ['Turquesa','#17877b'],['Azul','#2e6fb0'],['Azul escuro','#1d3557'],['Roxo','#7a4fa3'],
+      ['Rosa','#e56b9f'],['Marrom','#6b4226'],['Bege','#d9c7a7'],['Creme','#fff7e8']
+    ];
+    function validHex(x){ return /^#[0-9a-f]{6}$/i.test(x || ''); }
+    function dieDef(sides){
+      for(var i = 0; i < DICE.length; i++) if(DICE[i].sides === sides) return DICE[i];
+      return DICE[5];
+    }
+    function mergeDieStyle(base, over){
+      if(!over || typeof over !== 'object') return base;
+      if(validHex(over.body)) base.body = over.body.toLowerCase();
+      if(validHex(over.num)) base.num = over.num.toLowerCase();
+      if(over.faces && typeof over.faces === 'object'){
+        for(var k in over.faces){
+          var f = over.faces[k], cur = base.faces[k] || {};
+          if(typeof f === 'string' && validHex(f)) cur.b = f.toLowerCase();
+          else if(f && typeof f === 'object'){
+            if(validHex(f.b)) cur.b = f.b.toLowerCase();
+            if(validHex(f.n)) cur.n = f.n.toLowerCase();
+          }
+          if(cur.b || cur.n) base.faces[k] = cur;
+        }
+      }
+      return base;
+    }
+    function dieStyle(sides){
+      var st = { body: dieDef(sides).color, num: '#fff7e8', faces: {} };
+      if(state.settings && state.settings.diceStyles) mergeDieStyle(st, state.settings.diceStyles[sides]);
+      var c = char();
+      if(c && c.diceStyles) mergeDieStyle(st, c.diceStyles[sides]);
+      return st;
+    }
+    function saveDieStyle(sides, st){
+      var c = char(), store;
+      if(c){ if(!c.diceStyles) c.diceStyles = {}; store = c.diceStyles; }
+      else {
+        if(!state.settings.diceStyles) state.settings.diceStyles = {};
+        store = state.settings.diceStyles;
+      }
+      store[sides] = JSON.parse(JSON.stringify(st));
+      save();
+    }
+    function faceStyle(st, label){
+      var f = (st.faces && st.faces[label]) || {};
+      return { body: f.b || st.body, num: f.n || st.num, custom: !!(f.b || f.n) };
+    }
+    function shadeHex(hex, f){
+      if(!validHex(hex)) return hex;
+      var n = parseInt(hex.slice(1), 16), out = '#';
+      [16, 8, 0].forEach(function(sh){
+        var v = Math.max(0, Math.min(255, Math.round(((n >> sh) & 255) * f)));
+        out += ('0' + v.toString(16)).slice(-2);
+      });
+      return out;
+    }
+    function hexLum(hex){
+      if(!validHex(hex)) return 0;
+      var n = parseInt(hex.slice(1), 16);
+      return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    }
+    /* Aplica as cores salvas em tudo que mostra dado: grande, D20
+       rápido, pontinhos da fileira D4–D100 e ícones do histórico.
+       Só reconstrói quando algo mudou (troca de personagem inclusa). */
+    function applyDiceStyles(force){
+      var sig = JSON.stringify(DICE.map(function(d){ return dieStyle(d.sides); }))
+        + '|' + (char() ? char().id : '');
+      if(!force && sig === applyDiceStyles._sig) return;
+      applyDiceStyles._sig = sig;
+      var d3 = window.__dice3d, d = DICE[diceSel.idx];
+      if(d3 && d3.big && !d3.big.broken) d3.big.build(d.sides, dieStyle(d.sides), false);
+      if(d3 && d3.float && !d3.float.broken) d3.float.build(20, dieStyle(20), false);
+      renderBigDie();
+      paintFloatSvg();
+      var btns = document.querySelectorAll('#diePicker button');
+      for(var i = 0; i < btns.length; i++){
+        var dot = btns[i].querySelector('.die-dot');
+        if(dot) dot.style.background = dieStyle(DICE[i].sides).body;
+      }
+      if(document.getElementById('histList')) renderHist();
+    }
+    /* Reserva SVG do D20 rápido (sem WebGL): repinta facetas e
+       números com as cores salvas, face 20 incluída. */
+    function paintFloatSvg(){
+      var svg = document.querySelector('#d20float .fdie svg');
+      if(!svg) return;
+      var st = dieStyle(20);
+      var factors = [0.82,1.18,1,1,1.35,0.72,0.72,0.62,0.88,0.62];
+      var polys = svg.querySelectorAll('polygon');
+      for(var i = 0; i < polys.length && i < factors.length; i++)
+        polys[i].setAttribute('fill', shadeHex(st.body, factors[i]));
+      if(st.faces['20'] && st.faces['20'].b && polys[4]) polys[4].setAttribute('fill', st.faces['20'].b);
+      if(polys[10]) polys[10].setAttribute('stroke', shadeHex(st.body, hexLum(st.body) > 0.6 ? 0.65 : 1.45));
+      var texts = svg.querySelectorAll('text'), labels = ['6','10','15','20'];
+      for(var j = 0; j < texts.length && j < labels.length; j++)
+        texts[j].setAttribute('fill', faceStyle(st, labels[j]).num);
+    }
+    function dieNumText(result, x, y, fs, fill){
+      return '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="' + fs + '" fill="' + (fill || '#ffffff') + '" stroke="rgba(0,0,0,.35)" stroke-width="3" style="paint-order:stroke">' + result + '</text>';
+    }
+    function dieSVG(d, result, style){
+      var st = style || dieStyle(d.sides);
+      var fs = result >= 100 ? 38 : 50;
+      var label = dice3dLabelFor(d.sides, result);
+      var fsFace = faceStyle(st, label);
+      var edge = shadeHex(st.body, hexLum(st.body) > 0.6 ? 0.65 : 1.5);
+      if(d.sides === 20){
+        var factors = [0.82,1.18,1,1,1.35,0.72,0.72,0.62,0.88,0.62];
+        var points = ['100,6 100,52 20,52','100,6 180,52 100,52','20,52 100,52 55,130',
+          '100,52 180,52 145,130','100,52 145,130 55,130','20,52 55,130 20,148',
+          '180,52 180,148 145,130','55,130 20,148 100,194','55,130 145,130 100,194',
+          '145,130 180,148 100,194'];
+        var facets = points.map(function(pts, i){
+          var fill = (i === 4 && st.faces['20'] && st.faces['20'].b)
+            ? st.faces['20'].b : shadeHex(st.body, factors[i]);
+          return '<polygon points="' + pts + '" fill="' + fill + '"/>';
+        }).join('');
+        return '<svg viewBox="0 0 200 200" aria-hidden="true">' + facets
+          + '<path d="M100 6V52 M20 52L55 130 M180 52L145 130 M100 52L55 130 M100 52L145 130 M55 130H145 M20 148L55 130 M180 148L145 130 M55 130L100 194 M145 130L100 194" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>'
+          + '<polygon points="100,6 180,52 180,148 100,194 20,148 20,52" fill="none" stroke="' + edge + '" stroke-width="3.5" stroke-linejoin="round"/>'
+          + '<text x="56" y="88" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="21" fill="' + faceStyle(st, '6').num + '" transform="rotate(-18 56 84)">6</text>'
+          + '<text x="144" y="88" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="21" fill="' + faceStyle(st, '10').num + '" transform="rotate(18 144 84)">10</text>'
+          + '<text x="100" y="156" text-anchor="middle" dominant-baseline="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="22" fill="' + faceStyle(st, '15').num + '">15</text>'
+          + dieNumText(result, 100, 106, fs, faceStyle(st, '20').num)
+          + '</svg>';
+      }
+      var shape = '', nx = 100, ny = 106;
+      var fill = (result <= d.sides) ? fsFace.body : st.body;
+      if(d.sides === 4){ shape = '<polygon points="100,12 184,170 16,170" fill="' + fill + '" stroke="' + edge + '" stroke-width="3" stroke-linejoin="round"/>'; ny = 128; }
+      else if(d.sides === 6){ shape = '<rect x="32" y="32" width="136" height="136" rx="20" fill="' + fill + '" stroke="' + edge + '" stroke-width="3"/>'; }
+      else if(d.sides === 8){ shape = '<polygon points="100,8 180,100 100,192 20,100" fill="' + fill + '" stroke="' + edge + '" stroke-width="3" stroke-linejoin="round"/><path d="M20 100H180" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>'; }
+      else if(d.sides === 12){ shape = '<polygon points="100,6 186,68 154,174 46,174 14,68" fill="' + fill + '" stroke="' + edge + '" stroke-width="3" stroke-linejoin="round"/><polygon points="100,50 150,84 132,144 68,144 50,84" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>'; }
+      else { shape = '<polygon points="100,8 178,74 144,188 56,188 22,74" fill="' + fill + '" stroke="' + edge + '" stroke-width="3" stroke-linejoin="round"/>'; ny = 110; }
+      return '<svg viewBox="0 0 200 200" aria-hidden="true">' + shape + dieNumText(result, nx, ny, fs, fsFace.num) + '</svg>';
+    }
+    function renderBigDie(){
+      /* Com o dado 3D ativo, o canvas mostra o resultado; o SVG só existe
+         como reserva caso o WebGL falhe. */
+      if(window.__dice3d && window.__dice3d.big) return;
+      var d = DICE[diceSel.idx];
+      document.getElementById('bigDie').innerHTML = dieSVG(d, diceSel.result);
+    }
+    function selectDie(i){
+      /* Trocar de dado no meio de uma rolagem cancela a exibição dela:
+         o resultado pendente (ex.: o do D20) não pode cair no dado novo
+         (ex.: o D4). O rollSeq invalida o timeout da rolagem antiga, que
+         só registra a rolagem no histórico, com o dado certo. */
+      if(diceSel.rolling){
+        diceSel.rollSeq++;
+        diceSel.rolling = false;
+      }
+      diceSel.idx = i;
+      var d = DICE[i];
+      hideDemonEgg();
+      hideValkEgg();
+      diceSel.result = d.sides;
+      var btns = document.querySelectorAll('#diePicker button');
+      for(var k = 0; k < btns.length; k++) btns[k].classList.toggle('on', k === i);
+      document.getElementById('rollBtn').textContent = 'ROLAR ' + d.label;
+      var big = document.getElementById('bigDie');
+      big.classList.remove('crit','fumble','rolling');
+      var resEl = document.getElementById('rollResult');
+      if(resEl){ resEl.className = 'roll-result'; resEl.innerHTML = ''; }
+      renderBigDie();
+      var d3s = window.__dice3d;
+      if(d3s && d3s.big){ d3s.big.build(d.sides, dieStyle(d.sides), true); d3s.big.value = d.sides; d3s.big.settle(); }
+    }
+    /* Segurar (mouse ou dedo, ~480ms) abre a customização do dado sem
+       rolar/selecionar: o clique ao soltar é suprimido. Toque rápido
+       continua rolando (dado grande/D20 rápido) ou selecionando
+       (fileira). Arrastar cancela o segurar. */
+    var diceSuppressUntil = 0;
+    function bindDiceHold(el, onHold){
+      if(!el || el._diceHoldBound) return;
+      el._diceHoldBound = true;
+      var timer = null, sx = 0, sy = 0;
+      function cancel(){ if(timer){ clearTimeout(timer); timer = null; } }
+      el.addEventListener('pointerdown', function(e){
+        if(e.button != null && e.button > 0) return;
+        cancel(); sx = e.clientX; sy = e.clientY;
+        timer = setTimeout(function(){
+          timer = null;
+          diceSuppressUntil = Date.now() + 800;
+          if(el.blur) el.blur();
+          onHold();
+        }, 480);
+      });
+      el.addEventListener('pointermove', function(e){
+        if(timer && (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12)) cancel();
+      });
+      el.addEventListener('pointerup', cancel);
+      el.addEventListener('pointerleave', cancel);
+      el.addEventListener('pointercancel', cancel);
+      el.addEventListener('contextmenu', function(e){
+        /* Botão direito no PC também abre a customização (no celular o
+           segurar já abriu; aí o menu só é barrado). */
+        e.preventDefault();
+        if(!diceCustom){ diceSuppressUntil = Date.now() + 800; onHold(); }
+      });
+    }
+    function buildDados(){
+      /* Idempotente: refreshDadosView pode chamar de novo ao entrar na
+         aba, sem duplicar os listeners dos botões. */
+      if(buildDados._done) return;
+      buildDados._done = true;
+      var picker = document.getElementById('diePicker'), html = '';
+      /* Só o nome do dado, sem mini-figura: a fileira fica baixa. */
+      DICE.forEach(function(d, i){
+        html += '<button data-die="' + i + '"' + (i === diceSel.idx ? ' class="on"' : '')
+          + ' aria-label="Selecionar ' + d.label + '. Segure para personalizar as cores do ' + d.label + '."'
+          + ' title="Segure para personalizar"><span class="die-dot" style="background:' + dieStyle(d.sides).body + '"></span>' + d.label + '</button>';
+      });
+      picker.innerHTML = html;
+      var btns = picker.querySelectorAll('button');
+      for(var i = 0; i < btns.length; i++)(function(btn){
+        btn.addEventListener('click', function(){
+          if(Date.now() < diceSuppressUntil) return;
+          selectDie(+btn.getAttribute('data-die'));
+        });
+        bindDiceHold(btn, function(){
+          var idx = +btn.getAttribute('data-die');
+          if(idx !== diceSel.idx) selectDie(idx);
+          openDiceCustom(DICE[idx].sides);
+        });
+      })(btns[i]);
+      document.getElementById('rollBtn').addEventListener('click', rollCurrent);
+      var big = document.getElementById('bigDie');
+      big.addEventListener('click', function(){
+        if(Date.now() < diceSuppressUntil) return;
+        rollC

@@ -1,0 +1,991 @@
+, pernas com coxa e
+       panturrilha, pés — sem rosto e sem roupa) montado em grupos
+       SVG articulados: tronco, cabeça, ombros, cotovelos, quadris
+       e joelhos giram como ossos. Um motor de pose leve (só
+       transformações SVG, sem biblioteca, funciona offline no PC e
+       no celular) mantém a figura viva: posição de luta, respiração
+       e balanço idle, pose conforme o equipamento — espada em
+       guarda, alabarda/lança segurada com uma mão em pose, escudo
+       levantado, arma de duas mãos com as duas mãos no cabo — e o
+       arco mira de vez em quando: levanta, puxa a corda, mira,
+       volta. Equipar anima o item entrando e o corpo mudando de
+       pose; desequipar anima o item saindo. */
+    var figPose = null;          /* pose atual (persiste entre renders p/ transição suave) */
+    var figJustEquipped = null;  /* item que acabou de equipar (animação de entrada) */
+    var figUnequipping = null;
+    var figAnimOn = false, figLastT = 0, figCacheRoot = null, figEls = {};
+    function figItemWrap(it, inner){
+      var cls = 'fig-item' + (figJustEquipped === it.id ? ' fig-in' : '');
+      return '<g class="' + cls + '" data-fig-item="' + esc(it.id) + '">' + inner + '</g>';
+    }
+    function figMini(it, x, y, s){
+      return itemArt(it).replace('<svg ', '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" ');
+    }
+    /* Arma/escudo desenhado pelo tipo, na mão. Coordenadas locais:
+       origem no punho, +x p/ fora do corpo; a mão principal
+       (esquerda da figura) espelha com scale(-1,1). */
+    function figHandArt(it, side){
+      var p = itemPalette(it.name, it.cat), kind = itemKind(it.name, it.cat);
+      var B = p.blade, BL = p.bladeL, BD = p.bladeD, W = p.wood, WD = p.woodD,
+          G = p.gold, GD = p.goldD, A = p.accent;
+      var d = '';
+      if(kindIn(kind, BOW_KINDS)){
+        /* posição de tiro: arco na mão da frente, corda e flecha que
+           o motor de pose puxa ao mirar — a mão de trás acompanha a
+           corda/flecha (fig-bow-string / fig-bow-arrow / fig-bow-limb).
+           A flecha é longa de verdade: o encaixe fica na corda e a
+           ponta passa do arco mesmo com a corda puxada até o rosto. */
+        var bh2 = kind === 'shortbow' ? 48 : (kind === 'longbow' ? 62 : 55);
+        var tipX = kind === 'shortbow' ? 84 : (kind === 'longbow' ? 104 : 94);
+        d = '<path class="fig-bow-limb" data-bow-h="' + bh2 + '" d="M-14 ' + (-bh2) + ' Q18 0 -14 ' + bh2 + '" fill="none" stroke="' + W + '" stroke-width="6.5" stroke-linecap="round"/>'
+          + '<line class="fig-bow-string" x1="-14" y1="' + (-bh2) + '" x2="-14" y2="0" stroke="#e8ddc4" stroke-width="2"/>'
+          + '<line class="fig-bow-string" x1="-14" y1="' + bh2 + '" x2="-14" y2="0" stroke="#e8ddc4" stroke-width="2"/>'
+          + '<g class="fig-bow-arrow"><line x1="-14" y1="0" x2="' + (tipX - 14) + '" y2="0" stroke="' + WD + '" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<polygon points="' + tipX + ',0 ' + (tipX - 14) + ',-5.5 ' + (tipX - 11) + ',0 ' + (tipX - 14) + ',5.5" fill="' + B + '" stroke="' + BD + '"/>'
+          + '<polygon points="-14,0 -1,-7.5 1,0 -1,7.5" fill="' + A + '"/></g>';
+      } else if(kindIn(kind, XBOW_KINDS)){
+        /* coronha longa: mão da frente embaixo do corpo da besta,
+           mão de trás no gatilho, perto do peito/rosto ao mirar */
+        var xs2 = kind === 'handcrossbow' ? 0.72 : (kind === 'lightcrossbow' ? 0.92 : (kind === 'heavycrossbow' ? 1.08 : 1));
+        d = '<g transform="scale(' + xs2 + ')">'
+          + '<path d="M28 -38 Q48 0 28 38" fill="none" stroke="' + W + '" stroke-width="6" stroke-linecap="round"/>'
+          + '<line x1="28" y1="-38" x2="28" y2="38" stroke="#e8ddc4" stroke-width="2"/>'
+          + '<line x1="-62" y1="10" x2="38" y2="-2" stroke="' + WD + '" stroke-width="11" stroke-linecap="round"/>'
+          + '<g class="fig-bolt"><line x1="-44" y1="-1" x2="50" y2="-1" stroke="' + B + '" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<polygon points="62,-1 49,-6 52,-1 49,4" fill="' + B + '" stroke="' + BD + '"/></g>'
+          + '<rect x="-58" y="4" width="15" height="19" rx="4" transform="rotate(8 -50 13)" fill="' + W + '"/>'
+          + (kind === 'heavycrossbow'
+            ? '<path d="M36 -14 Q50 0 36 14" fill="none" stroke="' + BD + '" stroke-width="4"/>'
+              + '<circle cx="-34" cy="20" r="8" fill="none" stroke="' + G + '" stroke-width="4"/>'
+            : '')
+          + '</g>';
+      } else if(kindIn(kind, POLEARM_KINDS)){
+        if(kind === 'quarterstaff'){
+          d = '<line x1="-16" y1="44" x2="28" y2="-88" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<path d="M-6 14 L4 19 M14 -46 L24 -41" stroke="' + WD + '" stroke-width="5" stroke-linecap="round"/>'
+            + '<circle cx="28" cy="-88" r="5" fill="' + GD + '"/><circle cx="-16" cy="44" r="5" fill="' + GD + '"/>';
+        } else if(kind === 'staff'){
+          d = '<line x1="-13" y1="36" x2="27" y2="-76" stroke="' + W + '" stroke-width="6.5" stroke-linecap="round"/>'
+            + '<circle cx="31" cy="-86" r="15" fill="' + A + '" opacity=".3"/><circle cx="31" cy="-86" r="10" fill="' + A + '"/>'
+            + '<circle cx="27" cy="-90" r="3.2" fill="#fff" opacity=".85"/>';
+        } else if(kind === 'trident'){
+          d = '<line x1="-12" y1="38" x2="22" y2="-58" stroke="' + W + '" stroke-width="6.5" stroke-linecap="round"/>'
+            + '<path d="M8 -56 L2 -92 M22 -58 L26 -96 M36 -56 L50 -90" fill="none" stroke="' + B + '" stroke-width="5.5" stroke-linecap="round"/>'
+            + '<polygon points="2,-100 -3,-88 8,-87" fill="' + B + '" stroke="' + BD + '"/>'
+            + '<polygon points="26,-104 20,-92 32,-92" fill="' + B + '" stroke="' + BD + '"/>'
+            + '<polygon points="52,-98 44,-87 55,-85" fill="' + B + '" stroke="' + BD + '"/>'
+            + '<path d="M8 -56 Q22 -48 36 -56" fill="none" stroke="' + BD + '" stroke-width="5"/>';
+        } else if(kind === 'halberd'){
+          d = '<line x1="-14" y1="40" x2="26" y2="-78" stroke="' + W + '" stroke-width="6.5" stroke-linecap="round"/>'
+            + '<polygon points="26,-76 38,-106 34,-70" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M28 -88 Q58 -84 54 -52 Q42 -62 28 -60 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M25 -78 Q6 -80 2 -64 Q16 -62 24 -66 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>';
+        } else if(kind === 'glaive'){
+          d = '<line x1="-14" y1="40" x2="22" y2="-62" stroke="' + W + '" stroke-width="6.5" stroke-linecap="round"/>'
+            + '<path d="M22 -62 Q24 -96 54 -108 Q48 -76 32 -58 Q22 -52 22 -62 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M28 -66 Q31 -90 47 -100" fill="none" stroke="' + BL + '" stroke-width="3" opacity=".7"/>';
+        } else if(kind === 'lance'){
+          d = '<line x1="-18" y1="42" x2="30" y2="-72" stroke="' + W + '" stroke-width="8.5" stroke-linecap="round"/>'
+            + '<polygon points="28,-70 48,-104 40,-62" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M2 -18 L24 -30 L30 -16 L10 -4 Z" fill="' + G + '" stroke="' + GD + '" stroke-width="2" stroke-linejoin="round"/>';
+        } else if(kind === 'pike'){
+          d = '<line x1="-18" y1="50" x2="32" y2="-104" stroke="' + W + '" stroke-width="6" stroke-linecap="round"/>'
+            + '<polygon points="31,-100 42,-124 38,-96" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M-6 12 L4 17 M14 -50 L24 -45" stroke="' + WD + '" stroke-width="4.5" stroke-linecap="round"/>';
+        } else { /* lança e azagaia */
+          var js2 = kind === 'javelin' ? 0.86 : 1;
+          d = '<g transform="scale(' + js2 + ')">'
+            + '<line x1="-13" y1="36" x2="27" y2="-76" stroke="' + W + '" stroke-width="' + (kind === 'javelin' ? 5.5 : 6.5) + '" stroke-linecap="round"/>'
+            + '<polygon points="27,-74 42,-104 37,-68 21,-64" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<polygon points="27,-74 42,-104 31,-72" fill="' + BL + '" opacity=".65"/></g>';
+        }
+      } else if(kind === 'whip'){
+        d = '<path d="M3 -5 Q42 -38 52 -10 Q59 13 38 16 Q23 18 27 3" fill="none" stroke="' + WD + '" stroke-width="5.5" stroke-linecap="round"/>'
+          + '<line x1="-7" y1="13" x2="3" y2="-5" stroke="' + W + '" stroke-width="9" stroke-linecap="round"/>'
+          + '<circle cx="27" cy="3" r="4.5" fill="' + A + '"/>';
+      } else if(kind === 'dart'){
+        d = '<line x1="-16" y1="16" x2="30" y2="-30" stroke="' + W + '" stroke-width="5.5" stroke-linecap="round"/>'
+          + '<polygon points="28,-28 48,-48 40,-20" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<polygon points="-16,16 -32,10 -22,-2" fill="' + A + '"/>'
+          + '<polygon points="-16,16 -10,32 2,22" fill="' + A + '" opacity=".8"/>';
+      } else if(kind === 'sling'){
+        d = '<path d="M0 0 Q-16 -26 -6 -48 M0 0 Q16 -24 10 -46" fill="none" stroke="' + WD + '" stroke-width="4.5" stroke-linecap="round"/>'
+          + '<path d="M-14 -48 Q2 -38 16 -46 Q12 -30 1 -30 Q-10 -30 -14 -48 Z" fill="' + W + '" stroke="' + WD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+          + '<circle cx="1" cy="-44" r="8" fill="' + B + '" stroke="' + BD + '" stroke-width="2"/>';
+      } else if(kind === 'net'){
+        d = '<path d="M0 0 Q34 8 40 38 Q44 68 18 82 Q-8 92 -22 70 Q-34 44 -16 22 Q-8 8 0 0 Z" fill="rgba(232,221,196,.10)" stroke="#e8ddc4" stroke-width="3"/>'
+          + '<path d="M-18 30 L34 66 M-22 58 L28 24 M-24 46 H42 M6 8 V88 M-10 16 L26 80 M26 16 L-12 76" stroke="#e8ddc4" stroke-width="2" opacity=".85"/>'
+          + '<circle cx="40" cy="38" r="4.5" fill="' + BD + '"/><circle cx="18" cy="82" r="4.5" fill="' + BD + '"/><circle cx="-22" cy="70" r="4.5" fill="' + BD + '"/>';
+      } else if(kind === 'blowgun'){
+        d = '<line x1="-46" y1="0" x2="58" y2="0" stroke="' + W + '" stroke-width="9" stroke-linecap="round"/>'
+          + '<line x1="-46" y1="0" x2="58" y2="0" stroke="' + WD + '" stroke-width="3" stroke-linecap="round" opacity=".65"/>'
+          + '<circle cx="-47" cy="0" r="6.5" fill="' + GD + '"/>'
+          + '<path d="M-20 -6 V6 M16 -6 V6" stroke="' + GD + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<line x1="56" y1="0" x2="70" y2="0" stroke="' + B + '" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<polygon points="78,0 68,-4 70,0 68,4" fill="' + B + '" stroke="' + BD + '"/>';
+      } else if(kind === 'shield' || it.cat === 'Escudo'){
+        d = '<path d="M8 -46 L42 -36 V6 Q42 38 14 54 Q-14 38 -14 6 V-36 Z" fill="' + B + '" stroke="' + GD + '" stroke-width="4" stroke-linejoin="round"/>'
+          + '<path d="M14 -40 V48 M-6 -14 H34" stroke="' + A + '" stroke-width="7" stroke-linecap="round"/>'
+          + '<circle cx="14" cy="-2" r="7.5" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>';
+      } else if(kindIn(kind, BLADE_KINDS)){
+        if(kind === 'scimitar'){
+          d = '<path d="M4 -12 Q38 -20 54 -56 Q34 -36 16 -24 Q4 -16 4 -12 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<line x1="0" y1="-16" x2="16" y2="0" stroke="' + G + '" stroke-width="6.5" stroke-linecap="round"/>'
+            + '<line x1="3" y1="-3" x2="-10" y2="11" stroke="' + WD + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<circle cx="-13" cy="14" r="5.5" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>';
+        } else if(kind === 'rapier'){
+          d = '<polygon points="6,-13 58,-62 2,-8" fill="' + B + '" stroke="' + BD + '" stroke-width="1.6" stroke-linejoin="round"/>'
+            + '<circle cx="2" cy="-6" r="11" fill="' + G + '" stroke="' + GD + '" stroke-width="2.5"/>'
+            + '<circle cx="2" cy="-6" r="5" fill="' + GD + '"/>'
+            + '<line x1="-2" y1="0" x2="-12" y2="12" stroke="' + WD + '" stroke-width="7" stroke-linecap="round"/>'
+            + '<circle cx="-15" cy="15" r="5" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>';
+        } else if(kind === 'sickle'){
+          d = '<path d="M6 -10 Q2 -44 38 -56 Q16 -40 18 -16 Q16 -4 6 -10 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<path d="M10 -16 Q10 -38 29 -48" fill="none" stroke="' + BL + '" stroke-width="3" opacity=".7"/>'
+            + '<line x1="5" y1="-8" x2="-6" y2="16" stroke="' + W + '" stroke-width="9" stroke-linecap="round"/>'
+            + '<circle cx="-8" cy="19" r="5" fill="' + GD + '"/>';
+        } else {
+          var sc = kind === 'dagger' ? 0.66 : (kind === 'shortsword' ? 0.84 : (kind === 'greatsword' ? 1.18 : (it.twoHand ? 1.12 : 1)));
+          d = '<g transform="scale(' + sc + ')">'
+            + '<polygon points="5,-15 52,-54 15,-4" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<polygon points="5,-15 52,-54 10,-10" fill="' + BL + '" opacity=".65"/>'
+            + '<line x1="1" y1="-17" x2="17" y2="-1" stroke="' + G + '" stroke-width="6.5" stroke-linecap="round"/>'
+            + '<line x1="3" y1="-3" x2="-10" y2="11" stroke="' + WD + '" stroke-width="8" stroke-linecap="round"/>'
+            + '<circle cx="-13" cy="14" r="5.5" fill="' + G + '" stroke="' + GD + '" stroke-width="2"/>'
+            + '<circle cx="-13" cy="14" r="2.4" fill="' + A + '"/></g>';
+        }
+      } else if(kindIn(kind, AXE_KINDS)){
+        var as2 = kind === 'handaxe' ? 0.74 : (kind === 'greataxe' ? 1.16 : 1);
+        d = '<g transform="scale(' + as2 + ')">'
+          + '<line x1="-10" y1="17" x2="32" y2="-34" stroke="' + W + '" stroke-width="7.5" stroke-linecap="round"/>'
+          + '<path d="M29 -54 Q57 -46 53 -17 Q39 -24 28 -22 L25 -38 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+          + '<path d="M29 -54 Q57 -46 53 -17 Q45 -32 31 -36 Z" fill="' + BL + '" opacity=".6"/>'
+          + (kind === 'greataxe' ? '<polygon points="27,-46 8,-56 20,-32" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>' : '')
+          + '<circle cx="29" cy="-36" r="4.5" fill="' + G + '"/></g>';
+      } else if(kindIn(kind, IMPACT_KINDS)){
+        if(kind === 'mace' || kind === 'morningstar'){
+          d = '<line x1="-10" y1="16" x2="24" y2="-24" stroke="' + W + '" stroke-width="7.5" stroke-linecap="round"/>'
+            + '<circle cx="32" cy="-34" r="16" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5"/>'
+            + (kind === 'morningstar'
+              ? '<path d="M32 -58 L36 -46 L48 -52 L41 -41 L54 -38 L42 -32 L52 -22 L39 -25 L40 -12 L32 -23 L24 -13 L25 -26 L12 -23 L22 -32 L10 -39 L23 -41 L16 -52 L28 -46 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+              : '<path d="M32 -49 V-19 M18 -42 Q32 -34 46 -42 M18 -26 Q32 -34 46 -26" fill="none" stroke="' + BD + '" stroke-width="3.5"/>'
+                + '<circle cx="32" cy="-34" r="4.5" fill="' + A + '"/>')
+            + '<circle cx="-13" cy="19" r="5" fill="' + G + '"/>';
+        } else if(kind === 'flail'){
+          d = '<line x1="-12" y1="18" x2="14" y2="-16" stroke="' + W + '" stroke-width="8.5" stroke-linecap="round"/>'
+            + '<path d="M14 -16 Q28 -36 42 -32" fill="none" stroke="' + BD + '" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/>'
+            + '<circle cx="44" cy="-42" r="14" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5"/>'
+            + '<path d="M44 -62 L48 -51 L59 -56 L52 -46 L64 -42 L53 -37 L61 -27 L50 -31 L49 -19 L44 -30 L36 -20 L36 -32 L24 -29 L33 -37 L22 -44 L34 -46 L28 -57 L39 -51 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<circle cx="-15" cy="21" r="5" fill="' + G + '"/>';
+        } else if(kind === 'pick'){
+          /* picareta de guerra na mão: cabo e bico curvo */
+          d = '<line x1="-12" y1="18" x2="24" y2="-30" stroke="' + W + '" stroke-width="8.5" stroke-linecap="round"/>'
+            + '<path d="M10 -44 Q42 -60 56 -30 Q38 -42 24 -36 Q12 -32 8 -36 Q6 -41 10 -44 Z" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+            + '<path d="M16 -43 Q38 -52 50 -35" fill="none" stroke="' + BL + '" stroke-width="3.5" opacity=".75"/>'
+            + '<rect x="-4" y="-50" width="17" height="15" rx="3" transform="rotate(24 4 -42)" fill="' + B + '" stroke="' + BD + '" stroke-width="2"/>'
+            + '<circle cx="20" cy="-30" r="4.5" fill="' + G + '"/><circle cx="-15" cy="21" r="5" fill="' + GD + '"/>';
+        } else if(kind === 'club' || kind === 'greatclub'){
+          var cs2 = kind === 'greatclub' ? 1.16 : 0.9;
+          d = '<g transform="scale(' + cs2 + ')">'
+            + '<path d="M-12 18 L18 -34 Q22 -44 32 -40 Q41 -36 36 -24 L8 20 Q-4 26 -12 18 Z" fill="' + W + '" stroke="' + WD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+            + '<path d="M2 8 L24 -30" stroke="' + WD + '" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>'
+            + '<circle cx="26" cy="-24" r="3.5" fill="' + WD + '"/><circle cx="18" cy="-6" r="3" fill="' + WD + '"/>'
+            + (kind === 'greatclub' ? '<circle cx="30" cy="-34" r="3.5" fill="' + B + '"/><circle cx="22" cy="-14" r="3.5" fill="' + B + '"/><circle cx="12" cy="6" r="3.5" fill="' + B + '"/>' : '')
+            + '</g>';
+        } else { /* martelos e malho */
+          var hs2 = kind === 'lighthammer' ? 0.74 : (kind === 'maul' ? 1.16 : 1);
+          d = '<g transform="scale(' + hs2 + ')">'
+            + '<line x1="-10" y1="17" x2="26" y2="-28" stroke="' + W + '" stroke-width="7.5" stroke-linecap="round"/>'
+            + '<rect x="14" y="-52" width="' + (kind === 'maul' ? 38 : 32) + '" height="' + (kind === 'maul' ? 28 : 24) + '" rx="5" transform="rotate(38 32 -39)" fill="' + B + '" stroke="' + BD + '" stroke-width="2.5"/>'
+            + '<path d="M22 -46 L42 -26" stroke="' + BL + '" stroke-width="4" opacity=".65"/>'
+            + (kind === 'warhammer' ? '<polygon points="18,-48 2,-58 12,-36" fill="' + B + '" stroke="' + BD + '" stroke-width="2" stroke-linejoin="round"/>' : '')
+            + '<circle cx="32" cy="-38" r="4.5" fill="' + A + '"/><circle cx="-13" cy="20" r="5" fill="' + G + '"/></g>';
+        }
+      } else {
+        d = figMini(it, -23, -46, 46);
+      }
+      return '<g transform="scale(' + side + ' 1)">' + figItemWrap(it, d) + '</g>';
+    }
+    /* Monta a figura inteira: manequim articulado + itens vestidos
+       nos ossos certos (armadura no tronco, colar no pescoço,
+       capacete na cabeça, botas nas panturrilhas/pés, arma/escudo
+       nos punhos). Coordenadas: quadril em (100,198); membros
+       desenhados p/ baixo a partir da articulação. */
+    function bodyFigure(c){
+      function inSlot(slot){ return c.items.filter(function(x){ return x.slot === slot; })[0] || null; }
+      var head = inSlot('cabeca'), neck = inSlot('pescoco'), torso = inSlot('torso'),
+          main = inSlot('maoP'), sec = inSlot('maoS'), feet = inSlot('pes');
+      var skin = 'fill="rgba(194,171,132,.09)" stroke="#c2ab84" stroke-width="2.3" stroke-linejoin="round"';
+      var guide = 'fill="none" stroke="rgba(194,171,132,.65)" stroke-width="1.4" stroke-dasharray="4 4"';
+      var line = 'fill="none" stroke="rgba(194,171,132,.75)" stroke-width="1.6" stroke-linecap="round"';
+
+      /* --- overlays do tronco (capa atrás / armadura / outro) --- */
+      var torsoArt = '';
+      if(torso){
+        var tp = itemPalette(torso.name, torso.cat), tk = itemKind(torso.name, torso.cat);
+        if(tk === 'cloak'){
+          torsoArt = figItemWrap(torso,
+            '<path d="M-28 -118 Q0 -134 28 -118 L44 16 Q22 0 0 16 Q-22 0 -44 16 Z" fill="' + tp.accent + '" opacity=".85" stroke="rgba(0,0,0,.4)" stroke-width="2" stroke-linejoin="round"/>'
+            + '<circle cx="0" cy="-118" r="7" fill="' + tp.gold + '" stroke="' + tp.goldD + '" stroke-width="2"/>');
+        } else if(tk === 'armor' || torso.cat === 'Armadura'){
+          torsoArt = figItemWrap(torso,
+            '<circle cx="-37" cy="-108" r="17" fill="' + tp.bladeD + '" stroke="' + tp.blade + '" stroke-width="2.5"/>'
+            + '<circle cx="37" cy="-108" r="17" fill="' + tp.bladeD + '" stroke="' + tp.blade + '" stroke-width="2.5"/>'
+            + '<path d="M-28 -114 Q0 -128 28 -114 L33 -50 Q31 -22 0 -17 Q-31 -22 -33 -50 Z" fill="' + tp.blade + '" stroke="' + tp.bladeD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+            + '<path d="M0 -116 V-30 M-26 -86 Q0 -78 26 -86 M-27 -60 Q0 -52 27 -60" fill="none" stroke="' + tp.bladeD + '" stroke-width="3"/>'
+            + '<rect x="-31" y="-40" width="62" height="11" rx="4" fill="' + tp.woodD + '"/>'
+            + '<rect x="-7" y="-41" width="14" height="13" rx="3" fill="' + tp.gold + '" stroke="' + tp.goldD + '" stroke-width="2"/>'
+            + '<circle cx="0" cy="-96" r="6" fill="' + tp.accent + '" stroke="' + tp.goldD + '" stroke-width="2"/>');
+        } else {
+          torsoArt = figItemWrap(torso, figMini(torso, -23, -102, 46));
+        }
+      }
+      /* --- colar: um único, corrente com pingente no peito --- */
+      var neckArt = '';
+      if(neck){
+        var np = itemPalette(neck.name, neck.cat), nk = itemKind(neck.name, neck.cat);
+        neckArt = figItemWrap(neck, (nk === 'necklace' || nk === 'ring' || nk === 'gem' || nk === 'coins' || neck.cat === 'Tesouro')
+          ? '<path d="M-19 -138 Q0 -100 19 -138" fill="none" stroke="' + np.gold + '" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round"/>'
+            + '<polygon points="0,-112 11,-99 0,-83 -11,-99" fill="' + np.accent + '" stroke="' + np.gold + '" stroke-width="2.5" stroke-linejoin="round"/>'
+            + '<polygon points="0,-112 11,-99 0,-99" fill="#fff" opacity=".4"/>'
+          : figMini(neck, -18, -136, 36));
+      }
+      /* --- capacete/elmo/coroa sobre a cabeça (coords da cabeça) --- */
+      var headArt = '';
+      if(head){
+        var hp = itemPalette(head.name, head.cat), hk = itemKind(head.name, head.cat);
+        headArt = figItemWrap(head, (hk === 'helmet' || head.cat === 'Armadura')
+          ? '<path d="M0 -52 Q20 -58 28 -46 Q13 -45 5 -40 Z" fill="' + hp.accent + '"/>'
+            + '<path d="M-28 -20 Q-27 -51 0 -52 Q27 -51 28 -20 L28 -12 L-28 -12 Z" fill="' + hp.blade + '" stroke="' + hp.bladeD + '" stroke-width="2.5" stroke-linejoin="round"/>'
+            + '<path d="M0 -50 V-16" stroke="' + hp.bladeD + '" stroke-width="3"/>'
+            + '<rect x="-33" y="-15" width="66" height="7" rx="3.5" fill="' + hp.bladeD + '"/>'
+            + '<rect x="-15" y="-25" width="30" height="4.5" rx="2" fill="#1d1a16"/>'
+            + '<rect x="-27" y="-8" width="10" height="17" rx="3" fill="' + hp.blade + '" stroke="' + hp.bladeD + '" stroke-width="2"/>'
+            + '<rect x="17" y="-8" width="10" height="17" rx="3" fill="' + hp.blade + '" stroke="' + hp.bladeD + '" stroke-width="2"/>'
+          : figMini(head, -22, -62, 44));
+      }
+      /* --- botas nas panturrilhas e pés (coords da canela) --- */
+      function bootArt(side){
+        if(!feet) return '';
+        var fp = itemPalette(feet.name, feet.cat), fk = itemKind(feet.name, feet.cat);
+        var bf = fk === 'armor' ? fp.blade : fp.wood;
+        var be = fk === 'armor' ? fp.bladeD : fp.woodD;
+        return '<g transform="scale(' + side + ' 1)">' + figItemWrap(feet,
+          '<path d="M-11 28 h22 v34 l15 9 v11 h-37 Z" fill="' + bf + '" stroke="' + be + '" stroke-width="2.5" stroke-linejoin="round"/>'
+          + '<rect x="-13" y="24" width="26" height="9" rx="4" fill="' + fp.goldD + '"/>'
+          + '<rect x="-11" y="75" width="37" height="7" rx="3" fill="' + be + '"/>') + '</g>';
+      }
+      function leg(side, hipX, clsHip, clsKnee){
+        return '<g transform="translate(' + hipX + ' 198)"><g class="' + clsHip + '">'
+          + '<path d="M-13 0 Q-16 32 -8 62 L8 62 Q15 32 12 0 Q0 -9 -13 0 Z" ' + skin + '/>'
+          + '<path d="M0 6 V54" ' + guide + '/>'
+          + '<g transform="translate(0 62)"><g class="' + clsKnee + '">'
+          + '<circle cx="0" cy="0" r="8.5" ' + skin + '/>'
+          + '<path d="M-8 2 Q-14 20 -7 40 L-5 62 L6 62 Q10 32 8 2 Q0 -4 -8 2 Z" ' + skin + '/>'
+          + '<path d="M-6 14 Q0 22 6 14" ' + line + '/>'
+          + '<g transform="scale(' + side + ' 1)"><path d="M-6 62 L15 62 Q23 68 15 72 L-9 72 Q-14 66 -6 62 Z" ' + skin + '/></g>'
+          + bootArt(side)
+          + '</g></g></g></g>';
+      }
+      function arm(side, shX, clsSh, clsEl, clsW, it){
+        return '<g transform="translate(' + shX + ' -108)"><g class="' + clsSh + '">'
+          + '<path d="M-9 0 Q-12 26 -7 52 L7 52 Q12 26 9 0 Q0 -7 -9 0 Z" ' + skin + '/>'
+          + '<path d="M-7 16 Q0 22 7 16" ' + line + '/>'
+          + '<g transform="translate(0 52)"><g class="' + clsEl + '">'
+          + '<circle cx="0" cy="0" r="7.5" ' + skin + '/>'
+          + '<path d="M-7 0 Q-10 24 -5 48 L5 48 Q10 24 7 0 Q0 -5 -7 0 Z" ' + skin + '/>'
+          + '<path d="M-5 40 H5" ' + line + '/>'
+          + (it && (itemKind(it.name, it.cat) === 'shield' || it.cat === 'Escudo')
+              ? '<circle cx="0" cy="54" r="9.5" ' + skin + '/>'
+                + '<g transform="translate(0 54)"><g class="' + clsW + '">' + figHandArt(it, side) + '</g></g>'
+              : (it ? '<g transform="translate(0 54)"><g class="' + clsW + '">' + figHandArt(it, side) + '</g></g>' : '')
+                + '<circle cx="0" cy="54" r="9.5" ' + skin + '/>'
+                + '<path d="M-6 50 Q0 55 6 50 M-6 56 Q0 61 6 56" ' + line + '/>')
+          + '</g></g></g></g>';
+      }
+      var mainKind = main ? itemKind(main.name, main.cat) : '';
+      var twoHandGrip = main && main.twoHand
+        && (kindIn(mainKind, BLADE_KINDS) || kindIn(mainKind, AXE_KINDS) || kindIn(mainKind, IMPACT_KINDS));
+      var html = '<div class="body-fig"><svg viewBox="-30 0 260 360" aria-hidden="true">'
+        + '<ellipse cx="100" cy="340" rx="86" ry="10" fill="#000" opacity=".35"/>'
+        + '<g class="fig-root" data-grip="' + (twoHandGrip ? '1' : '') + '">'
+        + leg(-1, 86, 'fig-hipL', 'fig-kneeL')
+        + leg(1, 114, 'fig-hipR', 'fig-kneeR')
+        /* tronco articulado no quadril */
+        + '<g transform="translate(100 198)"><g class="fig-torso">'
+        + (torso && itemKind(torso.name, torso.cat) === 'cloak' ? torsoArt : '')
+        + '<path d="M-30 -4 Q0 10 30 -4 L25 -36 Q0 -26 -25 -36 Z" ' + skin + '/>'
+        + '<path d="M-25 -36 Q0 -28 25 -36" ' + line + '/>'
+        + '<g class="fig-chest">'
+        + '<path d="M-24 -72 Q0 -62 24 -72 L25 -36 Q0 -26 -25 -36 Z" ' + skin + '/>'
+        + '<path d="M-34 -76 Q-37 -110 -18 -121 Q0 -129 18 -121 Q37 -110 34 -76 Q18 -64 0 -66 Q-18 -64 -34 -76 Z" ' + skin + '/>'
+        + '<path d="M-30 -92 Q-15 -81 -2 -89 M30 -92 Q15 -81 2 -89" ' + line + '/>'
+        + '<path d="M-28 -116 Q0 -107 28 -116" ' + line + '/>'
+        + '<path d="M0 -120 V-38" ' + guide + '/>'
+        + '<circle cx="0" cy="-52" r="2.4" fill="rgba(194,171,132,.8)"/>'
+        + '<path d="M-20 -44 Q0 -38 20 -44" ' + line + '/>'
+        + (torso && itemKind(torso.name, torso.cat) !== 'cloak' ? torsoArt : '')
+        + neckArt
+        + '<circle cx="-32" cy="-108" r="9.5" ' + skin + '/><circle cx="32" cy="-108" r="9.5" ' + skin + '/>'
+        + arm(-1, -32, 'fig-shL', 'fig-elL', 'fig-wL', main)
+        + arm(1, 32, 'fig-shR', 'fig-elR', 'fig-wR', sec)
+        + '</g>'
+        /* pescoço + cabeça oval com linhas-guia em cruz, sem rosto */
+        + '<path d="M-9 -122 L-7 -140 H7 L9 -122 Q0 -117 -9 -122 Z" ' + skin + '/>'
+        + '<g transform="translate(0 -138)"><g class="fig-head">'
+        + '<ellipse cx="0" cy="-24" rx="21" ry="27" ' + skin + '/>'
+        + '<path d="M0 -57 V9 M-27 -24 H27" ' + guide + '/>'
+        + '<path d="M-14 0 Q0 8 14 0" ' + line + '/>'
+        + headArt
+        + '</g></g>'
+        + '</g></g>'
+        + (twoHandGrip ? '<line class="fig-grip" x1="60" y1="175" x2="105" y2="158" stroke="#65401f" stroke-width="7" stroke-linecap="round"/>' : '')
+        + '</g></svg></div>';
+      figJustEquipped = null; /* animação de entrada só no render do equipar */
+      return html;
+    }
+    /* Pose-alvo conforme o equipamento + vida (respiração, balanço,
+       mira ocasional do arco/besta, estalo do chicote). Ângulos em
+       graus; membro p/ baixo = 0, p/ fora do corpo sobe. Cada arma
+       da tabela tem a sua pose: haste em pose com uma mão, foice e
+       adaga em guarda curta, rapieira apontada, funda levantada,
+       rede pendurada na mão, zarabatana na boca, dardo pronto p/
+       arremessar, arco com a mão de trás na corda/flecha e besta
+       com a mão de trás no gatilho. */
+    function figTargetPose(c, t, lively){
+      var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0] || null;
+      var sec = c.items.filter(function(x){ return x.slot === 'maoS'; })[0] || null;
+      var mk = main ? itemKind(main.name, main.cat) : '';
+      var sk = sec ? itemKind(sec.name, sec.cat) : '';
+      /* posição de luta: pernas afastadas e flexionadas, punhos em guarda */
+      var P = { rootX:0, rootY:0, torso:-5, head:2, chest:1,
+                shL:16, elL:132, shR:-16, elR:-132, wL:0, wR:0, draw:0,
+                hipL:24, kneeL:-34, hipR:-20, kneeR:26 };
+      var drawBase = 0, drawAim = 0;
+      if(main){
+        if(kindIn(mk, BOW_KINDS)){
+          /* arco já meio puxado em guarda: braço da frente esticado,
+             mão de trás na corda/flecha, perto do peito */
+          P.shL = 66; P.elL = 18; P.wL = -79; P.rootX = 34;
+          drawBase = mk === 'shortbow' ? 60 : (mk === 'longbow' ? 68 : 60);
+          drawAim = mk === 'shortbow' ? 70 : (mk === 'longbow' ? 88 : 80);
+          P.draw = drawBase;
+        }
+        else if(kindIn(mk, XBOW_KINDS) && main.twoHand){
+          P.shL = 20; P.elL = 84; P.wL = -99; P.rootX = 24; P.draw = 0; drawAim = 4;
+        }
+        else if(mk === 'handcrossbow'){ P.shL = 52; P.elL = 42; P.wL = -89; }
+        else if(mk === 'blowgun'){
+          /* mão da frente segurando o tubo perto da boca; a de trás
+             apoia a outra ponta (acompanhamento no figTrackDrawHand) */
+          var ikB = figIK(P, -1, [30, 64]);
+          P.shL = ikB[0]; P.elL = ikB[1]; P.wL = -(P.torso + P.shL + P.elL); P.head = 5;
+        }
+        else if(mk === 'sling'){ P.shL = 104; P.elL = 26; P.wL = -40; }
+        else if(mk === 'net'){ P.shL = 30; P.elL = 18; P.wL = -20; }
+        else if(mk === 'dart'){ P.shL = 92; P.elL = 58; P.wL = -96; }
+        else if(mk === 'whip'){ P.shL = 24; P.elL = 120; P.wL = -104; }
+        else if(kindIn(mk, POLEARM_KINDS)){
+          P.torso = -3;
+          if(mk === 'pike' || mk === 'lance'){ P.shL = 22; P.elL = 16; P.wL = -26; }
+          else if(mk === 'halberd' || mk === 'glaive'){ P.shL = 24; P.elL = 20; P.wL = -30; }
+          else if(mk === 'quarterstaff'){ P.shL = 24; P.elL = 28; P.wL = -40; }
+          else if(mk === 'staff'){ P.shL = 24; P.elL = 34; P.wL = -53; }
+          else { P.shL = 24; P.elL = 22; P.wL = -32; }
+        }
+        else if(mk === 'dagger' || mk === 'sickle' || mk === 'shortsword'){ P.shL = 20; P.elL = 128; P.wL = -144; }
+        else if(mk === 'rapier'){ P.shL = 26; P.elL = 112; P.wL = -132; }
+        else if(kindIn(mk, BLADE_KINDS)){ P.shL = 24; P.elL = 118; P.wL = -128; }
+        else if(mk === 'handaxe'){ P.shL = 26; P.elL = 112; P.wL = -132; }
+        else if(kindIn(mk, AXE_KINDS)){ P.shL = 30; P.elL = 104; P.wL = -125; }
+        else if(mk === 'flail'){ P.shL = 30; P.elL = 100; P.wL = -118; }
+        else if(kindIn(mk, IMPACT_KINDS)){ P.shL = 28; P.elL = 108; P.wL = -127; }
+        else if(mk === 'shield'){ P.shL = 24; P.elL = 126; P.wL = -150; }
+        else { P.shL = 20; P.elL = 124; P.wL = -144; }
+        /* duas mãos no cabo (haste/alabarda fica numa mão só, em pose;
+           arco e besta têm a pose de tiro própria, acima) */
+        if(main.twoHand && (kindIn(mk, BLADE_KINDS) || kindIn(mk, AXE_KINDS) || kindIn(mk, IMPACT_KINDS))){
+          P.shL = 30; P.elL = -55; P.shR = -14; P.elR = 94; P.torso = -7; P.wL = 39;
+        }
+      }
+      if(sec){
+        if(sk === 'shield' || sec.cat === 'Escudo'){ P.shR = -24; P.elR = -126; P.wR = 155; }
+        else if(sk === 'dagger' || sk === 'sickle' || sk === 'shortsword'){ P.shR = -20; P.elR = -128; P.wR = 144; }
+        else if(kindIn(sk, BLADE_KINDS)){ P.shR = -24; P.elR = -118; P.wR = 128; }
+        else if(kindIn(sk, AXE_KINDS) || kindIn(sk, IMPACT_KINDS)){ P.shR = -30; P.elR = -104; P.wR = 125; }
+        else if(kindIn(sk, POLEARM_KINDS)){ P.shR = -24; P.elR = -20; P.wR = 30; }
+        else if(sk === 'handcrossbow'){ P.shR = -52; P.elR = -42; P.wR = 89; }
+        else if(sk === 'dart'){ P.shR = -92; P.elR = -58; P.wR = 96; }
+        else if(sk === 'sling'){ P.shR = -104; P.elR = -26; P.wR = 40; }
+        else if(sk === 'net'){ P.shR = -30; P.elR = -18; P.wR = 20; }
+        else if(sk === 'whip'){ P.shR = -24; P.elR = -120; P.wR = 104; }
+        else { P.shR = -20; P.elR = -124; P.wR = 144; }
+      }
+      if(lively){
+        /* respiração + balanço idle: o corpo inteiro mexe junto */
+        var br = Math.sin(t * 1.75);
+        P.torso += br * 1.1; P.chest = 1 + br * 0.02; P.head -= br * 0.8;
+        P.shL += br * 1.7; P.shR -= br * 1.7;
+        P.rootY = Math.sin(t * 1.75 - 0.6) * 2.1 + Math.sin(t * 3.5) * 0.7;
+        P.kneeL += br * 1.6; P.kneeR -= br * 1.2;
+        P.wL += Math.sin(t * 1.7 + 1) * 2.6;
+        P.wR += Math.sin(t * 1.7 + 2.2) * 2.6;
+        if(kindIn(mk, POLEARM_KINDS)) P.wL += Math.sin(t * 0.9) * 2.2;
+        if(mk === 'sling') P.wL += Math.sin(t * 2.3) * 11; /* funda girando devagar */
+        if(mk === 'net') P.wL += Math.sin(t * 1.4) * 4;
+        /* arco/besta: de vez em quando levanta, puxa a corda até
+           perto do rosto, mira, volta */
+        if(kindIn(mk, BOW_KINDS) || kindIn(mk, XBOW_KINDS)){
+          var ph = t % 11, b = 0;
+          function ease(x){ return x * x * (3 - 2 * x); }
+          if(ph > 5.2 && ph <= 6.4) b = ease((ph - 5.2) / 1.2);
+          else if(ph > 6.4 && ph <= 8.6) b = 1;
+          else if(ph > 8.6 && ph <= 9.8) b = 1 - ease((ph - 8.6) / 1.2);
+          if(b > 0){
+            var aim = kindIn(mk, BOW_KINDS)
+              ? { shL:96, elL:10, wL:-98, torso:-8, head:7, rootX:52 }
+              : (main.twoHand
+                  ? { shL:64, elL:72, wL:-128, torso:-8, head:6, rootX:42 }
+                  : { shL:72, elL:30, wL:-94, torso:-8, head:6, rootX:20 });
+            for(var k in aim) P[k] += (aim[k] - P[k]) * b;
+            P.draw = drawBase + (drawAim - drawBase) * b;
+            if(ph > 6.4 && ph <= 8.6) P.wL += Math.sin(t * 21) * 0.7; /* tremor da mira */
+          }
+        }
+        /* chicote: estalo ocasional */
+        if(mk === 'whip'){
+          var wp = t % 7;
+          if(wp > 4.4 && wp < 5.4){
+            var f = Math.sin((wp - 4.4) / 1.0 * Math.PI);
+            P.wL -= f * 42; P.elL += f * 26; P.shL += f * 10;
+          }
+        }
+      }
+      /* mão de trás grudada na corda/flecha, no gatilho ou no tubo */
+      figTrackDrawHand(P, c);
+      return P;
+    }
+    function figRot(x, y, a){ var r = a * Math.PI / 180;
+      return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; }
+    function figDir(a){ var r = a * Math.PI / 180; return [-Math.sin(r), Math.cos(r)]; }
+    function figShoulderPos(P, side){
+      var sh = figRot(side * 32, -108, P.torso);
+      return [100 + sh[0], 198 + sh[1]];
+    }
+    function figHandPos(P, side){
+      /* cinemática direta: onde a mão está, dados os ângulos */
+      var s = figShoulderPos(P, side);
+      var shA = side < 0 ? P.shL : P.shR, elA = side < 0 ? P.elL : P.elR;
+      var d1 = figDir(P.torso + shA), d2 = figDir(P.torso + shA + elA);
+      return [s[0] + d1[0] * 52 + d2[0] * 54, s[1] + d1[1] * 52 + d2[1] * 54];
+    }
+    /* Cinemática inversa de dois ossos (braço 52 + antebraço 54):
+       ângulos do ombro/cotovelo p/ a mão chegar no ponto alvo,
+       com o cotovelo para baixo/fora, como quem puxa a corda. */
+    function figIK(P, side, target){
+      var s = figShoulderPos(P, side);
+      var dx = target[0] - s[0], dy = target[1] - s[1];
+      var dist = Math.max(12, Math.min(105.5, Math.sqrt(dx * dx + dy * dy)));
+      var aT = Math.atan2(-dx, dy) * 180 / Math.PI;
+      var cosA = (52 * 52 + dist * dist - 54 * 54) / (2 * 52 * dist);
+      var A = Math.acos(Math.max(-1, Math.min(1, cosA))) * 180 / Math.PI;
+      var best = null;
+      [1, -1].forEach(function(sgn){
+        var upper = aT + sgn * A, d = figDir(upper);
+        var elbow = [s[0] + d[0] * 52, s[1] + d[1] * 52];
+        var fore = Math.atan2(-(target[0] - elbow[0]), target[1] - elbow[1]) * 180 / Math.PI;
+        var sh = upper - P.torso;
+        var el = ((fore - upper + 540) % 360) - 180;
+        if(!best || elbow[1] > best.elbow[1]) best = { elbow:elbow, sh:sh, el:el };
+      });
+      return [best.sh, best.el];
+    }
+    /* Ponto da arma da mão principal em coordenadas da figura:
+       (lx, ly) nas coordenadas locais do desenho da arma. */
+    function figLocalPoint(P, lx, ly){
+      var h = figHandPos(P, -1);
+      var total = P.torso + P.shL + P.elL + P.wL;
+      var p = figRot(-lx, ly, total); /* mão principal espelha o desenho */
+      return [h[0] + p[0], h[1] + p[1]];
+    }
+    /* A mão de trás acompanha a arma: no arco, segura a corda e o
+       encaixe da flecha (perto do peito em guarda, perto do rosto
+       mirando); na besta de duas mãos, fica no gatilho; na
+       zarabatana, apoia a ponta de trás do tubo. Recalculado a
+       cada quadro, então nunca fica flutuando no meio do corpo. */
+    function figTrackDrawHand(P, c){
+      var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0] || null;
+      var sec = c.items.filter(function(x){ return x.slot === 'maoS'; })[0] || null;
+      if(!main || sec) return;
+      var mk = itemKind(main.name, main.cat), target = null;
+      if(kindIn(mk, BOW_KINDS)) target = figLocalPoint(P, -14 - P.draw, 0);
+      else if(kindIn(mk, XBOW_KINDS) && main.twoHand){
+        var xs3 = mk === 'lightcrossbow' ? 0.92 : (mk === 'heavycrossbow' ? 1.08 : 1);
+        target = figLocalPoint(P, -50 * xs3, 13 * xs3);
+      }
+      else if(mk === 'blowgun') target = figLocalPoint(P, -38, 0);
+      if(!target) return;
+      var ik = figIK(P, 1, target);
+      P.shR = ik[0]; P.elR = ik[1]; P.wR = 0;
+    }
+    function ensureFigAnim(){
+      if(figAnimOn) return;
+      figAnimOn = true; figLastT = 0;
+      requestAnimationFrame(figTick);
+    }
+    function figTick(now){
+      var root = document.querySelector('.fig-root');
+      var tab = document.getElementById('tab-inv');
+      if(!root || !tab || !tab.classList.contains('active') || document.hidden){
+        figAnimOn = false; figLastT = 0;
+        if(root && tab && tab.classList.contains('active') && document.hidden){
+          figAnimOn = true; requestAnimationFrame(figTick);
+        }
+        return;
+      }
+      var c = char();
+      if(!c){ figAnimOn = false; return; }
+      var t = now / 1000;
+      var dt = figLastT ? Math.min(0.05, t - figLastT) : 0.016;
+      figLastT = t;
+      var lively = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var target = figTargetPose(c, t, lively);
+      if(!figPose) figPose = Object.assign({}, target);
+      var k = lively ? 1 - Math.exp(-dt * 7) : 1;
+      for(var key in target) figPose[key] += (target[key] - figPose[key]) * k;
+      figTrackDrawHand(figPose, c); /* mão de trás sempre na corda/gatilho */
+      var P = figPose;
+      if(figCacheRoot !== root){
+        figCacheRoot = root; figEls = {};
+        ['fig-torso','fig-chest','fig-head','fig-shL','fig-elL','fig-wL','fig-shR','fig-elR','fig-wR',
+         'fig-hipL','fig-kneeL','fig-hipR','fig-kneeR','fig-grip','fig-bow-arrow','fig-bolt','fig-bow-limb'].forEach(function(cls){
+          figEls[cls] = root.querySelector('.' + cls);
+        });
+        figEls.strings = root.querySelectorAll('.fig-bow-string');
+      }
+      function set(cls, tr){ if(figEls[cls]) figEls[cls].setAttribute('transform', tr); }
+      root.setAttribute('transform', 'translate(' + P.rootX.toFixed(2) + ' ' + P.rootY.toFixed(2) + ')');
+      set('fig-torso', 'rotate(' + P.torso.toFixed(2) + ')');
+      set('fig-chest', 'translate(0 -95) scale(1 ' + P.chest.toFixed(3) + ') translate(0 95)');
+      set('fig-head', 'rotate(' + P.head.toFixed(2) + ')');
+      set('fig-shL', 'rotate(' + P.shL.toFixed(2) + ')');
+      set('fig-elL', 'rotate(' + P.elL.toFixed(2) + ')');
+      set('fig-wL', 'rotate(' + P.wL.toFixed(2) + ')');
+      set('fig-shR', 'rotate(' + P.shR.toFixed(2) + ')');
+      set('fig-elR', 'rotate(' + P.elR.toFixed(2) + ')');
+      set('fig-wR', 'rotate(' + P.wR.toFixed(2) + ')');
+      set('fig-hipL', 'rotate(' + P.hipL.toFixed(2) + ')');
+      set('fig-kneeL', 'rotate(' + P.kneeL.toFixed(2) + ')');
+      set('fig-hipR', 'rotate(' + P.hipR.toFixed(2) + ')');
+      set('fig-kneeR', 'rotate(' + P.kneeR.toFixed(2) + ')');
+      /* corda puxada: o centro vai com a mão de trás e as pontas do
+         arco entortam junto, como um arco de verdade */
+      if(figEls.strings && figEls.strings.length){
+        var bowH = figEls['fig-bow-limb'] ? (+figEls['fig-bow-limb'].getAttribute('data-bow-h') || 55) : 55;
+        var tipX = -14 - P.draw * 0.32, tipY = bowH - P.draw * 0.10;
+        for(var i = 0; i < figEls.strings.length; i++){
+          var sgn = i === 0 ? -1 : 1;
+          figEls.strings[i].setAttribute('x1', tipX.toFixed(1));
+          figEls.strings[i].setAttribute('y1', (sgn * tipY).toFixed(1));
+          figEls.strings[i].setAttribute('x2', (-14 - P.draw).toFixed(1));
+          figEls.strings[i].setAttribute('y2', '0');
+        }
+        if(figEls['fig-bow-limb'])
+          figEls['fig-bow-limb'].setAttribute('d',
+            'M' + tipX.toFixed(1) + ' ' + (-tipY).toFixed(1)
+            + ' Q' + (18 - P.draw * 0.04).toFixed(1) + ' 0 '
+            + tipX.toFixed(1) + ' ' + tipY.toFixed(1));
+      }
+      set('fig-bow-arrow', 'translate(' + (-P.draw).toFixed(1) + ' 0)');
+      set('fig-bolt', 'translate(' + (-P.draw).toFixed(1) + ' 0)');
+      if(figEls['fig-grip']){
+        var hL = figHandPos(P, -1), hR = figHandPos(P, 1), g = figEls['fig-grip'];
+        g.setAttribute('x1', hL[0].toFixed(1)); g.setAttribute('y1', hL[1].toFixed(1));
+        g.setAttribute('x2', hR[0].toFixed(1)); g.setAttribute('y2', hR[1].toFixed(1));
+      }
+      requestAnimationFrame(figTick);
+    }
+    function renderInv(){
+      var root = document.getElementById('invRoot');
+      var c = char();
+      if(!c){
+        root.innerHTML = '<h1 class="inv-title">Inventário</h1><div class="empty"><div class="big">Sem personagem</div>Crie um personagem na aba Ficha para usar o inventário.<br><br><button class="btn goldbtn" data-act="goTab" data-a1="ficha">Ir para a Ficha</button></div>';
+        return;
+      }
+      /* conserta equipado antigo fora do lugar (arma no pé, na cabeça,
+         no torso ou no pescoço, escudo na mão principal, dois itens
+         no mesmo slot, mão secundária ocupada com arma de duas mãos):
+         volta p/ a grade, sem apagar o item */
+      var slotFixed = false, seenSlots = {};
+      c.items.forEach(function(it){
+        if(!it.slot) return;
+        if(it.twoHand && it.slot === 'maoS'){ it.slot = 'maoP'; slotFixed = true; }
+        if(!slotAllowed(it, it.slot) || seenSlots[it.slot]){ it.slot = null; slotFixed = true; return; }
+        seenSlots[it.slot] = true;
+      });
+      var mainEq = c.items.filter(function(x){ return x.slot === 'maoP'; })[0];
+      if(mainEq && mainEq.twoHand)
+        c.items.forEach(function(it){ if(it.slot === 'maoS'){ it.slot = null; slotFixed = true; } });
+      /* sem save() aqui dentro da renderização: o conserto fica na
+         memória e o próximo salvamento grava; se fechar antes, o
+         próximo abrir conserta de novo do mesmo jeito */
+      var lim = carryLimit(c), tot = totalWeight(c), iw = itemsWeight(c), cw = coinWeight(c);
+      var nCoins = totalCoins(c);
+      var pct = lim > 0 ? Math.min(100, tot / lim * 100) : 100;
+      var barCls = tot > lim ? 'over' : (tot >= lim * 0.85 ? 'warn' : '');
+      var over = tot > lim;
+      var minFor = Math.ceil(tot / 7.5);
+      var forca = c.attrs.FOR || 10;
+
+      var h = '<h1 class="inv-title">Inventário</h1>';
+
+      /* moedas — 5 cartões */
+      var coinDefs = [
+        ['po','OURO','PO','#f0b93e'], ['pp','PRATA','PP','#cfd8dc'], ['pc','COBRE','PC','#d97b4a'],
+        ['pe','ELECTRO','PE','#e8dd8a'], ['pl','PLATINA','PL','#e8f1f5']
+      ];
+      h += '<div class="inv-coins">'
+        + coinDefs.map(function(d){
+            return '<div class="inv-coin"><div class="chead"><span class="cdot" style="background:' + d[3] + '"></span>' + d[1] + ' <span class="ccode">(' + d[2] + ')</span></div>'
+              + '<div class="cctl"><button class="cbtn" data-act="coinDelta" data-a1="' + esc(d[0]) + '" data-n2="-1" aria-label="Diminuir ' + d[1].toLowerCase() + '">−</button>'
+              + '<input type="number" inputmode="numeric" min="0" value="' + (c.coins[d[0]] || 0) + '" aria-label="' + d[1] + '" data-act="input:updCoinQuiet change:updCoin" data-a1="' + esc(d[0]) + '" />'
+              + '<button class="cbtn" data-act="coinDelta" data-a1="' + esc(d[0]) + '" data-n2="1" aria-label="Aumentar ' + d[1].toLowerCase() + '">+</button></div></div>';
+          }).join('')
+        + '</div>';
+
+      /* carga */
+      h += '<div class="inv-panel"><div class="carga-head">'
+        + '<span class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>Carga</span>'
+        + '<span class="cv ' + barCls + '">' + fmtKg(tot) + ' kg de ' + fmtKg(lim) + ' kg</span></div>'
+        + '<div class="loadbar2 ' + barCls + '"><div style="width:' + pct + '%"></div></div>'
+        + '<p class="carga-det">Limite pela Força: ' + forca + ' × 7,5 kg = ' + fmtKg(lim) + ' kg · Itens: ' + fmtKg(iw) + ' kg · Moedas: ' + fmtKg(cw) + ' kg (' + nCoins + (nCoins === 1 ? ' moeda' : ' moedas') + ') · '
+        + (over ? 'Passou ' + fmtKg(tot - lim) + ' kg do limite' : 'Ainda cabem ' + fmtKg(lim - tot) + ' kg') + '</p>';
+      if(over) h += '<p class="red" style="margin:8px 0 0"><strong>Muito peso!</strong> Você não aguenta tanto peso: carga de ' + fmtKg(tot) + ' kg contra o limite de ' + fmtKg(lim) + ' kg — seria preciso Força mínima de ' + minFor + ' para carregar tudo isso. Novos itens estão bloqueados até aliviar a carga.</p>';
+      else if(tot >= lim * 0.85 && tot > 0) h += '<p class="orange" style="margin:8px 0 0">A carga passou de 85% do limite — cuidado para não sobrecarregar.</p>';
+      h += '</div>';
+
+      /* equipado no corpo */
+      h += '<div class="inv-panel"><div class="equip-head"><h2>Equipado no corpo</h2>'
+        + '<span class="ehint">Toque num slot vazio para equipar · arraste um item da grade até o slot</span></div>'
+        + '<div class="body-wrap">'
+        + bodyFigure(c)
+        + SLOTS.map(function(s){
+            var it = c.items.filter(function(x){ return x.slot === s[0]; })[0];
+            var blocked = null;
+            if(s[0] === 'maoS' && !it){
+              var main = c.items.filter(function(x){ return x.slot === 'maoP'; })[0];
+              if(main && main.twoHand) blocked = main;
+            }
+            var cls = 'bslot s-' + s[0] + (it ? ' filled' : '') + (blocked ? ' blocked' : '');
+            /* slot ocupado mostra o desenho do próprio item equipado */
+            var inner = '<span class="bs-box">' + ((it || blocked) ? itemArt(it || blocked) : SLOT_ICONS[s[0]]) + '</span><span class="bs-lab">' + s[1] + '</span>';
+            if(it) inner += '<span class="bs-item">' + esc(it.name) + '</span>';
+            else if(blocked) inner += '<span class="bs-item">' + esc(blocked.name) + '</span>';
+            return '<button class="' + cls + '" data-slot="' + s[0] + '" data-act="slotInfo" data-a1="' + esc(s[0]) + '" aria-label="Slot ' + s[1] + '">' + inner + '</button>';
+          }).join('')
+        + '</div></div>';
+
+      /* grade de espaços: 20 de base + os que o jogador adicionou
+         pelo botão "Adicionar + 1 espaço" (salvo por personagem);
+         itens além disso continuam aparecendo, e sobrecarregado os
+         espaços livres viram "Muito peso", como antes */
+      var used = c.items.length;
+      var spaces = Math.max(20 + (c.invExtraSpaces || 0), used);
+      if(over) spaces = Math.max(spaces, used + 1);
+      h += '<div class="inv-grid-head"><span class="gl">' + used + ' de ' + spaces + ' espaços usados</span>'
+        + '<button type="button" class="btn sm" data-act="addInvSpace">Adicionar + 1 espaço</button>'
+        + '<span class="gr">Toque num item para ver as propriedades</span></div>'
+        + '<div class="inv-grid">';
+      for(var i = 0; i < spaces; i++){
+        var cell = c.items[i];
+        if(cell){
+          h += '<div class="inv-cell filled" role="button" tabindex="0" data-act="pointerdown:invDragPointer click:itemInfo keydown-act:itemInfo" data-a1="' + esc(cell.id) + '" title="' + esc(cell.name) + '">'
+            + '<span class="cnum2">' + (i + 1) + '</span>'
+            + (cell.qty > 1 ? '<span class="cqty">×' + cell.qty + '</span>' : '')
+            + '<span class="cico">' + itemArt(cell) + '</span>'
+            + '<span class="cname">' + esc(cell.name) + '</span>'
+            + '<span class="cw"><span class="ccat">' + esc(cell.cat || 'Outro') + ' · </span>' + fmtKg((cell.weight || 0) * (cell.qty || 1)) + ' kg</span>'
+            + (cell.slot ? '<span class="ceq">Equipado</span>' : '')
+            + '</div>';
+        } else if(over){
+          /* sobrecarregado: todo espaço livre vira "Muito peso" bloqueado */
+          h += '<div class="inv-cell over-limit"><span class="cnum">Muito<br>peso</span></div>';
+        } else {
+          h += '<div class="inv-cell"><span class="cnum">' + (i + 1) + '</span></div>';
+        }
+      }
+      h += '</div>';
+
+      /* formulário de criar item: nome, categoria e os campos da
+         categoria (Arma mostra Dano, Alcance...). Na automática, a
+         categoria vem da classificação pelo nome, ao digitar. */
+      var createCat = invDraftCat || classifyItem(invDraft).cat;
+      createFieldsCat = createCat;
+      var createVals = Object.assign({}, guessProps(invDraft, createCat), tableProps(invDraft, createCat));
+      for(var tk in invDraftTyped) createVals[tk] = invDraftProps[tk];
+      h += '<p class="inv-got">Ganhou algo novo? Crie o item no formulário aqui embaixo.</p>'
+        + '<div class="inv-panel inv-form"><label class="fq" for="invNewItem">O que você ganhou?</label>'
+        + '<input type="text" id="invNewItem" value="' + esc(invDraft) + '" placeholder="Ex.: espada de prata, maçã dourada, amuleto do gigante..." data-act="input:setInvDraft keydown-enter:createItemQuick" />'
+        + '<div class="grid2" style="margin-top:10px; grid-template-columns:1.35fr .85fr">'
+        + '<div><label class="flabel" for="invCat">Categoria</label><select id="invCat" data-act="change:setInvCat">'
+        + '<option value=""' + (!invDraftCat ? ' selected' : '') + '>Automática (' + esc(classifyItem(invDraft).cat) + ')</option>'
+        + Object.keys(CAT_WEIGHT).map(function(k){ return '<option' + (k === invDraftCat ? ' selected' : '') + '>' + k + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div><label class="flabel" for="invWeight">Peso (kg cada)</label><input type="text" inputmode="decimal" id="invWeight" value="' + esc(invDraftProps.__weight || '') + '" placeholder="Automático: ' + fmtN(createWeightDefault(invDraft, createCat)) + '" data-act="input:setInvProp" data-a1="__weight" /></div>'
+        + '</div>'
+        + '<div class="grid2" id="invCatFields" style="margin-top:10px">' + itemFieldsHtml(createCat, createVals, 'inv', 'input:setInvProp') + '</div>'
+        + '<p class="fdesc">Escreva o item e ele entra no inventário com desenho, descrição e as propriedades da categoria dele — confira e ajuste as caixinhas acima antes de criar, ou depois em Editar, aqui mesmo.</p>'
+        + '<button class="createbtn" ' + (over ? 'disabled' : '') + ' data-act="createItemQuick"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/></svg>Criar item</button>'
+        + (over ? '<p class="red small" style="margin:10px 0 0">Sobrecarregado: alivie a carga para criar itens novos.</p>' : '')
+        + '</div>';
+      root.innerHTML = h;
+      ensureFigAnim(); /* manequim articulado: respiração, pose, mira do arco */
+    }
+    /* +1 quadrado na grade a cada toque, além dos 20 de base;
+       fica salvo no personagem e o contador acompanha. Peso, Muito
+       peso, equipar e arrastar seguem as mesmas regras. */
+    function addInvSpace(){
+      var c = char(); if(!c) return;
+      c.invExtraSpaces = (c.invExtraSpaces || 0) + 1;
+      save(); renderInv();
+    }
+    function slotName(s){ var f = SLOTS.filter(function(x){ return x[0] === s; })[0]; return f ? f[1] : s; }
+    function updCoin(k, v){ var c = char(); if(!c) return; c.coins[k] = Math.max(0, Math.floor(parseNum(v))); save(); renderInv(); renderTables(); }
+    function coinDelta(k, d){
+      var c = char(); if(!c) return;
+      c.coins[k] = Math.max(0, (c.coins[k] || 0) + d);
+      save(); renderInv(); renderTables();
+    }
+    function itemQty(id, d){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      /* diminuir até zero é remover: pede a mesma confirmação */
+      if((it.qty || 1) + d <= 0){ removeItem(id); return; }
+      it.qty = (it.qty || 1) + d;
+      save(); closeModal(); renderInv();
+    }
+    /* Remover item nunca é direto: abre a confirmação
+       'Deseja remover "<nome>"?' e só apaga ao confirmar;
+       cancelar volta ao detalhe do item, sem mexer em nada. */
+    function removeItem(id){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      openModal('<h2>Deseja remover &quot;' + esc(it.name) + '&quot;?</h2>'
+        + '<p class="small muted">'
+        + ((it.qty || 1) > 1 ? 'As ' + it.qty + ' unidades saem do inventário. ' : 'O item sai do inventário. ')
+        + (it.slot ? 'Ele está equipado em ' + esc(slotName(it.slot)) + ' e sai do corpo também. ' : '')
+        + 'Essa ação não tem volta.</p>'
+        + '<div class="rowflex" style="margin-top:12px">'
+        + '<button class="btn danger" data-act="confirmRemoveItem" data-a1="' + esc(it.id) + '">Confirmar</button>'
+        + '<button class="btn" data-act="itemInfo" data-a1="' + esc(it.id) + '">Cancelar</button></div>');
+    }
+    function confirmRemoveItem(id){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      c.items = c.items.filter(function(x){ return x.id !== id; });
+      save(); closeModal(); renderInv(); toast('Item removido: ' + it.name + '.');
+    }
+    function classifyItem(name){
+      var n = ' ' + String(name || '').toLowerCase() + ' ';
+      function has(list){ for(var i = 0; i < list.length; i++) if(n.indexOf(list[i]) >= 0) return true; return false; }
+      /* arma da Tabela de Armas pelo nome exato: categoria e
+         empunhadura vêm da tabela (espada longa e lança são de
+         uma mão/versáteis, besta de mão é de uma mão...) */
+      var tw = WEAPONS.filter(function(w){ return w[0] !== '__grp' && normText(w[0]) === normText(name || ''); })[0];
+      if(tw) return { cat:'Arma', two:!!tw[6] };
+      if(has(['flecha','virote','pedras de funda','agulhas de zarabatana','munição','municao'])) return { cat:'Munição', two:false };
+      if(has(['escudo'])) return { cat:'Escudo', two:false };
+      if(has(['poção','pocao','elixir','frasco','tônico','tonico','antídoto','antidoto'])) return { cat:'Poção', two:false };
+      if(has(['maçã','pão','carne','queijo','vinho','cerveja','ração','fruta','bolo','sopa','mel','uva','banana','cenoura','batata'])) return { cat:'Comida', two:false };
+      if(has(['picareta de mineiro'])) return { cat:'Ferramenta', two:false };
+      if(has(['arco','alabarda','glaive','machado grande','espada grande','espadão','espadao','malho','clava grande','pique'])) return { cat:'Arma', two:true };
+      if(has(['besta de mão','besta de mao'])) return { cat:'Arma', two:false };
+      if(has(['besta'])) return { cat:'Arma', two:true };
+      if(has(['espada','adaga','machado','martelo','maça','maca','clava','porrete','foice','rapieira','cimitarra','sabre','katana','cajado','bordão','bordao','lança','lanca','tridente','azagaia','funda','zarabatana','chicote','picareta','mangual','dardo',' rede '])) return { cat:'Arma', two:false };
+      if(has(['armadura','cota','placas','couraça','couraca','elmo','capacete','bota','grevas','manopla','peitoral','camisão','camisao'])) return { cat:'Armadura', two:false };
+      if(has(['anel','colar','amuleto','gema','joia','jóia','coroa','rubi','esmeralda','diamante','safira','tesouro','relíquia','reliquia','medalhão','medalhao','torque','brinco'])) return { cat:'Tesouro', two:false };
+      if(has(['corda','tocha','lanterna','ferramenta','pé de cabra','pe de cabra','tenda','algemas','corrente','cadeado','chave','kit','mochila','saco de dormir','escalada','sino','vela','óleo','oleo','tinta','agulha','martelinho'])) return { cat:'Ferramenta', two:false };
+      return { cat:'Outro', two:false };
+    }
+    /* Troca as caixinhas do formulário de criar quando a categoria
+       muda (digitando o nome na automática, ou no seletor), sem
+       re-renderizar a aba e sem perder o que já foi digitado. */
+    var createFieldsCat = '';
+    function refreshCreateFields(force){
+      var box = document.getElementById('invCatFields');
+      if(!box) return;
+      var cat = invDraftCat || classifyItem(invDraft).cat;
+      var autoOpt = document.querySelector('#invCat option[value=""]');
+      if(autoOpt) autoOpt.textContent = 'Automática (' + classifyItem(invDraft).cat + ')';
+      var wInp = document.getElementById('invWeight');
+      if(wInp) wInp.placeholder = 'Automático: ' + fmtN(createWeightDefault(invDraft, cat));
+      /* guarda o que está na tela antes de trocar as caixinhas */
+      if(createFieldsCat){
+        var cur = readItemFields(createFieldsCat, 'inv');
+        for(var k in cur) if(invDraftTyped[k]) invDraftProps[k] = cur[k];
+      }
+      createFieldsCat = cat;
+      var vals = Object.assign({}, guessProps(invDraft, cat), tableProps(invDraft, cat));
+      for(var tk in invDraftTyped) vals[tk] = invDraftProps[tk];
+      box.innerHTML = itemFieldsHtml(cat, vals, 'inv', 'input:setInvProp');
+    }
+    function createItemQuick(){
+      var c = char(); if(!c) return;
+      var inp = document.getElementById('invNewItem');
+      var name = (inp ? inp.value : invDraft).trim();
+      if(!name){ toast('Escreva o que você ganhou.'); if(inp) inp.focus(); return; }
+      var cl = classifyItem(name);
+      var cat = invDraftCat || cl.cat;
+      /* propriedades: padrão da tabela do livro, com o que o jogador
+         digitou nas caixinhas da categoria por cima */
+      var props = Object.assign({}, guessProps(name, cat), tableProps(name, cat));
+      var typed = readItemFields(cat, 'inv');
+      for(var k in typed) if(invDraftTyped[k]) props[k] = typed[k];
+      var wTyped = invDraftTyped.__weight ? parseNum(invDraftProps.__weight) : NaN;
+      var weight = (wTyped > 0) ? wTyped : createWeightDefault(name, cat);
+      if(totalWeight(c) + weight > carryLimit(c)){
+        toast('Muito peso: o personagem não aguenta carregar isso (limite ' + fmtKg(carryLimit(c)) + ' kg).');
+        return;
+      }
+      var two = cat === 'Arma' && (cl.two || /duas mãos/i.test(props.propriedades || ''));
+      var existing = c.items.filter(function(x){ return x.name.toLowerCase() === name.toLowerCase() && !x.slot; })[0];
+      if(existing){
+        existing.qty = (existing.qty || 1) + 1;
+        if(!existing.props || !Object.keys(existing.props).length) existing.props = props;
+        if(!existing.desc) existing.desc = genItemDesc(name, cat, props);
+      }
+      else c.items.push({ id: uid(), name: name, cat: cat, qty: 1, weight: weight, desc: genItemDesc(name, cat, props), props: props, twoHand: two, slot: null });
+      invDraft = ''; invDraftCat = ''; invDraftProps = {}; invDraftTyped = {}; createFieldsCat = '';
+      save(); renderInv(); sndCoin(); toast('Item criado: ' + name + ' (' + cat + ')');
+    }
+    function itemInfo(id){
+      if(Date.now() < suppressItemClickUntil) return; /* fim de um arraste: não abrir o modal */
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      openModal('<div class="item-head"><span class="item-art">' + itemArt(it) + '</span><div><h2>' + esc(it.name) + '</h2>'
+        + '<p class="small muted" style="margin:0">' + esc(it.cat || 'Outro') + (it.twoHand ? ' · duas mãos' : '') + ' · ' + fmtKg(it.weight || 0) + ' kg cada · Quantidade: ' + (it.qty || 1) + ' (' + fmtKg((it.weight || 0) * (it.qty || 1)) + ' kg no total)</p></div></div>'
+        + (it.slot ? '<p class="small gold">Equipado: ' + esc(slotName(it.slot)) + (it.twoHand ? ' (ocupa as duas mãos)' : '') + '</p>' : '<p class="small muted">Na grade, sem equipar.</p>')
+        + itemPropsHtml(it)
+        + itemDescHtml(it)
+        + '<div class="rowflex" style="margin-top:10px"><span class="small muted">Quantidade</span>'
+        + '<button class="btn sm" data-act="itemQty" data-a1="' + esc(it.id) + '" data-n2="-1">−</button><strong>' + (it.qty || 1) + '</strong><button class="btn sm" data-act="itemQty" data-a1="' + esc(it.id) + '" data-n2="1">+</button></div>'
+        + '<div class="rowflex" style="margin-top:12px">'
+        + '<button class="btn goldbtn" data-act="equipPrompt" data-a1="' + esc(it.id) + '">' + (it.slot ? 'Mover' : 'Equipar') + '</button>'
+        + '<button class="btn" data-act="editItem" data-a1="' + esc(it.id) + '">Editar</button>'
+        + (it.slot ? '<button class="btn" data-act="unequip" data-a1="' + esc(it.id) + '">Desequipar</button>' : '')
+        + '<button class="btn danger" data-act="removeItem" data-a1="' + esc(it.id) + '">Remover</button>'
+        + '<button class="btn" data-act="closeModal">Fechar</button></div>');
+    }
+    /* Editar item: os campos trocam com a categoria (Arma mostra Dano,
+       Alcance, Propriedades e Munição; Armadura, Classe de Armadura e
+       Furtividade; consumível, Efeito; Munição, Dano e Usada em;
+       Objeto/Outro, Uso — Peso é comum a todas). Trocar a categoria
+       preserva tudo que já foi digitado na janela. */
+    function editItem(id, draft){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      var d = draft || {};
+      var cat = d.cat || it.cat || 'Outro';
+      if(!draft) editItem._cat = cat;
+      var name = d.name != null ? d.name : it.name;
+      /* valores: o que foi digitado na janela > o salvo > tabela do livro */
+      var vals = {};
+      itemFields(cat).forEach(function(f){
+        vals[f[0]] = (d.props && Object.prototype.hasOwnProperty.call(d.props, f[0]))
+          ? d.props[f[0]] : itemProp({ name:name, cat:cat, props:it.props }, f[0]);
+      });
+      openModal('<h2>Editar item</h2>'
+        + '<label class="flabel" for="edName">Nome</label><input type="text" id="edName" value="' + esc(name) + '" />'
+        + '<div class="grid2" style="margin-top:10px">'
+        + '<div><label class="flabel" for="edCat">Categoria</label><select id="edCat" data-act="change:editItemCat" data-a1="' + esc(it.id) + '">' + Object.keys(CAT_WEIGHT).map(function(k){ return '<option' + (k === cat ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>'
+        + '<div><label class="flabel" for="edQty">Quantidade</label><input type="number" inputmode="numeric" id="edQty" min="1" value="' + (d.qty != null ? d.qty : (it.qty || 1)) + '" /></div>'
+        + '<div><label class="flabel" for="edWeight">Peso (kg cada)</label><input type="text" inputmode="decimal" id="edWeight" value="' + esc(d.weight != null ? d.weight : fmtN(it.weight || 0)) + '" /></div>'
+        + (cat === 'Arma'
+            ? '<div><label class="flabel" for="edHands">Empunhadura</label><select id="edHands"><option value="0"' + (!(d.twoHand != null ? d.twoHand : it.twoHand) ? ' selected' : '') + '>Uma mão</option><option value="1"' + ((d.twoHand != null ? d.twoHand : it.twoHand) ? ' selected' : '') + '>Duas mãos</option></select></div>'
+            : '')
+        + itemFieldsHtml(cat, vals, 'ed', '')
+        + '</div>'
+        + '<label class="flabel" for="edDesc" style="margin-top:10px">Descrição</label><textarea id="edDesc">' + esc(d.desc != null ? d.desc : (itemRealDesc(it) || genItemDesc(name, cat, vals))) + '</textarea>'
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn" data-act="saveItemEdit" data-a1="' + esc(it.id) + '">Salvar</button><button class="btn" data-act="itemInfo" data-a1="' + esc(it.id) + '">Voltar</button></div>');
+    }
+    function editItemCat(id, newCat){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      var oldCatEl = document.getElementById('edCat');
+      var handsEl = document.getElementById('edHands');
+      /* captura a janela inteira antes de trocar os campos */
+      var draft = {
+        name: document.getElementById('edName').value,
+        cat: newCat,
+        qty: document.getElementById('edQty').value,
+        weight: document.getElementById('edWeight').value,
+        desc: document.getElementById('edDesc').value,
+        twoHand: handsEl ? handsEl.value === '1' : it.twoHand,
+        props: Object.assign({}, it.props || {})
+      };
+      /* os campos da categoria anterior entram no rascunho (voltando
+         p/ ela, estão lá); os da nova vêm do salvo/tabela */
+      var prevCat = editItem._cat || it.cat;
+      Object.assign(draft.props, readItemFields(prevCat, 'ed'));
+      editItem._cat = newCat;
+      editItem(id, draft);
+    }
+    function saveItemEdit(id){
+      var c = char(); if(!c) return;
+      var it = c.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      var name = document.getElementById('edName').value.trim();
+      if(!name){ toast('Dê um nome ao item.'); return; }
+      var cat = document.getElementById('edCat').value;
+      var qty = Math.max(1, Math.floor(parseNum(document.getElementById('edQty').value) || 1));
+      var weight = Math.max(0, parseNum(document.getElementById('edWeight').value));
+      var newTotal = totalWeight(c) - (it.weight || 0) * (it.qty || 1) + weight * qty;
+      if(newTotal > carryLimit(c) && newTotal > totalWeight(c)){
+        toast('Muito peso: essa mudança passaria do limite de ' + fmtKg(carryLimit(c)) + ' kg.');
+        return;
+      }
+      it.name = name;
+      it.cat = cat;
+      it.qty = qty;
+      it.weight = weight;
+      var handsEl = document.getElementById('edHands');
+      it.twoHand = cat === 'Arma' && (handsEl ? handsEl.value === '1' : !!it.twoHand);
+      if(it.twoHand && it.slot === 'maoS') it.slot = 'maoP';
+      /* mudou nome/categoria e o slot ficou errado p/ o tipo novo:
+         volta p/ a grade */
+      if(it.slot && !slotAllowed(it, it.slot)) it.slot = null;
+      if(it.twoHand) c.items.forEach(function(x){ if(x.slot === 'maoS' && x.id !== it.id) x.slot = null; });
+      /* propriedades da categoria: grava o que está nas caixinhas
+         (vazio também, p/ apagar um valor vindo da tabela) */
+      it.props = Object.assign({}, it.props || {}, readItemFields(cat, 'ed'));
+      it.desc = document.getElementById('edDesc').value.trim();
+      editItem._cat = null;
+      save(); closeModal(); renderInv(); toast('Item atualizado: ' + name);
+    }
+    /* Arrastar um item até um slot: um só caminho por eventos de ponteiro,
+       que funciona com o mouse no PC e com o toque no celular. O arrastar
+       HTML5 antigo foi removido: o drop morria sobre o ícone SVG do slot
+       (o dragover não chegava ao botão) e ele nem existe no toque.
+       Tocar sem arrastar continua abrindo o detalhe do item (itemInfo). */
+    var dragPtr = null, suppressItemClickUntil = 0;
+    function invDragPointer(e, id){
+      if(e.button != null && e.button !== 0) return;
+      var cell = e.currentTarget;
+      dragPtr = { id:id, x0:e.clientX, y0:e.clientY, active:false, slot:null };
+      var clearSlots = function(){ var s = document.querySelectorAll('.bslot.dragover, .bslot.dragbad'); for(var i = 0; i < s.length; i++) s[i].classList.remove('dragover','dragbad'); };
+      var move = function(ev){
+        if(!dragPtr) return;
+        var dx = ev.clientX - dragPtr.x0, dy = ev.clientY - dragPtr.y0;
+        if(!dragPtr.active){
+          if(Math.sqrt(dx * dx + dy * dy) < 10) return;
+          dragPtr.active = true;
+          if(cell) cell.classList.add('dragging');
+        }
+        var el = document.elementFromPoint(ev.clientX, ev.clientY);
+        var slot = (el && el.closest) ? el.closest('.bslot') : null;
+        clearSlots();
+        dragPtr.slot = null;
+        if(slot){
+          dragPtr.slot = slot.getAttribute('data-slot');
+          /* dourado = slot certo p/ este item; vermelho = tipo errado */
+          var c = char(), it = c ? c.items.filter(function(x){ return x.id === dragPtr.id; })[0] : null;
+          slot.classList.add(it &

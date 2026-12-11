@@ -1,0 +1,650 @@
+'.</p>'
+        + '<div class="tbl-wrap"><table class="parch" style="min-width:340px"><tr><th>Talento</th><th>Pré-requisito</th><th></th></tr>' + fRows + '</table></div>';
+      root.innerHTML = tblPanel('armas','Tabela de Armas', armas)
+        + tblPanel('equip','Tabela de Equipamentos', equip)
+        + tblPanel('armaduras','Tabela de Armaduras', armad)
+        + tblPanel('magicos','Tabela de Itens Mágicos', magic)
+        + tblPanel('talentos','Talentos', talentos);
+    }
+    function magicSearch(v){ magicQuery = v; var pos = document.activeElement; renderTables(); var inp = document.querySelector('#tbody-magicos input'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+    function featSearch(v){
+      featQuery = v;
+      renderTables();
+      var inp = document.querySelector('#tbody-talentos input');
+      if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+    function featInfo(idx){
+      var f = FEATS[idx]; if(!f) return;
+      var c = char();
+      var learned = c ? charFeats(c).some(function(x){ return x.name === f[0]; }) : false;
+      openModal('<h2 style="text-transform:uppercase">' + esc(f[0]) + '</h2>'
+        + (f[1] && f[1] !== '—' ? '<p><strong>Pré-requisito:</strong> ' + esc(f[1]) + '</p>' : '')
+        + '<p>' + esc(f[2]) + '</p>'
+        + pgRef('Livro do Jogador', f[3])
+        + '<div class="rowflex" style="margin-top:12px">'
+        + (learned
+            ? '<button class="btn danger" data-act="unlearnFeatTable" data-n1="' + idx + '">Desaprender talento</button>'
+            : '<button class="btn goldbtn" data-act="learnFeatTable" data-n1="' + idx + '">Aprender talento</button>')
+        + '<button class="btn" data-act="closeModal">Fechar</button></div>');
+    }
+    function learnFeatTable(idx){
+      var f = FEATS[idx]; if(!f) return;
+      var c = char();
+      if(!c){ toast('Crie um personagem na aba Ficha para aprender talentos.'); return; }
+      ensureRaceState(c);
+      if(c.feats.indexOf(f[0]) < 0) c.feats.push(f[0]);
+      save(); renderFicha(); renderTables();
+      toast('Talento aprendido: ' + f[0] + '. Está na caixa de Talentos da Ficha.');
+      if(modalEl.open) featInfo(idx);
+    }
+    function unlearnFeatTable(idx){
+      var f = FEATS[idx]; if(!f) return;
+      var c = char(); if(!c) return;
+      ensureRaceState(c);
+      c.feats = c.feats.filter(function(x){ return x !== f[0]; });
+      if(c.raceChoices.feat === f[0]){ c.raceChoices.feat = ''; syncRaceIfApplied(c); }
+      save(); renderFicha(); renderTables();
+      toast('Talento desaprendido: ' + f[0]);
+      if(modalEl.open) featInfo(idx);
+    }
+    function magicInfo(idx){
+      var m = MAGIC_ITEMS[idx]; if(!m) return;
+      var desc = (Array.isArray(m[1]) ? m[1] : [m[1]]).map(function(par){
+        return '<p>' + esc(par) + '</p>';
+      }).join('');
+      /* Tabela interna do item (d100, Bolsa de Truques etc.): tabela
+         de verdade, com título, cabeçalho e uma linha por faixa —
+         nunca texto amontoado. Rola de lado só dentro dela, se a
+         tela for estreita. */
+      var inner = '';
+      if(m[3]){
+        var t = m[3];
+        inner = '<div class="tbl-wrap" style="margin:10px 0"><table class="parch" style="min-width:0" aria-label="' + esc(t[0]) + '">'
+          + '<caption style="text-align:left;font-family:Cinzel,serif;font-weight:700;font-style:italic;color:#3c5231;background:var(--parch);padding:8px 10px">' + esc(t[0]) + '</caption>'
+          + '<tr>' + t[1].map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>'
+          + t[2].map(function(row, ri){
+              return '<tr' + (ri % 2 ? ' class="alt"' : '') + '>' + row.map(function(cell, ci){
+                return '<td' + (ci === 0 ? ' style="white-space:nowrap;font-weight:700"' : '') + '>' + esc(cell) + '</td>';
+              }).join('') + '</tr>';
+            }).join('')
+          + '</table></div>';
+      }
+      openModal('<h2 style="text-transform:uppercase">' + esc(m[0]) + '</h2>'
+        + desc + inner
+        + (m[2] ? pgRef('Livro do Mestre', m[2]) : '')
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn" data-act="closeModal">Fechar</button></div>');
+    }
+
+    /* ================= LIVROS (PDF no IndexedDB) =================
+       Igual ao app original: dois cartões — O Livro do Jogador e
+       O Livro do Mestre — começando vazios, sem nenhum PDF. Tocar
+       num cartão vazio anexa o PDF dele; com PDF, abre o leitor.
+       Trocar/Remover nos botões do cartão. O PDF fica salvo neste
+       aparelho (IndexedDB) e lê offline. Além dos dois, o botão
+       "+ Adicionar livro" cria quantos cartões extras a pessoa
+       quiser (nome editável, anexar/trocar/remover o PDF, excluir
+       o cartão com confirmação), salvos do mesmo jeito.
+       Leitor aprovado no original: rolagem contínua com as páginas
+       empilhadas, barra lateral que carrega as páginas ao vivo ao
+       arrastar, "Página X de N", caixa de ir à página, zoom por
+       toque duplo e pinça de dois dedos, sem tela cheia, lembrando
+       a última página (inclusive indo à Ficha e voltando). */
+    var BOOK_SLOTS = [
+      { key:'jogador', label:'O Livro do Jogador' },
+      { key:'mestre', label:'O Livro do Mestre' }
+    ];
+    var BOOK_ICO = '<svg class="book-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.6-4.2-2.4-8-2.4v14c3.8 0 6.2.8 8 2.4 1.8-1.6 4.2-2.4 8-2.4v-14c-3.8 0-6.2.8-8 2.4z"/><path d="M12 6v14"/></svg>';
+    /* Armazenamento do PDF: IndexedDB (cota grande, aguenta livro de
+       dezenas de MB no APK instalado) — nunca localStorage, cuja cota
+       é de poucos MB. Registro leve ('books': nome, tamanho, página)
+       separado dos bytes ('bookData': ArrayBuffer), para listar os
+       cartões e salvar a última página sem reler/regravar o livro
+       inteiro. Na visualização dentro do Muse (iframe), o
+       armazenamento é temporário/limitado e pode recusar o PDF: aí o
+       aviso diz isso claramente, sem mandar "tentar de novo" à toa. */
+    var idb = null, booksCache = [], legacyBookData = {};
+    function inPreviewFrame(){
+      try{ return window.self !== window.top; }catch(e){ return true; }
+    }
+    function idbOpen(cb){
+      if(idb){ cb(idb, null); return; }
+      var req, done = false;
+      function finish(db, err){ if(done) return; done = true; cb(db, err); }
+      try{ req = indexedDB.open('espacoRpgApkLivros', 2); }
+      catch(e){ finish(null, e); return; }
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if(!db.objectStoreNames.contains('books')) db.createObjectStore('books', { keyPath: 'id' });
+        if(!db.objectStoreNames.contains('bookData')) db.createObjectStore('bookData', { keyPath: 'id' });
+      };
+      req.onsuccess = function(){ idb = req.result; finish(idb, null); };
+      req.onerror = function(){ finish(null, req.error || new Error('IndexedDB indisponível')); };
+      req.onblocked = function(){ finish(null, new Error('IndexedDB bloqueado')); };
+    }
+    function bookMeta(rec){
+      return { id: rec.id, slot: rec.slot || null, name: rec.name || '',
+        title: rec.title || '', extra: !!rec.extra,
+        hasPdf: rec.hasPdf != null ? !!rec.hasPdf : !!(rec.name && rec.size > 0),
+        size: rec.size || 0, lastPage: rec.lastPage || 1,
+        createdAt: rec.createdAt || 0, updatedAt: rec.updatedAt || 0 };
+    }
+    function bookHasPdf(rec){
+      return !!(rec && (rec.hasPdf || (rec.name && rec.size > 0)));
+    }
+    function readBlobBuf(blob, cb){
+      if(blob && blob.arrayBuffer){
+        blob.arrayBuffer().then(function(b){ cb(b); }, function(){ cb(null); });
+        return;
+      }
+      try{
+        var fr = new FileReader();
+        fr.onload = function(){ cb(fr.result); };
+        fr.onerror = function(){ cb(null); };
+        fr.readAsArrayBuffer(blob);
+      }catch(e){ cb(null); }
+    }
+    function idbAll(cb){
+      idbOpen(function(db){
+        if(!db){ cb([]); return; }
+        var out = [], rq;
+        try{ rq = db.transaction('books','readonly').objectStore('books').openCursor(); }
+        catch(e){ cb([]); return; }
+        rq.onsuccess = function(){
+          var cur = rq.result;
+          if(cur){ out.push(cur.value); cur.continue(); }
+          else migrateLegacyBooks(out, cb);
+        };
+        rq.onerror = function(){ cb(out.map(bookMeta)); };
+      });
+    }
+    /* Versão anterior guardava o PDF dentro do próprio registro:
+       move os bytes para 'bookData' e deixa só o registro leve. Se a
+       mudança falhar, os bytes ficam nesta sessão e a próxima
+       abertura tenta de novo — nada se perde. */
+    function migrateLegacyBooks(books, cb){
+      var legacy = books.filter(function(b){ return b && (b.blob || b.buf); });
+      if(!legacy.length){ cb(books.map(bookMeta)); return; }
+      var left = legacy.length;
+      legacy.forEach(function(b){
+        function done(){ if(--left === 0) cb(books.map(bookMeta)); }
+        function putData(buf){
+          if(!buf){ done(); return; }
+          legacyBookData[b.id] = buf;
+          idbPutBook(bookMeta(b), buf, function(ok){
+            if(ok) delete legacyBookData[b.id];
+            done();
+          });
+        }
+        if(b.buf) putData(b.buf);
+        else readBlobBuf(b.blob, putData);
+      });
+    }
+    /* Grava registro + bytes numa transação só: ou salva o livro
+       inteiro, ou não salva nada (sem cartão apontando para vazio). */
+    function idbPutBook(meta, buf, cb){
+      idbOpen(function(db, err){
+        if(!db){ if(cb) cb(false, err); return; }
+        var tx, done = false;
+        function finish(ok, e){ if(done) return; done = true; if(cb) cb(ok, e); }
+        try{
+          tx = db.transaction(['books','bookData'], 'readwrite');
+          tx.objectStore('bookData').put({ id: meta.id, buf: buf });
+          tx.objectStore('books').put(bookMeta(meta));
+        }catch(e){ finish(false, e); return; }
+        tx.oncomplete = function(){ finish(true, null); };
+        tx.onerror = function(){ finish(false, tx.error); };
+        tx.onabort = function(){ finish(false, tx.error || new Error('gravação interrompida')); };
+      });
+    }
+    /* Só o registro leve (última página, cartão): nunca regrava os
+       bytes do livro. */
+    function idbPutMeta(rec, cb){
+      idbOpen(function(db, err){
+        if(!db){ if(cb) cb(false, err); return; }
+        var tx, done = false;
+        function finish(ok, e){ if(done) return; done = true; if(cb) cb(ok, e); }
+        try{
+          tx = db.transaction('books', 'readwrite');
+          tx.objectStore('books').put(bookMeta(rec));
+        }catch(e){ finish(false, e); return; }
+        tx.oncomplete = function(){ finish(true, null); };
+        tx.onerror = function(){ finish(false, tx.error); };
+        tx.onabort = function(){ finish(false, tx.error || new Error('gravação interrompida')); };
+      });
+    }
+    function idbGetBookData(id, cb){
+      if(legacyBookData[id]){ cb(legacyBookData[id]); return; }
+      idbOpen(function(db){
+        if(!db){ cb(null); return; }
+        var rq;
+        try{ rq = db.transaction('bookData','readonly').objectStore('bookData').get(id); }
+        catch(e){ cb(null); return; }
+        rq.onsuccess = function(){ cb(rq.result && rq.result.buf ? rq.result.buf : null); };
+        rq.onerror = function(){ cb(null); };
+      });
+    }
+    function idbDelete(id, cb){
+      delete legacyBookData[id];
+      idbOpen(function(db, err){
+        if(!db){ if(cb) cb(false, err); return; }
+        var tx, done = false;
+        function finish(ok, e){ if(done) return; done = true; if(cb) cb(ok, e); }
+        try{
+          tx = db.transaction(['books','bookData'], 'readwrite');
+          tx.objectStore('books').delete(id);
+          tx.objectStore('bookData').delete(id);
+        }catch(e){ finish(false, e); return; }
+        tx.oncomplete = function(){ finish(true, null); };
+        tx.onerror = function(){ finish(false, tx.error); };
+        tx.onabort = function(){ finish(false, tx.error || new Error('gravação interrompida')); };
+      });
+    }
+    /* Só os bytes do PDF: o cartão extra continua, vazio, com o
+       nome que a pessoa deu. */
+    function idbDeleteData(id, cb){
+      delete legacyBookData[id];
+      idbOpen(function(db, err){
+        if(!db){ if(cb) cb(false, err); return; }
+        var tx, done = false;
+        function finish(ok, e){ if(done) return; done = true; if(cb) cb(ok, e); }
+        try{
+          tx = db.transaction('bookData', 'readwrite');
+          tx.objectStore('bookData').delete(id);
+        }catch(e){ finish(false, e); return; }
+        tx.oncomplete = function(){ finish(true, null); };
+        tx.onerror = function(){ finish(false, tx.error); };
+        tx.onabort = function(){ finish(false, tx.error || new Error('gravação interrompida')); };
+      });
+    }
+    function storageEstimate(cb){
+      try{
+        if(navigator.storage && navigator.storage.estimate){
+          navigator.storage.estimate().then(function(e){ cb(e || null); }, function(){ cb(null); });
+          return;
+        }
+      }catch(e){}
+      cb(null);
+    }
+    /* Pede armazenamento persistente (não ser apagado pelo sistema
+       para liberar espaço) antes de gravar o livro. */
+    function requestPersist(cb){
+      try{
+        if(navigator.storage && navigator.storage.persist){
+          navigator.storage.persist().then(function(){ cb(); }, function(){ cb(); });
+          return;
+        }
+      }catch(e){}
+      cb();
+    }
+    /* Falha ao salvar, com o motivo certo para cada caso — na
+       visualização do Muse é limitação da visualização (no app
+       instalado salva), não adianta tentar de novo aqui. */
+    function bookSaveFailed(file, err, est){
+      var sizeTxt = fmtMB(file.size || 0);
+      var free = (est && est.quota != null) ? Math.max(0, est.quota - (est.usage || 0)) : null;
+      var quotaErr = !!(err && (err.name === 'QuotaExceededError' || /quota/i.test(err.message || '')));
+      var title, body;
+      if(err && err.name === 'NotReadableError'){
+        title = 'Não consegui ler esse arquivo';
+        body = '“' + esc(file.name) + '” (' + sizeTxt + ') não pôde ser lido. Confira se o PDF abre no aparelho e anexe de novo.';
+      } else if(inPreviewFrame()){
+        title = 'Não coube nesta visualização';
+        body = 'O PDF “' + esc(file.name) + '” tem ' + sizeTxt + ' e a visualização dentro do Muse guarda os dados num espaço temporário e limitado — por isso ele não salvou aqui, e tentar de novo nesta tela não resolve. No aplicativo instalado, o PDF salva no aparelho (armazenamento grande, feito para livro) e fica guardado para ler offline: anexe o PDF por lá.';
+      } else if(quotaErr || (free != null && free < (file.size || 0))){
+        title = 'Sem espaço neste aparelho';
+        body = 'O PDF “' + esc(file.name) + '” tem ' + sizeTxt + ' e não coube no armazenamento do app'
+          + (free != null ? ' (livres: cerca de ' + fmtMB(free) + ')' : '')
+          + '. Libere espaço no aparelho ou remova o outro livro e anexe de novo.';
+      } else {
+        title = 'Não consegui salvar o PDF';
+        body = '“' + esc(file.name) + '” (' + sizeTxt + ') não salvou neste aparelho (permissão de armazenamento). Feche e abra o app e anexe de novo; se continuar, confira o espaço livre do aparelho.';
+      }
+      openModal('<h2>' + title + '</h2><p class="small muted">' + body + '</p>'
+        + '<div class="rowflex" style="margin-top:12px"><button class="btn goldbtn grow" data-act="closeModal">Entendi</button></div>');
+    }
+    function fmtMB(size){ return (size / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+    /* PDF anexado na versão anterior (sem cartão): ocupa o cartão
+       pelo nome — "mestre" vai ao Livro do Mestre, o resto ao do
+       Jogador; sobrando algum, vira cartão extra, sem perder nada. */
+    function assignBookSlots(books){
+      var bySlot = {}, extras = [], legacy = [];
+      books.forEach(function(b){
+        if(b.extra) extras.push(b);
+        else if(b.slot && BOOK_SLOTS.some(function(s){ return s.key === b.slot; }) && !bySlot[b.slot]) bySlot[b.slot] = b;
+        else legacy.push(b);
+      });
+      legacy.forEach(function(b){
+        var want = /mestre/i.test(b.name || '') ? 'mestre' : 'jogador';
+        var other = want === 'mestre' ? 'jogador' : 'mestre';
+        var slot = !bySlot[want] ? want : (!bySlot[other] ? other : null);
+        if(slot){
+          b.slot = slot; bySlot[slot] = b;
+        } else {
+          /* sobrou PDF antigo sem cartão: vira livro extra, com o
+             nome do arquivo como título editável — nada se perde */
+          b.extra = true; b.slot = null;
+          if(!b.title) b.title = String(b.name || 'Livro').replace(/\.pdf$/i, '');
+          extras.push(b);
+        }
+        idbPutMeta(b);
+      });
+      extras.sort(function(a, b){
+        return (a.createdAt || a.updatedAt || 0) - (b.createdAt || b.updatedAt || 0);
+      });
+      return { bySlot: bySlot, extras: extras };
+    }
+    var BOOK_PDF_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+    var BOOK_TRASH_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+    function bookCardHtml(label, rec, target, isExtra){
+      var has = bookHasPdf(rec);
+      var inner = BOOK_ICO;
+      if(isExtra && rec){
+        inner += '<input type="text" class="book-title-input" value="' + esc(label) + '" maxlength="80"'
+          + ' data-book-title="' + esc(rec.id) + '" data-act="input:bookTitle change:bookTitle" data-a1="' + esc(rec.id) + '"'
+          + ' aria-label="Nome do livro" placeholder="Nome do livro" />'
+          + '<div class="book-title-hint">Nome editável — toque para renomear</div>';
+      } else {
+        inner += '<h2>' + esc(label) + '</h2>';
+      }
+      if(has){
+        inner += '<div class="book-file">' + esc(rec.name) + ' · ' + fmtMB(rec.size || 0) + '</div>'
+          + '<div class="book-read">Toque para ler</div>'
+          + (rec.lastPage > 1 ? '<div class="book-last">Parou na página ' + rec.lastPage + '</div>' : '')
+          + '<div class="book-tools">'
+          + '<button type="button" class="btn sm" data-act="bookAttach" data-a1="' + esc(target) + '">' + BOOK_PDF_ICO + 'Trocar PDF</button>'
+          + '<button type="button" class="btn sm danger" data-act="bookRemovePrompt" data-a1="' + esc(rec.id) + '">' + BOOK_TRASH_ICO + 'Remover PDF</button>'
+          + (isExtra ? '<button type="button" class="btn sm danger" data-act="bookDeletePrompt" data-a1="' + esc(rec.id) + '">Excluir livro</button>' : '')
+          + '</div>';
+      } else {
+        inner += '<div class="book-file">Nenhum PDF ainda — toque para anexar o seu.</div>'
+          + '<div class="book-tools">'
+          + '<button type="button" class="btn sm" data-act="bookAttach" data-a1="' + esc(target) + '">' + BOOK_PDF_ICO + 'Anexar PDF</button>'
+          + (isExtra && rec ? '<button type="button" class="btn sm danger" data-act="bookDeletePrompt" data-a1="' + esc(rec.id) + '">Excluir livro</button>' : '')
+          + '</div>';
+      }
+      return '<div class="book-card" role="button" tabindex="0" data-act="bookCard keydown-act:bookCard" data-a1="' + esc(target) + '" aria-label="' + esc(label) + (has ? ': toque para ler' : ': toque para anexar o PDF') + '">' + inner + '</div>';
+    }
+    /* "+ Adicionar livro": cria um cartão extra vazio, já salvo no
+       aparelho, e foca o nome para a pessoa renomear na hora. */
+    var focusBookId = null;
+    function addBook(){
+      idbAll(function(books){
+        booksCache = books;
+        var n = books.filter(function(b){ return b.extra; }).length + 1;
+        var rec = {
+          id: 'extra-' + uid(), slot: null, extra: true,
+          title: 'Novo livro' + (n > 1 ? ' ' + n : ''),
+          name: '', size: 0, hasPdf: false, lastPage: 1,
+          createdAt: Date.now(), updatedAt: Date.now()
+        };
+        idbPutMeta(rec, function(ok){
+          if(!ok){
+            toast('Não consegui criar o livro neste aparelho. Confira o espaço livre e tente de novo.');
+            return;
+          }
+          focusBookId = rec.id;
+          renderBooks();
+          toast('Livro adicionado. Dê um nome a ele e anexe o PDF.');
+        });
+      });
+    }
+    /* Renomear o livro extra: salva a cada tecla (só o registro
+       leve), sem redesenhar o cartão — o foco não sai do campo. */
+    function bookTitle(el, e, id){
+      var rec = booksCache.filter(function(b){ return b.id === id; })[0];
+      if(!rec) return;
+      rec.title = String(el.value || '').slice(0, 80);
+      if(e && e.type === 'change'){
+        rec.title = rec.title.trim() || 'Novo livro';
+        el.value = rec.title;
+        var card = el.closest ? el.closest('.book-card') : null;
+        if(card) card.setAttribute('aria-label', rec.title + (bookHasPdf(rec) ? ': toque para ler' : ': toque para anexar o PDF'));
+        if(readerState && readerState.id === rec.id) readerEls().name.textContent = rec.title;
+      }
+      rec.updatedAt = Date.now();
+      idbPutMeta(rec);
+    }
+    function renderBooks(){
+      var note = document.getElementById('bookPreviewNote');
+      if(note) note.hidden = !inPreviewFrame();
+      idbAll(function(books){
+        booksCache = books;
+        var box = document.getElementById('bookCards');
+        if(!box) return;
+        var a = assignBookSlots(books);
+        box.innerHTML = BOOK_SLOTS.map(function(s){
+          return bookCardHtml(s.label, a.bySlot[s.key] || null, 'slot:' + s.key, false);
+        }).join('') + a.extras.map(function(b){
+          return bookCardHtml(b.title || b.name || 'Livro', b, 'id:' + b.id, true);
+        }).join('');
+        if(focusBookId){
+          var inp = box.querySelector('input[data-book-title="' + focusBookId + '"]');
+          focusBookId = null;
+          if(inp){
+            inp.scrollIntoView({ block: 'center' });
+            inp.focus();
+            try{ inp.select(); }catch(e){}
+          }
+        }
+      });
+    }
+    function bookByTarget(target){
+      if(!target) return null;
+      if(target.indexOf('slot:') === 0){
+        var slot = target.slice(5);
+        return booksCache.filter(function(b){ return b.slot === slot; })[0] || null;
+      }
+      if(target.indexOf('id:') === 0){
+        var id = target.slice(3);
+        return booksCache.filter(function(b){ return b.id === id; })[0] || null;
+      }
+      return null;
+    }
+    function bookCard(target){
+      var rec = bookByTarget(target);
+      if(bookHasPdf(rec)) openReader(rec);
+      else attachPdf(target);
+    }
+    /* Anexar: botão/cartão chama o seletor de arquivos direto no
+       clique/toque (mouse e dedo iguais). O input fica no DOM,
+       fora da tela — nada de label com input escondido. */
+    var pendingAttach = null;
+    function attachPdf(target){
+      pendingAttach = target;
+      var inp = document.getElementById('pdfInput');
+      if(!inp) return;
+      inp.value = '';
+      try{ inp.click(); }
+      catch(e){ toast('Não consegui abrir o seletor de arquivos neste aparelho.'); }
+    }
+    document.getElementById('pdfInput').addEventListener('change', function(){
+      var file = this.files && this.files[0];
+      this.value = '';
+      if(!file || !pendingAttach) return;
+      var target = pendingAttach; pendingAttach = null;
+      var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+      if(!isPdf){ toast('Esse arquivo não é um PDF. Escolha o PDF do livro.'); return; }
+      var old = bookByTarget(target);
+      var slot = target.indexOf('slot:') === 0 ? target.slice(5) : (old ? old.slot : null);
+      var title = old ? (old.title || '') : '';
+      if(old && old.extra && /^Novo livro( \d+)?$/.test(title.trim())){
+        title = String(file.name || '').replace(/\.pdf$/i, '') || title;
+      }
+      var rec = {
+        id: old ? old.id : (slot || uid()),
+        slot: slot,
+        extra: old ? !!old.extra : false,
+        title: title,
+        name: file.name,
+        size: file.size,
+        hasPdf: true,
+        lastPage: old && bookHasPdf(old) ? (old.lastPage || 1) : 1,
+        createdAt: old ? (old.createdAt || 0) : Date.now(),
+        updatedAt: Date.now()
+      };
+      toast('Salvando ' + file.name + ' neste aparelho…');
+      storageEstimate(function(est){
+        var free = (est && est.quota != null) ? Math.max(0, est.quota - (est.usage || 0)) : null;
+        var need = Math.max(0, file.size - (old ? (old.size || 0) : 0));
+        /* Na visualização do Muse, se já se sabe que não cabe, nem
+           tenta: o aviso explica a limitação e manda anexar no app
+           instalado. No app instalado a gravação é quem decide. */
+        if(inPreviewFrame() && free != null && free < need){
+          bookSaveFailed(file, { name: 'QuotaExceededError' }, est);
+          return;
+        }
+        requestPersist(function(){
+          readBlobBuf(file, function(buf){
+            if(!buf){ bookSaveFailed(file, { name: 'NotReadableError' }, est); return; }
+            idbPutBook(rec, buf, function(ok, err){
+              if(!ok){ bookSaveFailed(file, err, est); return; }
+              /* confere lendo os bytes de volta: anexado de verdade,
+                 não só na tela */
+              idbGetBookData(rec.id, function(savedBuf){
+                if(!savedBuf || savedBuf.byteLength !== file.size){
+                  bookSaveFailed(file, { name: 'QuotaExceededError' }, est);
+                  renderBooks();
+                  return;
+                }
+                if(readerState && readerState.id === rec.id) closeReaderDoc();
+                renderBooks();
+                toast('PDF anexado: ' + rec.name + ' (' + fmtMB(rec.size) + '). Toque no cartão para ler.');
+              });
+            });
+          });
+        });
+      });
+    });
+    var pendingRemoveBook = null; /* {rec, mode:'pdf'|'card'} */
+    function bookLabelOf(rec){
+      var s = BOOK_SLOTS.filter(function(x){ return x.key === rec.slot; })[0];
+      return s ? s.label : (rec.title || rec.name || 'Livro');
+    }
+    /* Remover o PDF: nos dois cartões fixos o cartão volta a ficar
+       vazio; no livro extra, o cartão continua aqui, com o nome,
+       pronto para anexar outro PDF. */
+    function bookRemovePrompt(id){
+      var rec = booksCache.filter(function(b){ return b.id === id; })[0];
+      if(!rec || !bookHasPdf(rec)) return;
+      pendingRemoveBook = { rec: rec, mode: 'pdf' };
+      openModal('<h2>Remover o PDF de ' + esc(bookLabelOf(rec)) + '?</h2>'
+        + '<p class="small muted">“' + esc(rec.name) + '” (' + fmtMB(rec.size || 0) + ') sai deste aparelho.'
+        + (rec.extra ? ' O cartão “' + esc(bookLabelOf(rec)) + '” continua aqui para você anexar outro PDF.' : ' Para ler de novo, é só anexar o PDF outra vez.')
+        + '</p>'
+        + '<div class="rowflex" style="margin-top:12px">'
+        + '<button type="button" class="btn danger grow" data-act="bookRemoveConfirm">Remover PDF</button>'
+        + '<button type="button" class="btn grow" data-act="closeModal">Cancelar</button></div>');
+    }
+    /* Excluir o livro extra inteiro (cartão + PDF), com confirmação. */
+    function bookDeletePrompt(id){
+      var rec = booksCache.filter(function(b){ return b.id === id; })[0];
+      if(!rec || !rec.extra) return;
+      pendingRemoveBook = { rec: rec, mode: 'card' };
+      openModal('<h2>Excluir “' + esc(bookLabelOf(rec)) + '”?</h2>'
+        + '<p class="small muted">O cartão sai da aba Livros'
+        + (bookHasPdf(rec) ? ' e o PDF “' + esc(rec.name) + '” (' + fmtMB(rec.size || 0) + ') sai deste aparelho.' : '.')
+        + ' Os outros livros não são afetados.</p>'
+        + '<div class="rowflex" style="margin-top:12px">'
+        + '<button type="button" class="btn danger grow" data-act="bookDeleteConfirm">Excluir livro</button>'
+        + '<button type="button" class="btn grow" data-act="closeModal">Cancelar</button></div>');
+    }
+    function bookRemoveConfirm(){
+      var pending = pendingRemoveBook; pendingRemoveBook = null;
+      if(!pending || !pending.rec){ closeModal(); return; }
+      var rec = pending.rec;
+      if(readerState && readerState.id === rec.id){ readerOpen = false; closeReaderDoc(); hideReader(); }
+      if(pending.mode === 'pdf' && rec.extra){
+        var fileName = rec.name;
+        rec.name = ''; rec.size = 0; rec.hasPdf = false; rec.lastPage = 1;
+        rec.updatedAt = Date.now();
+        idbDeleteData(rec.id, function(){
+          idbPutMeta(rec, function(){
+            closeModal(); renderBooks();
+            toast('PDF removido: ' + fileName + '. O cartão continua aqui.');
+          });
+        });
+        return;
+      }
+      if(rec.slot && state.settings.bookPages) delete state.settings.bookPages[rec.slot];
+      save();
+      idbDelete(rec.id, function(){
+        closeModal(); renderBooks();
+        toast(pending.mode === 'card' ? 'Livro excluído: ' + bookLabelOf(rec) : 'PDF removido: ' + rec.name);
+      });
+    }
+
+    /* ---------- leitor ---------- */
+    var readerOpen = false;      /* livro aberto (mesmo indo à Ficha) */
+    var readerState = null;      /* {id, slot, name, doc, numPages, page, zoom, ratio, pageW, pageH, els, rendered, tasks} */
+    var readerDocCache = null;   /* último livro carregado, p/ reabrir na hora */
+    var READER_GAP = 14;
+    function readerEls(){
+      return {
+        root: document.getElementById('reader'),
+        name: document.getElementById('readerName'),
+        label: document.getElementById('readerPageLabel'),
+        scroll: document.getElementById('readerScroll'),
+        pages: document.getElementById('readerPages'),
+        msg: document.getElementById('readerMsg'),
+        rail: document.getElementById('readerRail'),
+        thumb: document.getElementById('readerThumb'),
+        bubble: document.getElementById('readerBubble'),
+        go: document.getElementById('readerGoInput')
+      };
+    }
+    function hideReader(){ readerEls().root.hidden = true; }
+    function readerTabSync(name){
+      if(name === 'livros' && readerOpen && readerState){
+        readerEls().root.hidden = false;
+        requestAnimationFrame(function(){ layoutReaderPages(); scrollReaderToPage(readerState.page); renderReaderVisible(); });
+      } else if(readerOpen){
+        flushReaderPage();
+        hideReader();
+      }
+    }
+    function readerBack(){
+      flushReaderPage();
+      readerOpen = false;
+      hideReader();
+      renderBooks();
+    }
+    function closeReaderDoc(){
+      if(readerDocCache && readerDocCache.doc){
+        try{ readerDocCache.doc.destroy(); }catch(e){}
+      }
+      readerDocCache = null;
+      readerState = null;
+    }
+    function readerMsg(text){
+      var e = readerEls();
+      e.msg.hidden = !text;
+      e.msg.textContent = text || '';
+    }
+    function openReader(rec){
+      var e = readerEls();
+      readerOpen = true;
+      e.root.hidden = false;
+      e.name.textContent = bookLabelOf(rec);
+      var startPage = Math.max(1, rec.lastPage || (rec.slot && state.settings.bookPages[rec.slot]) || 1);
+      if(readerDocCache && readerDocCache.id === rec.id && readerDocCache.doc){
+        readerState = readerDocCache;
+        readerState.page = Math.max(1, Math.min(readerState.numPages || 1, readerState.page || startPage));
+        buildReaderPages();
+        requestAnimationFrame(function(){ layoutReaderPages(); scrollReaderToPage(readerState.page); renderReaderVisible(); updateReaderLabel(); });
+        return;
+      }
+      closeReaderDoc();
+      readerState = {
+        id: rec.id, slot: rec.slot || null, name: rec.name, doc: null,
+        numPages: 0, page: startPage, zoom: 1, ratio: 1.294,
+        pageW: 0, pageH: 0, els: [], renderedZoom: {}, tasks: {}, gen: 0
+      };
+      readerDocCache = readerState;
+      e.pages.innerHTML = '';
+      e.label.textContent = 'Página – de –';
+      readerMsg('Abrindo o livro…');
+      if(!window.pdfjsLib){
+        readerMsg('O leitor não carregou neste aparelho. Feche e abra o app de novo; o PDF continua salvo.');
+        return;
+      }
+      try{ pdfjsLib.GlobalWorkerOptions.workerSrc = 'data:application/javascript;base64,LyoqCiAqIEBsaWNzdGFydCBUaGUgZm9sbG93aW5nIGlzIHRoZSBlbnRpcmUgbGljZW5zZSBub3RpY2UgZm9yIHRoZQogKiBKYXZhU2NyaXB0IGNvZGUgaW4gdGhpcyBwYWdlCiAqCiAqIENvcHlyaWdodCAyMDIzIE1vemlsbGEgRm91bmRhdGlvbgogKgogKiBMaWNlbnNlZCB1bmRlciB0aGUgQXBhY2hlIExpY2Vuc2UsIFZlcnNpb24gMi4wICh0aGUgIkxpY2Vuc2UiKTsKICogeW91IG1heSBub3QgdXNlIHRoaXMgZmlsZSBleGNlcHQgaW4gY29tcGxpYW5jZSB3aXRoIHRoZSBMaWNlbnNlLgogKiBZb3UgbWF5IG9idGFpbiBhIGNvcHkgb2YgdGhlIExpY2Vuc2UgYXQKICoKICogICAgIGh0dHA6Ly93d3cuYXBhY2hlLm9yZy9saWNlbnNlcy9MSUNFTlNFLTIuMAogKgogKiBVbmxlc3MgcmVxdWlyZWQgYnkgYXBwbGljYWJsZSBsYXcgb3IgYWdyZWVkIHRvIGluIHdyaXRpbmcsIHNvZnR3YXJlCiAqIGRpc3RyaWJ1dGVkIHVuZGVyIHRoZSBMaWNlbnNlIGlzIGRpc3RyaWJ1dGVkIG9uIGFuICJBUyBJUyIgQkFTSVMsCiAqIFdJVEhPVVQgV0FSUkFOVElFUyBPUiBDT05ESVRJT05TIE9GIEFOWSBLSU5ELCBlaXRoZXIgZXhwcmVzcyBvciBpbXBsaWVkLgogKiBTZWUgdGhlIExpY2Vuc2UgZm9yIHRoZSBzcGVjaWZpYyBsYW5ndWFnZSBnb3Zlcm5pbmcgcGVybWlzc2lvbnMgYW5kCiAqIGxpbWl0YXRpb25zIHVuZGVyIHRoZSBMaWNlbnNlLgogKgogKiBAbGljZW5kIFRoZSBhYm92ZSBpcyB0aGUgZW50aXJlIGxpY2Vuc2Ugbm90aWNlIGZvciB0aGUKICogSmF2YVNjcmlwdCBjb2RlIGluIHRoaXMgcGFnZQogKi8KIWZ1bmN0aW9uIHdlYnBhY2tVbml2ZXJzYWxNb2R1bGVEZWZpbml0aW9uKGUsdCl7Im9iamVjdCI9PXR5cGVvZiBleHBvcnRzJiYib2JqZWN0Ij09dHlwZW9mIG1vZHVsZT9tb2R1bGUuZXhwb3J0cz1lLnBkZmpzV29ya2VyPXQoKToiZnVuY3Rpb24iPT10eXBlb2YgZGVmaW5lJiZkZWZpbmUuYW1kP2RlZmluZSgicGRmanMtZGlzdC9idWlsZC9wZGYud29ya2VyIixbXSwoKCk9PmUucGRmanNXb3JrZXI9dCgpKSk6Im9iamVjdCI9PXR5cGVvZiBleHBvcnRzP2V4cG9ydHNbInBkZmpzLWRpc3QvYnVpbGQvcGRmLndvcmtlciJdPWUucGRmanNXb3JrZXI9dCgpOmVbInBkZmpzLWRpc3QvYnVpbGQvcGRmLndvcmtlciJdPWUucGRmanNXb3JrZXI9dCgpfShnbG9iYWxUaGlzLCgoKT0+KCgpPT57InVzZSBzdHJpY3QiO3ZhciBlPVssKGUsdCxhKT0+e09iamVjdC5kZWZpbmVQcm9wZXJ0eSh0LCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTt0LldvcmtlclRhc2s9dC5Xb3JrZXJNZXNzYWdlSGFuZGxlcj12b2lkIDA7dmFyIHI9YSgyKSxuPWEoMyksaT1hKDQpLHM9YSg2KSxvPWEoMTApLGM9YSg2OCksbD1hKDczKSxoPWEoMTA0KSx1PWEoMTA1KSxkPWEoNzIpO2NsYXNzIFdvcmtlclRhc2t7Y29uc3RydWN0b3IoZSl7dGhpcy5uYW1lPWU7dGhpcy50ZXJtaW5hdGVkPSExO3RoaXMuX2NhcGFiaWxpdHk9bmV3IHIuUHJvbWlzZUNhcGFiaWxpdHl9Z2V0IGZpbmlzaGVkKCl7cmV0dXJuIHRoaXMuX2NhcGFiaWxpdHkucHJvbWlzZX1maW5pc2goKXt0aGlzLl9jYXBhYmlsaXR5LnJlc29sdmUoKX10ZXJtaW5hdGUoKXt0aGlzLnRlcm1pbmF0ZWQ9ITB9ZW5zdXJlTm90VGVybWluYXRlZCgpe2lmKHRoaXMudGVybWluYXRlZCl0aHJvdyBuZXcgRXJyb3IoIldvcmtlciB0YXNrIHdhcyB0ZXJtaW5hdGVkIil9fXQuV29ya2VyVGFzaz1Xb3JrZXJUYXNrO2NsYXNzIFdvcmtlck1lc3NhZ2VIYW5kbGVye3N0YXRpYyBzZXR1cChlLHQpe2xldCBhPSExO2Uub24oInRlc3QiLChmdW5jdGlvbih0KXtpZighYSl7YT0hMDtlLnNlbmQoInRlc3QiLHQgaW5zdGFuY2VvZiBVaW50OEFycmF5KX19KSk7ZS5vbigiY29uZmlndXJlIiwoZnVuY3Rpb24oZSl7KDAsci5zZXRWZXJib3NpdHlMZXZlbCkoZS52ZXJib3NpdHkpfSkpO2Uub24oIkdldERvY1JlcXVlc3QiLChmdW5jdGlvbihlKXtyZXR1cm4gV29ya2VyTWVzc2FnZUhhbmRsZXIuY3JlYXRlRG9jdW1lbnRIYW5kbGVyKGUsdCl9KSl9c3RhdGljIGNyZWF0ZURvY3VtZW50SGFuZGxlcihlLHQpe2xldCBhLGY9ITEsZz1udWxsO2NvbnN0IHA9bmV3IFNldCxtPSgwLHIuZ2V0VmVyYm9zaXR5TGV2ZWwpKCkse2RvY0lkOmIsYXBpVmVyc2lvbjp5fT1lLHc9IjMuMTEuMTc0IjtpZih5IT09dyl0aHJvdyBuZXcgRXJyb3IoYFRoZSBBUEkgdmVyc2lvbiAiJHt5fSIgZG9lcyBub3QgbWF0Y2ggdGhlIFdvcmtlciB2ZXJzaW9uICIke3d9Ii5gKTtjb25zdCBTPVtdO2Zvcihjb25zdCBlIGluW10pUy5wdXNoKGUpO2lmKFMubGVuZ3RoKXRocm93IG5ldyBFcnJvcigiVGhlIGBBcnJheS5wcm90b3R5cGVgIGNvbnRhaW5zIHVuZXhwZWN0ZWQgZW51bWVyYWJsZSBwcm9wZXJ0aWVzOiAiK1Muam9pbigiLCAiKSsiOyB0aHVzIGJyZWFraW5nIGUuZy4gYGZvci4uLmluYCBpdGVyYXRpb24gb2YgYEFycmF5YHMuIik7Y29uc3QgeD1iKyJfd29ya2VyIjtsZXQgQz1uZXcgaC5NZXNzYWdlSGFuZGxlcih4LGIsdCk7ZnVuY3Rpb24gZW5zdXJlTm90VGVybWluYXRlZCgpe2lmKGYpdGhyb3cgbmV3IEVycm9yKCJXb3JrZXIgd2FzIHRlcm1pbmF0ZWQiKX1mdW5jdGlvbiBzdGFydFdvcmtlclRhc2soZSl7cC5hZGQoZSl9ZnVuY3Rpb24gZmluaXNoV29ya2VyVGFzayhlKXtlLmZpbmlzaCgpO3AuZGVsZXRlKGUpfWFzeW5jIGZ1bmN0aW9uIGxvYWREb2N1bWVudChlKXthd2FpdCBhLmVuc3VyZURvYygiY2hlY2tIZWFkZXIiKTthd2FpdCBhLmVuc3VyZURvYygicGFyc2VTdGFydFhSZWYiKTthd2FpdCBhLmVuc3VyZURvYygicGFyc2UiLFtlXSk7YXdhaXQgYS5lbnN1cmVEb2MoImNoZWNrRmlyc3RQYWdlIixbZV0pO2F3YWl0IGEuZW5zdXJlRG9jKCJjaGVja0xhc3RQYWdlIixbZV0pO2NvbnN0IHQ9YXdhaXQgYS5lbnN1cmVEb2MoImlzUHVyZVhmYSIpO2lmKHQpe2NvbnN0IGU9bmV3IFdvcmtlclRhc2soImxvYWRYZmFGb250cyIpO3N0YXJ0V29ya2VyVGFzayhlKTthd2FpdCBQcm9taXNlLmFsbChbYS5sb2FkWGZhRm9udHMoQyxlKS5jYXRjaCgoZT0+e30pKS50aGVuKCgoKT0+ZmluaXNoV29ya2VyVGFzayhlKSkpLGEubG9hZFhmYUltYWdlcygpXSl9Y29uc3RbcixuXT1hd2FpdCBQcm9taXNlLmFsbChbYS5lbnN1cmVEb2MoIm51bVBhZ2VzIiksYS5lbnN1cmVEb2MoImZpbmdlcnByaW50cyIpXSk7cmV0dXJue251bVBhZ2VzOnIsZmluZ2VycHJpbnRzOm4saHRtbEZvclhmYTp0P2F3YWl0IGEuZW5zdXJlRG9jKCJodG1sRm9yWGZhIik6bnVsbH19ZnVuY3Rpb24gZ2V0UGRmTWFuYWdlcih7ZGF0YTplLHBhc3N3b3JkOnQsZGlzYWJsZUF1dG9GZXRjaDphLHJhbmdlQ2h1bmtTaXplOmksbGVuZ3RoOm8sZG9jQmFzZVVybDpjLGVuYWJsZVhmYTpsLGV2YWx1YXRvck9wdGlvbnM6aH0pe2NvbnN0IGQ9e3NvdXJjZTpudWxsLGRpc2FibGVBdXRvRmV0Y2g6YSxkb2NCYXNlVXJsOmMsZG9jSWQ6YixlbmFibGVYZmE6bCxldmFsdWF0b3JPcHRpb25zOmgsaGFuZGxlcjpDLGxlbmd0aDpvLHBhc3N3b3JkOnQscmFuZ2VDaHVua1NpemU6aX0sZj1uZXcgci5Qcm9taXNlQ2FwYWJpbGl0eTtsZXQgcDtpZihlKXt0cnl7ZC5zb3VyY2U9ZTtwPW5ldyBzLkxvY2FsUGRmTWFuYWdlcihkKTtmLnJlc29sdmUocCl9Y2F0Y2goZSl7Zi5yZWplY3QoZSl9cmV0dXJuIGYucHJvbWlzZX1sZXQgbSx5PVtdO3RyeXttPW5ldyB1LlBERldvcmtlclN0cmVhbShDKX1jYXRjaChlKXtmLnJlamVjdChlKTtyZXR1cm4gZi5wcm9taXNlfWNvbnN0IHc9bS5nZXRGdWxsUmVhZGVyKCk7dy5oZWFkZXJzUmVhZHkudGhlbigoZnVuY3Rpb24oKXtpZih3LmlzUmFuZ2VTdXBwb3J0ZWQpe2Quc291cmNlPW07ZC5sZW5ndGg9dy5jb250ZW50TGVuZ3RoO2QuZGlzYWJsZUF1dG9GZXRjaHx8PXcuaXNTdHJlYW1pbmdTdXBwb3J0ZWQ7cD1uZXcgcy5OZXR3b3JrUGRmTWFuYWdlcihkKTtmb3IoY29uc3QgZSBvZiB5KXAuc2VuZFByb2dyZXNzaXZlRGF0YShlKTt5PVtdO2YucmVzb2x2ZShwKTtnPW51bGx9fSkpLmNhdGNoKChmdW5jdGlvbihlKXtmLnJlamVjdChlKTtnPW51bGx9KSk7bGV0IFM9MDtuZXcgUHJvbWlzZSgoZnVuY3Rpb24oZSx0KXtjb25zdCByZWFkQ2h1bms9ZnVuY3Rpb24oe3ZhbHVlOmUsZG9uZTphfSl7dHJ5e2Vuc3VyZU5vdFRlcm1pbmF0ZWQoKTtpZihhKXtwfHxmdW5jdGlvbigpe2NvbnN0IGU9KDAsbi5hcnJheUJ1ZmZlcnNUb0J5dGVzKSh5KTtvJiZlLmxlbmd0aCE9PW8mJigwLHIud2FybikoInJlcG9ydGVkIEhUVFAgbGVuZ3RoIGlzIGRpZmZlcmVudCBmcm9tIGFjdHVhbCIpO3RyeXtkLnNvdXJjZT1lO3A9bmV3IHMuTG9jYWxQZGZNYW5hZ2VyKGQpO2YucmVzb2x2ZShwKX1jYXRjaChlKXtmLnJlamVjdChlKX15PVtdfSgpO2c9bnVsbDtyZXR1cm59Uys9ZS5ieXRlTGVuZ3RoO3cuaXNTdHJlYW1pbmdTdXBwb3J0ZWR8fEMuc2VuZCgiRG9jUHJvZ3Jlc3MiLHtsb2FkZWQ6Uyx0b3RhbDpNYXRoLm1heChTLHcuY29udGVudExlbmd0aHx8MCl9KTtwP3Auc2VuZFByb2dyZXNzaXZlRGF0YShlKTp5LnB1c2goZSk7dy5yZWFkKCkudGhlbihyZWFkQ2h1bmssdCl9Y2F0Y2goZSl7dChlKX19O3cucmVhZCgpLnRoZW4ocmVhZENodW5rLHQpfSkpLmNhdGNoKChmdW5jdGlvbihlKXtmLnJlamVjdChlKTtnPW51bGx9KSk7Zz1mdW5jdGlvbihlKXttLmNhbmNlbEFsbFJlcXVlc3RzKGUpfTtyZXR1cm4gZi5wcm9taXNlfUMub24oIkdldFBhZ2UiLChmdW5jdGlvbihlKXtyZXR1cm4gYS5nZXRQYWdlKGUucGFnZUluZGV4KS50aGVuKChmdW5jdGlvbihlKXtyZXR1cm4gUHJvbWlzZS5hbGwoW2EuZW5zdXJlKGUsInJvdGF0ZSIpLGEuZW5zdXJlKGUsInJlZiIpLGEuZW5zdXJlKGUsInVzZXJVbml0IiksYS5lbnN1cmUoZSwidmlldyIpXSkudGhlbigoZnVuY3Rpb24oW2UsdCxhLHJdKXtyZXR1cm57cm90YXRlOmUscmVmOnQsdXNlclVuaXQ6YSx2aWV3OnJ9fSkpfSkpfSkpO0Mub24oIkdldFBhZ2VJbmRleCIsKGZ1bmN0aW9uKGUpe2NvbnN0IHQ9aS5SZWYuZ2V0KGUubnVtLGUuZ2VuKTtyZXR1cm4gYS5lbnN1cmVDYXRhbG9nKCJnZXRQYWdlSW5kZXgiLFt0XSl9KSk7Qy5vbigiR2V0RGVzdGluYXRpb25zIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEuZW5zdXJlQ2F0YWxvZygiZGVzdGluYXRpb25zIil9KSk7Qy5vbigiR2V0RGVzdGluYXRpb24iLChmdW5jdGlvbihlKXtyZXR1cm4gYS5lbnN1cmVDYXRhbG9nKCJnZXREZXN0aW5hdGlvbiIsW2UuaWRdKX0pKTtDLm9uKCJHZXRQYWdlTGFiZWxzIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEuZW5zdXJlQ2F0YWxvZygicGFnZUxhYmVscyIpfSkpO0Mub24oIkdldFBhZ2VMYXlvdXQiLChmdW5jdGlvbihlKXtyZXR1cm4gYS5lbnN1cmVDYXRhbG9nKCJwYWdlTGF5b3V0Iil9KSk7Qy5vbigiR2V0UGFnZU1vZGUiLChmdW5jdGlvbihlKXtyZXR1cm4gYS5lbnN1cmVDYXRhbG9nKCJwYWdlTW9kZSIpfSkpO0Mub24oIkdldFZpZXdlclByZWZlcmVuY2VzIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEuZW5zdXJlQ2F0YWxvZygidmlld2VyUHJlZmVyZW5jZXMiKX0pKTtDLm9uKCJHZXRPcGVuQWN0aW9uIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEuZW5zdXJlQ2F0YWxvZygib3BlbkFjdGlvbiIpfSkpO0Mub24oIkdldEF0dGFjaG1lbnRzIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEuZW5zdXJlQ2F0YWxvZygiYXR0YWNobWVudHMiKX0pKTtDLm9uKCJHZXREb2NKU0FjdGlvbnMiLChmdW5jdGlvbihlKXtyZXR1cm4gYS5lbnN1cmVDYXRhbG9nKCJqc0FjdGlvbnMiKX0pKTtDLm9uKCJHZXRQYWdlSlNBY3Rpb25zIiwoZnVuY3Rpb24oe3BhZ2VJbmRleDplfSl7cmV0dXJuIGEuZ2V0UGFnZShlKS50aGVuKChmdW5jdGlvbihlKXtyZXR1cm4gYS5lbnN1cmUoZSwianNBY3Rpb25zIil9KSl9KSk7Qy5vbigiR2V0T3V0bGluZSIsKGZ1bmN0aW9uKGUpe3JldHVybiBhLmVuc3VyZUNhdGFsb2coImRvY3VtZW50T3V0bGluZSIpfSkpO0Mub24oIkdldE9wdGlvbmFsQ29udGVudENvbmZpZyIsKGZ1bmN0aW9uKGUpe3JldHVybiBhLmVuc3VyZUNhdGFsb2coIm9wdGlvbmFsQ29udGVudENvbmZpZyIpfSkpO0Mub24oIkdldFBlcm1pc3Npb25zIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEuZW5zdXJlQ2F0YWxvZygicGVybWlzc2lvbnMiKX0pKTtDLm9uKCJHZXRNZXRhZGF0YSIsKGZ1bmN0aW9uKGUpe3JldHVybiBQcm9taXNlLmFsbChbYS5lbnN1cmVEb2MoImRvY3VtZW50SW5mbyIpLGEuZW5zdXJlQ2F0YWxvZygibWV0YWRhdGEiKV0pfSkpO0Mub24oIkdldE1hcmtJbmZvIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEuZW5zdXJlQ2F0YWxvZygibWFya0luZm8iKX0pKTtDLm9uKCJHZXREYXRhIiwoZnVuY3Rpb24oZSl7cmV0dXJuIGEucmVxdWVzdExvYWRlZFN0cmVhbSgpLnRoZW4oKGZ1bmN0aW9uKGUpe3JldHVybiBlLmJ5dGVzfSkpfSkpO0Mub24oIkdldEFubm90YXRpb25zIiwoZnVuY3Rpb24oe3BhZ2VJbmRleDplLGludGVudDp0fSl7cmV0dXJuIGEuZ2V0UGFnZShlKS50aGVuKChmdW5jdGlvbihhKXtjb25zdCByPW5ldyBXb3JrZXJUYXNrKGBHZXRBbm5vdGF0aW9uczogcGFnZSAke2V9YCk7c3RhcnRXb3JrZXJUYXNrKHIpO3JldHVybiBhLmdldEFubm90YXRpb25zRGF0YShDLHIsdCkudGhlbigoZT0+e2ZpbmlzaFdvcmtlclRhc2socik7cmV0dXJuIGV9KSwoZT0+e2ZpbmlzaFdvcmtlclRhc2socik7dGhyb3cgZX0pKX0pKX0pKTtDLm9uKCJHZXRGaWVsZE9iamVjdHMiLChmdW5jdGlvbihlKXtyZXR1cm4gYS5lbnN1cmVEb2MoImZpZWxkT2JqZWN0cyIpfSkpO0Mub24oIkhhc0pTQWN0aW9ucyIsKGZ1bmN0aW9uKGUpe3JldHVybiBhLmVuc3VyZURvYygiaGFzSlNBY3Rpb25zIil9KSk7Qy5vbigiR2V0Q2FsY3VsYXRpb25PcmRlcklkcyIsKGZ1bmN0aW9uKGUpe3JldHVybiBhLmVuc3VyZURvYygiY2FsY3VsYXRpb25PcmRlcklkcyIpfSkpO0Mub24oIlNhdmVEb2N1bWVudCIsKGFzeW5jIGZ1bmN0aW9uKHtpc1B1cmVYZmE6ZSxudW1QYWdlczp0LGFubm90YXRpb25TdG9yYWdlOnMsZmlsZW5hbWU6Y30pe2NvbnN0IGg9W2EucmVxdWVzdExvYWRlZFN0cmVhbSgpLGEuZW5zdXJlQ2F0YWxvZygiYWNyb0Zvcm0iKSxhLmVuc3VyZUNhdGFsb2coImFjcm9Gb3JtUmVmIiksYS5lbnN1cmVEb2MoInN0YXJ0WFJlZiIpLGEuZW5zdXJlRG9jKCJ4cmVmIiksYS5lbnN1cmVEb2MoImxpbmVhcml6YXRpb24iKSxhLmVuc3VyZUNhdGFsb2coInN0cnVjdFRyZWVSb290IildLHU9W10sZj1lP251bGw6KDAsbi5nZXROZXdBbm5vdGF0aW9uc01hcCkocyksW2cscCxtLGIseSx3LFNdPWF3YWl0IFByb21pc2UuYWxsKGgpLHg9eS50cmFpbGVyLmdldFJhdygiUm9vdCIpfHxudWxsO2xldCBrO2lmKGYpe1M/YXdhaXQgUy5jYW5VcGRhdGVTdHJ1Y3RUcmVlKHtwZGZNYW5hZ2VyOmEsbmV3QW5ub3RhdGlvbnNCeVBhZ2U6Zn0pJiYoaz1TKTphd2FpdCBkLlN0cnVjdFRyZWVSb290LmNhbkNyZWF0ZVN0cnVjdHVyZVRyZWUoe2NhdGFsb2dSZWY6eCxwZGZNYW5hZ2VyOmEsbmV3QW5ub3RhdGlvbnNCeVBhZ2U6Zn0pJiYoaz1udWxsKTtjb25zdCBlPW8uQW5ub3RhdGlvbkZhY3RvcnkuZ2VuZXJhdGVJbWFnZXMocy52YWx1ZXMoKSx5LGEuZXZhbHVhdG9yT3B0aW9ucy5pc09mZnNjcmVlbkNhbnZhc1N1cHBvcnRlZCksdD12b2lkIDA9PT1rP3U6W107Zm9yKGNvbnN0W3Isbl1vZiBmKXQucHVzaChhLmdldFBhZ2UocikudGhlbigodD0+e2NvbnN0IGE9bmV3IFdvcmtlclRhc2soYFNhdmUgKGVkaXRvcik6IHBhZ2UgJHtyfWApO3JldHVybiB0LnNhdmVOZXdBbm5vdGF0aW9ucyhDLGEsbixlKS5maW5hbGx5KChmdW5jdGlvbigpe2ZpbmlzaFdvcmtlclRhc2soYSl9KSl9KSkpO251bGw9PT1rP3UucHVzaChQcm9taXNlLmFsbCh0KS50aGVuKChhc3luYyBlPT57YXdhaXQgZC5TdHJ1Y3RUcmVlUm9vdC5jcmVhdGVTdHJ1Y3R1cmVUcmVlKHtuZXdBbm5vdGF0aW9uc0J5UGFnZTpmLHhyZWY6eSxjYXRhbG9nUmVmOngscGRmTWFuYWdlcjphLG5ld1JlZnM6ZX0pO3JldHVybiBlfSkpKTprJiZ1LnB1c2goUHJvbWlzZS5hbGwodCkudGhlbigoYXN5bmMgZT0+e2F3YWl0IGsudXBkYXRlU3RydWN0dXJlVHJlZSh7bmV3QW5ub3RhdGlvbnNCeVBhZ2U6ZixwZGZNYW5hZ2VyOmEsbmV3UmVmczplfSk7cmV0dXJuIGV9KSkpfWlmKGUpdS5wdXNoKGEuc2VyaWFsaXplWGZhRGF0YShzKSk7ZWxzZSBmb3IobGV0IGU9MDtlPHQ7ZSsrKXUucHVzaChhLmdldFBhZ2UoZSkudGhlbigoZnVuY3Rpb24odCl7Y29uc3QgYT1uZXcgV29ya2VyVGFzayhgU2F2ZTogcGFnZSAke2V9YCk7cmV0dXJuIHQuc2F2ZShDLGEscykuZmluYWxseSgoZnVuY3Rpb24oKXtmaW5pc2hXb3JrZXJUYXNrKGEpfSkpfSkpKTtjb25zdCB2PWF3YWl0IFByb21pc2UuYWxsKHUpO2xldCBGPVtdLE89bnVsbDtpZihlKXtPPXZbMF07aWYoIU8pcmV0dXJuIGcuYnl0ZXN9ZWxzZXtGPXYuZmxhdCgyKTtpZigwPT09Ri5sZW5ndGgpcmV0dXJuIGcuYnl0ZXN9Y29uc3QgVD1tJiZwIGluc3RhbmNlb2YgaS5EaWN0JiZGLnNvbWUoKGU9PmUubmVlZEFwcGVhcmFuY2VzKSksTT1wIGluc3RhbmNlb2YgaS5EaWN0JiZwLmdldCgiWEZBIil8fG51bGw7bGV0IEQ9bnVsbCxFPSExO2lmKEFycmF5LmlzQXJyYXkoTSkpe2ZvcihsZXQgZT0wLHQ9TS5sZW5ndGg7ZTx0O2UrPTIpaWYoImRhdGFzZXRzIj09PU1bZV0pe0Q9TVtlKzFdO0U9ITB9bnVsbD09PUQmJihEPXkuZ2V0TmV3VGVtcG9yYXJ5UmVmKCkpfWVsc2UgTSYmKDAsci53YXJuKSgiVW5zdXBwb3J0ZWQgWEZBIHR5cGUuIik7bGV0IE49T2JqZWN0LmNyZWF0ZShudWxsKTtpZih5LnRyYWlsZXIpe2NvbnN0IGU9T2JqZWN0LmNyZWF0ZShudWxsKSx0PXkudHJhaWxlci5nZXQoIkluZm8iKXx8bnVsbDt0IGluc3RhbmNlb2YgaS5EaWN0JiZ0LmZvckVhY2goKCh0LGEpPT57InN0cmluZyI9PXR5cGVvZiBhJiYoZVt0XT0oMCxyLnN0cmluZ1RvUERGU3RyaW5nKShhKSl9KSk7Tj17cm9vdFJlZjp4LGVuY3J5cHRSZWY6eS50cmFpbGVyLmdldFJhdygiRW5jcnlwdCIpfHxudWxsLG5ld1JlZjp5LmdldE5ld1RlbXBvcmFyeVJlZigpLGluZm9SZWY6eS50cmFpbGVyLmdldFJhdygiSW5mbyIpfHxudWxsLGluZm86ZSxmaWxlSWRzOnkudHJhaWxlci5nZXQoIklEIil8fG51bGwsc3RhcnRYUmVmOnc/Yjp5Lmxhc3RYUmVmU3RyZWFtUG9zPz9iLGZpbGVuYW1lOmN9fXJldHVybigwLGwuaW5jcmVtZW50YWxVcGRhdGUpKHtvcmlnaW5hbERhdGE6Zy5ieXRlcyx4cmVmSW5mbzpOLG5ld1JlZnM6Rix4cmVmOnksaGFzWGZhOiEhTSx4ZmFEYXRhc2V0c1JlZjpELGhhc1hmYURhdGFzZXRzRW50cnk6RSxuZWVkQXBwZWFyYW5jZXM6VCxhY3JvRm9ybVJlZjptLGFjcm9Gb3JtOnAseGZhRGF0YTpPfSkuZmluYWxseSgoKCk9Pnt5LnJlc2V0TmV3VGVtcG9yYXJ5UmVmKCl9KSl9KSk7Qy5vbigiR2V0T3BlcmF0b3JMaXN0IiwoZnVuY3Rpb24oZSx0KXtjb25zdCBuPWUucGFnZUluZGV4O2EuZ2V0UGFnZShuKS50aGVuKChmdW5jdGlvbihhKXtjb25zdCBpPW5ldyBXb3JrZXJUYXNrKGBHZXRPcGVyYXRvckxpc3Q6IHBhZ2UgJHtufWApO3N0YXJ0V29ya2VyVGFzayhpKTtjb25zdCBzPW0+PXIuVmVyYm9zaXR5TGV2ZWwuSU5GT1M/RGF0ZS5ub3coKTowO2EuZ2V0T3BlcmF0b3JMaXN0KHtoYW5kbGVyOkMsc2luazp0LHRhc2s6aSxpbnRlbnQ6ZS5pbnRlbnQsY2FjaGVLZXk6ZS5jYWNoZUtleSxhbm5vdGF0aW9uU3RvcmFnZTplLmFubm90YXRpb25TdG9yYWdlfSkudGhlbigoZnVuY3Rpb24oZSl7ZmluaXNoV29ya2VyVGFzayhpKTtzJiYoMCxyLmluZm8pKGBwYWdlPSR7bisxfSAtIGdldE9wZXJhdG9yTGlzdDogdGltZT0ke0RhdGUubm93KCktc31tcywgbGVuPSR7ZS5sZW5ndGh9YCk7dC5jbG9zZSgpfSksKGZ1bmN0aW9uKGUpe2ZpbmlzaFdvcmtlclRhc2soaSk7aS50ZXJtaW5hdGVkfHx0LmVycm9yKGUpfSkpfSkpfSkpO0Mub24oIkdldFRleHRDb250ZW50IiwoZnVuY3Rpb24oZSx0KXtjb25zdHtwYWdlSW5kZXg6bixpbmNsdWRlTWFya2VkQ29udGVudDppLGRpc2FibGVOb3JtYWxpemF0aW9uOnN9PWU7YS5nZXRQYWdlKG4pLnRoZW4oKGZ1bmN0aW9uKGUpe2NvbnN0IGE9bmV3IFdvcmtlclRhc2soIkdldFRleHRDb250ZW50OiBwYWdlICIrbik7c3RhcnRXb3JrZXJUYXNrKGEpO2NvbnN0IG89bT49ci5WZXJib3NpdHlMZXZlbC5JTkZPUz9EYXRlLm5vdygpOjA7ZS5leHRyYWN0VGV4dENvbnRlbnQoe2hhbmRsZXI6Qyx0YXNrOmEsc2luazp0LGluY2x1ZGVNYXJrZWRDb250ZW50OmksZGlzYWJsZU5vcm1hbGl6YXRpb246c30pLnRoZW4oKGZ1bmN0aW9uKCl7ZmluaXNoV29ya2VyVGFzayhhKTtvJiYoMCxyLmluZm8pKGBwYWdlPSR7bisxfSAtIGdldFRleHRDb250ZW50OiB0aW1lPWArKERhdGUubm93KCktbykrIm1zIik7dC5jbG9zZSgpfSksKGZ1bmN0aW9uKGUpe2ZpbmlzaFdvcmtlclRhc2soYSk7YS50ZXJtaW5hdGVkfHx0LmVycm9yKGUpfSkpfSkpfSkpO0Mub24oIkdldFN0cnVjdFRyZWUiLChmdW5jdGlvbihlKXtyZXR1cm4gYS5nZXRQYWdlKGUucGFnZUluZGV4KS50aGVuKChmdW5jdGlvbihlKXtyZXR1cm4gYS5lbnN1cmUoZSwiZ2V0U3RydWN0VHJlZSIpfSkpfSkpO0Mub24oIkZvbnRGYWxsYmFjayIsKGZ1bmN0aW9uKGUpe3JldHVybiBhLmZvbnRGYWxsYmFjayhlLmlkLEMpfSkpO0Mub24oIkNsZWFudXAiLChmdW5jdGlvbihlKXtyZXR1cm4gYS5jbGVhbnVwKCEwKX0pKTtDLm9uKCJUZXJtaW5hdGUiLChmdW5jdGlvbihlKXtmPSEwO2NvbnN0IHQ9W107aWYoYSl7YS50ZXJtaW5hdGUobmV3IHIuQWJvcnRFeGNlcHRpb24oIldvcmtlciB3YXMgdGVybWluYXRlZC4iKSk7Y29uc3QgZT1hLmNsZWFudXAoKTt0LnB1c2goZSk7YT1udWxsfWVsc2UoMCxjLmNsZWFyR2xvYmFsQ2FjaGVzKSgpO2cmJmcobmV3IHIuQWJvcnRFeGNlcHRpb24oIldvcmtlciB3YXMgdGVybWluYXRlZC4iKSk7Zm9yKGNvbnN0IGUgb2YgcCl7dC5wdXNoKGUuZmluaXNoZWQpO2UudGVybWluYXRlKCl9cmV0dXJuIFByb21pc2UuYWxsKHQpLnRoZW4oKGZ1bmN0aW9uKCl7Qy5kZXN0cm95KCk7Qz1udWxsfSkpfSkpO0Mub24oIlJlYWR5IiwoZnVuY3Rpb24odCl7IWZ1bmN0aW9uIHNldHVwRG9jKGUpe2Z1bmN0aW9uIG9uU3VjY2VzcyhlKXtlbnN1cmVOb3RUZXJtaW5hdGVkKCk7Qy5zZW5kKCJHZXREb2MiLHtwZGZJbmZvOmV9KX1mdW5jdGlvbiBvbkZhaWx1cmUoZSl7ZW5zdXJlTm90VGVybWluYXRlZCgpO2lmKGUgaW5zdGFuY2VvZiByLlBhc3N3b3JkRXhjZXB0aW9uKXtjb25zdCB0PW5ldyBXb3JrZXJUYXNrKGBQYXNzd29yZEV4Y2VwdGlvbjogcmVzcG9uc2UgJHtlLmNvZGV9YCk7c3RhcnRXb3JrZXJUYXNrKHQpO0Muc2VuZFdpdGhQcm9taXNlKCJQYXNzd29yZFJlcXVlc3QiLGUpLnRoZW4oKGZ1bmN0aW9uKHtwYXNzd29yZDplfSl7ZmluaXNoV29ya2VyVGFzayh0KTthLnVwZGF0ZVBhc3N3b3JkKGUpO3BkZk1hbmFnZXJSZWFkeSgpfSkpLmNhdGNoKChmdW5jdGlvbigpe2ZpbmlzaFdvcmtlclRhc2sodCk7Qy5zZW5kKCJEb2NFeGNlcHRpb24iLGUpfSkpfWVsc2UgZSBpbnN0YW5jZW9mIHIuSW52YWxpZFBERkV4Y2VwdGlvbnx8ZSBpbnN0YW5jZW9mIHIuTWlzc2luZ1BERkV4Y2VwdGlvbnx8ZSBpbnN0YW5jZW9mIHIuVW5leHBlY3RlZFJlc3BvbnNlRXhjZXB0aW9ufHxlIGluc3RhbmNlb2Ygci5Vbmtub3duRXJyb3JFeGNlcHRpb24/Qy5zZW5kKCJEb2NFeGNlcHRpb24iLGUpOkMuc2VuZCgiRG9jRXhjZXB0aW9uIixuZXcgci5Vbmtub3duRXJyb3JFeGNlcHRpb24oZS5tZXNzYWdlLGUudG9TdHJpbmcoKSkpfWZ1bmN0aW9uIHBkZk1hbmFnZXJSZWFkeSgpe2Vuc3VyZU5vdFRlcm1pbmF0ZWQoKTtsb2FkRG9jdW1lbnQoITEpLnRoZW4ob25TdWNjZXNzLChmdW5jdGlvbihlKXtlbnN1cmVOb3RUZXJtaW5hdGVkKCk7ZSBpbnN0YW5jZW9mIG4uWFJlZlBhcnNlRXhjZXB0aW9uP2EucmVxdWVzdExvYWRlZFN0cmVhbSgpLnRoZW4oKGZ1bmN0aW9uKCl7ZW5zdXJlTm90VGVybWluYXRlZCgpO2xvYWREb2N1bWVudCghMCkudGhlbihvblN1Y2Nlc3Msb25GYWlsdXJlKX0pKTpvbkZhaWx1cmUoZSl9KSl9ZW5zdXJlTm90VGVybWluYXRlZCgpO2dldFBkZk1hbmFnZXIoZSkudGhlbigoZnVuY3Rpb24oZSl7aWYoZil7ZS50ZXJtaW5hdGUobmV3IHIuQWJvcnRFeGNlcHRpb24oIldvcmtlciB3YXMgdGVybWluYXRlZC4iKSk7dGhyb3cgbmV3IEVycm9yKCJXb3JrZXIgd2FzIHRlcm1pbmF0ZWQiKX1hPWU7YS5yZXF1ZXN0TG9hZGVkU3RyZWFtKCEwKS50aGVuKChlPT57Qy5zZW5kKCJEYXRhTG9hZGVkIix7bGVuZ3RoOmUuYnl0ZXMuYnl0ZUxlbmd0aH0pfSkpfSkpLnRoZW4ocGRmTWFuYWdlclJlYWR5LG9uRmFpbHVyZSl9KGUpO2U9bnVsbH0pKTtyZXR1cm4geH1zdGF0aWMgaW5pdGlhbGl6ZUZyb21Qb3J0KGUpe2NvbnN0IHQ9bmV3IGguTWVzc2FnZUhhbmRsZXIoIndvcmtlciIsIm1haW4iLGUpO1dvcmtlck1lc3NhZ2VIYW5kbGVyLnNldHVwKHQsZSk7dC5zZW5kKCJyZWFkeSIsbnVsbCl9fXQuV29ya2VyTWVzc2FnZUhhbmRsZXI9V29ya2VyTWVzc2FnZUhhbmRsZXI7InVuZGVmaW5lZCI9PXR5cGVvZiB3aW5kb3cmJiFyLmlzTm9kZUpTJiYidW5kZWZpbmVkIiE9dHlwZW9mIHNlbGYmJmZ1bmN0aW9uIGlzTWVzc2FnZVBvcnQoZSl7cmV0dXJuImZ1bmN0aW9uIj09dHlwZW9mIGUucG9zdE1lc3NhZ2UmJiJvbm1lc3NhZ2UiaW4gZX0oc2VsZikmJldvcmtlck1lc3NhZ2VIYW5kbGVyLmluaXRpYWxpemVGcm9tUG9ydChzZWxmKX0sKGUsdCk9PntPYmplY3QuZGVmaW5lUHJvcGVydHkodCwiX19lc01vZHVsZSIse3ZhbHVlOiEwfSk7dC5WZXJib3NpdHlMZXZlbD10LlV0aWw9dC5Vbmtub3duRXJyb3JFeGNlcHRpb249dC5VbmV4cGVjdGVkUmVzcG9uc2VFeGNlcHRpb249dC5UZXh0UmVuZGVyaW5nTW9kZT10LlJlbmRlcmluZ0ludGVudEZsYWc9dC5Qcm9taXNlQ2FwYWJpbGl0eT10LlBlcm1pc3Npb25GbGFnPXQuUGFzc3dvcmRSZXNwb25zZXM9dC5QYXNzd29yZEV4Y2VwdGlvbj10LlBhZ2VBY3Rpb25FdmVudFR5cGU9dC5PUFM9dC5NaXNzaW5nUERGRXhjZXB0aW9uPXQuTUFYX0lNQUdFX1NJWkVfVE9fQ0FDSEU9dC5MSU5FX0ZBQ1RPUj10LkxJTkVfREVTQ0VOVF9GQUNUT1I9dC5JbnZhbGlkUERGRXhjZXB0aW9uPXQuSW1hZ2VLaW5kPXQuSURFTlRJVFlfTUFUUklYPXQuRm9ybWF0RXJyb3I9dC5GZWF0dXJlVGVzdD10LkZPTlRfSURFTlRJVFlfTUFUUklYPXQuRG9jdW1lbnRBY3Rpb25FdmVudFR5cGU9dC5DTWFwQ29tcHJlc3Npb25UeXBlPXQuQmFzZUV4Y2VwdGlvbj10LkJBU0VMSU5FX0ZBQ1RPUj10LkFubm90YXRpb25UeXBlPXQuQW5ub3RhdGlvblJlcGx5VHlwZT10LkFubm90YXRpb25QcmVmaXg9dC5Bbm5vdGF0aW9uTW9kZT10LkFubm90YXRpb25GbGFnPXQuQW5ub3RhdGlvbkZpZWxkRmxhZz10LkFubm90YXRpb25FZGl0b3JUeXBlPXQuQW5ub3RhdGlvbkVkaXRvclByZWZpeD10LkFubm90YXRpb25FZGl0b3JQYXJhbXNUeXBlPXQuQW5ub3RhdGlvbkJvcmRlclN0eWxlVHlwZT10LkFubm90YXRpb25BY3Rpb25FdmVudFR5cGU9dC5BYm9ydEV4Y2VwdGlvbj12b2lkIDA7dC5hc3NlcnQ9ZnVuY3Rpb24gYXNzZXJ0KGUsdCl7ZXx8dW5yZWFjaGFibGUodCl9O3QuYnl0ZXNUb1N0cmluZz1ieXRlc1RvU3RyaW5nO3QuY3JlYXRlVmFsaWRBYnNvbHV0ZVVybD1mdW5jdGlvbiBjcmVhdGVWYWxpZEFic29sdXRlVXJsKGUsdD1udWxsLGE9bnVsbCl7aWYoIWUpcmV0dXJuIG51bGw7dHJ5e2lmKGEmJiJzdHJpbmciPT10eXBlb2YgZSl7aWYoYS5hZGREZWZhdWx0UHJvdG9jb2wmJmUuc3RhcnRzV2l0aCgid3d3LiIpKXtjb25zdCB0PWUubWF0Y2goL1wuL2cpO3Q/Lmxlbmd0aD49MiYmKGU9YGh0dHA6Ly8ke2V9YCl9aWYoYS50cnlDb252ZXJ0RW5jb2RpbmcpdHJ5e2U9c3RyaW5nVG9VVEY4U3RyaW5nKGUpfWNhdGNoe319Y29uc3Qgcj10P25ldyBVUkwoZSx0KTpuZXcgVVJMKGUpO2lmKGZ1bmN0aW9uIF9pc1ZhbGlkUHJvdG9jb2woZSl7c3dpdGNoKGU/LnByb3RvY29sKXtjYXNlImh0dHA6IjpjYXNlImh0dHBzOiI6Y2FzZSJmdHA6IjpjYXNlIm1haWx0bzoiOmNhc2UidGVsOiI6cmV0dXJuITA7ZGVmYXVsdDpyZXR1cm4hMX19KHIpKXJldHVybiByfWNhdGNoe31yZXR1cm4gbnVsbH07dC5nZXRNb2RpZmljYXRpb25EYXRlPWZ1bmN0aW9uIGdldE1vZGlmaWNhdGlvbkRhdGUoZT1uZXcgRGF0ZSl7cmV0dXJuW2UuZ2V0VVRDRnVsbFllYXIoKS50b1N0cmluZygpLChlLmdldFVUQ01vbnRoKCkrMSkudG9TdHJpbmcoKS5wYWRTdGFydCgyLCIwIiksZS5nZXRVVENEYXRlKCkudG9TdHJpbmcoKS5wYWRTdGFydCgyLCIwIiksZS5nZXRVVENIb3VycygpLnRvU3RyaW5nKCkucGFkU3RhcnQoMiwiMCIpLGUuZ2V0VVRDTWludXRlcygpLnRvU3RyaW5nKCkucGFkU3RhcnQoMiwiMCIpLGUuZ2V0VVRDU2Vjb25kcygpLnRvU3RyaW5nKCkucGFkU3RhcnQoMiwiMCIpXS5qb2luKCIiKX07dC5nZXRVdWlkPWZ1bmN0aW9uIGdldFV1aWQoKXtpZigidW5kZWZpbmVkIiE9dHlwZW9mIGNyeXB0byYmImZ1bmN0aW9uIj09dHlwZW9mIGNyeXB0bz8ucmFuZG9tVVVJRClyZXR1cm4gY3J5cHRvLnJhbmRvbVVVSUQoKTtjb25zdCBlPW5ldyBVaW50OEFycmF5KDMyKTtpZigidW5kZWZpbmVkIiE9dHlwZW9mIGNyeXB0byYmImZ1bmN0aW9uIj09dHlwZW9mIGNyeXB0bz8uZ2V0UmFuZG9tVmFsdWVzKWNyeXB0by5nZXRSYW5kb21WYWx1ZXMoZSk7ZWxzZSBmb3IobGV0IHQ9MDt0PDMyO3QrKyllW3RdPU1hdGguZmxvb3IoMjU1Kk1hdGgucmFuZG9tKCkpO3JldHVybiBieXRlc1RvU3RyaW5nKGUpfTt0LmdldFZlcmJvc2l0eUxldmVsPWZ1bmN0aW9uIGdldFZlcmJvc2l0eUxldmVsKCl7cmV0dXJuIG59O3QuaW5mbz1mdW5jdGlvbiBpbmZvKGUpe24+PXIuSU5GT1MmJmNvbnNvbGUubG9nKGBJbmZvOiAke2V9YCl9O3QuaXNBcnJheUJ1ZmZlcj1mdW5jdGlvbiBpc0FycmF5QnVmZmVyKGUpe3JldHVybiJvYmplY3QiPT10eXBlb2YgZSYmdm9pZCAwIT09ZT8uYnl0ZUxlbmd0aH07dC5pc0FycmF5RXF1YWw9ZnVuY3Rpb24gaXNBcnJheUVxdWFsKGUsdCl7aWYoZS5sZW5ndGghPT10Lmxlbmd0aClyZXR1cm4hMTtmb3IobGV0IGE9MCxyPWUubGVuZ3RoO2E8cjthKyspaWYoZVthXSE9PXRbYV0pcmV0dXJuITE7cmV0dXJuITB9O3QuaXNOb2RlSlM9dm9pZCAwO3Qubm9ybWFsaXplVW5pY29kZT1mdW5jdGlvbiBub3JtYWxpemVVbmljb2RlKGUpe2lmKCFjKXtjPS8oW1x1MDBhMFx1MDBiNVx1MDM3ZVx1MGViM1x1MjAwMC1cdTIwMGFcdTIwMmZcdTIxMjZcdWZiMDAtXHVmYjA0XHVmYjA2XHVmYjIwLVx1ZmIzNlx1ZmIzOC1cdWZiM2NcdWZiM2VcdWZiNDAtXHVmYjQxXHVmYjQzLVx1ZmI0NFx1ZmI0Ni1cdWZiYTFcdWZiYTQtXHVmYmE5XHVmYmFlLVx1ZmJiMVx1ZmJkMy1cdWZiZGNcdWZiZGUtXHVmYmU3XHVmYmVhLVx1ZmJmOFx1ZmJmYy1cdWZiZmRcdWZjMDAtXHVmYzVkXHVmYzY0LVx1ZmNmMVx1ZmNmNS1cdWZkM2RcdWZkODhcdWZkZjRcdWZkZmEtXHVmZGZiXHVmZTcxXHVmZTc3XHVmZTc5XHVmZTdiXHVmZTdkXSspfChcdWZiMDUrKS9ndTtsPW5ldyBNYXAoW1si76yFIiwixb90Il1dKX1yZXR1cm4gZS5yZXBsYWNlQWxsKGMsKChlLHQsYSk9PnQ/dC5ub3JtYWxpemUoIk5GS0MiKTpsLmdldChhKSkpfTt0Lm9iamVjdEZyb21NYXA9ZnVuY3Rpb24gb2JqZWN0RnJvbU1hcChlKXtjb25zdCB0PU9iamVjdC5jcmVhdGUobnVsbCk7Zm9yKGNvbnN0W2Escl1vZiBlKXRbYV09cjtyZXR1cm4gdH07dC5vYmplY3RTaXplPWZ1bmN0aW9uIG9iamVjdFNpemUoZSl7cmV0dXJuIE9iamVjdC5rZXlzKGUpLmxlbmd0aH07dC5zZXRWZXJib3NpdHlMZXZlbD1mdW5jdGlvbiBzZXRWZXJib3NpdHlMZXZlbChlKXtOdW1iZXIuaXNJbnRlZ2VyKGUpJiYobj1lKX07dC5zaGFkb3c9c2hhZG93O3Quc3RyaW5nMzI9ZnVuY3Rpb24gc3RyaW5nMzIoZSl7cmV0dXJuIFN0cmluZy5mcm9tQ2hhckNvZGUoZT4+MjQmMjU1LGU+PjE2JjI1NSxlPj44JjI1NSwyNTUmZSl9O3Quc3RyaW5nVG9CeXRlcz1zdHJpbmdUb0J5dGVzO3Quc3RyaW5nVG9QREZTdHJpbmc9ZnVuY3Rpb24gc3RyaW5nVG9QREZTdHJpbmcoZSl7aWYoZVswXT49IsOvIil7bGV0IHQ7IsO+Ij09PWVbMF0mJiLDvyI9PT1lWzFdP3Q9InV0Zi0xNmJlIjoiw78iPT09ZVswXSYmIsO+Ij09PWVbMV0/dD0idXRmLTE2bGUiOiLDryI9PT1lWzBdJiYiwrsiPT09ZVsxXSYmIsK/Ij09PWVbMl0mJih0PSJ1dGYtOCIpO2lmKHQpdHJ5e2NvbnN0IGE9bmV3IFRleHREZWNvZGVyKHQse2ZhdGFsOiEwfSkscj1zdHJpbmdUb0J5dGVzKGUpO3JldHVybiBhLmRlY29kZShyKX1jYXRjaChlKXt3YXJuKGBzdHJpbmdUb1BERlN0cmluZzogIiR7ZX0iLmApfX1jb25zdCB0PVtdO2ZvcihsZXQgYT0wLHI9ZS5sZW5ndGg7YTxyO2ErKyl7Y29uc3Qgcj1vW2UuY2hhckNvZGVBdChhKV07dC5wdXNoKHI/U3RyaW5nLmZyb21DaGFyQ29kZShyKTplLmNoYXJBdChhKSl9cmV0dXJuIHQuam9pbigiIil9O3Quc3RyaW5nVG9VVEY4U3RyaW5nPXN0cmluZ1RvVVRGOFN0cmluZzt0LnVucmVhY2hhYmxlPXVucmVhY2hhYmxlO3QudXRmOFN0cmluZ1RvU3RyaW5nPWZ1bmN0aW9uIHV0ZjhTdHJpbmdUb1N0cmluZyhlKXtyZXR1cm4gdW5lc2NhcGUoZW5jb2RlVVJJQ29tcG9uZW50KGUpKX07dC53YXJuPXdhcm47Y29uc3QgYT0hKCJvYmplY3QiIT10eXBlb2YgcHJvY2Vzc3x8cHJvY2VzcysiIiE9IltvYmplY3QgcHJvY2Vzc10ifHxwcm9jZXNzLnZlcnNpb25zLm53fHxwcm9jZXNzLnZlcnNpb25zLmVsZWN0cm9uJiZwcm9jZXNzLnR5cGUmJiJicm93c2VyIiE9PXByb2Nlc3MudHlwZSk7dC5pc05vZGVKUz1hO3QuSURFTlRJVFlfTUFUUklYPVsxLDAsMCwxLDAsMF07dC5GT05UX0lERU5USVRZX01BVFJJWD1bLjAwMSwwLDAsLjAwMSwwLDBdO3QuTUFYX0lNQUdFX1NJWkVfVE9fQ0FDSEU9MWU3O3QuTElORV9GQUNUT1I9MS4zNTt0LkxJTkVfREVTQ0VOVF9GQUNUT1I9LjM1O3QuQkFTRUxJTkVfRkFDVE9SPS4yNTkyNTkyNTkyNTkyNTkyNDt0LlJlbmRlcmluZ0ludGVudEZsYWc9e0FOWToxLERJU1BMQVk6MixQUklOVDo0LFNBVkU6OCxBTk5PVEFUSU9OU19GT1JNUzoxNixBTk5PVEFUSU9OU19TVE9SQUdFOjMyLEFOTk9UQVRJT05TX0RJU0FCTEU6NjQsT1BMSVNUOjI1Nn07dC5Bbm5vdGF0aW9uTW9kZT17RElTQUJMRTowLEVOQUJMRToxLEVOQUJMRV9GT1JNUzoyLEVOQUJMRV9TVE9SQUdFOjN9O3QuQW5ub3RhdGlvbkVkaXRvclByZWZpeD0icGRmanNfaW50ZXJuYWxfZWRpdG9yXyI7dC5Bbm5vdGF0aW9uRWRpdG9yVHlwZT17RElTQUJMRTotMSxOT05FOjAsRlJFRVRFWFQ6MyxTVEFNUDoxMyxJTks6MTV9O3QuQW5ub3RhdGlvbkVkaXRvclBhcmFtc1R5cGU9e1JFU0laRToxLENSRUFURToyLEZSRUVURVhUX1NJWkU6MTEsRlJFRVRFWFRfQ09MT1I6MTIsRlJFRVRFWFRfT1BBQ0lUWToxMyxJTktfQ09MT1I6MjEsSU5LX1RISUNLTkVTUzoyMixJTktfT1BBQ0lUWToyM307dC5QZXJtaXNzaW9uRmxhZz17UFJJTlQ6NCxNT0RJRllfQ09OVEVOVFM6OCxDT1BZOjE2LE1PRElGWV9BTk5PVEFUSU9OUzozMixGSUxMX0lOVEVSQUNUSVZFX0ZPUk1TOjI1NixDT1BZX0ZPUl9BQ0NFU1NJQklMSVRZOjUxMixBU1NFTUJMRToxMDI0LFBSSU5UX0hJR0hfUVVBTElUWToyMDQ4fTt0LlRleHRSZW5kZXJpbmdNb2RlPXtGSUxMOjAsU1RST0tFOjEsRklMTF9TVFJPS0U6MixJTlZJU0lCTEU6MyxGSUxMX0FERF9UT19QQVRIOjQsU1RST0tFX0FERF9UT19QQVRIOjUsRklMTF9TVFJPS0VfQUREX1RPX1BBVEg6NixBRERfVE9fUEFUSDo3LEZJTExfU1RST0tFX01BU0s6MyxBRERfVE9fUEFUSF9GTEFHOjR9O3QuSW1hZ2VLaW5kPXtHUkFZU0NBTEVfMUJQUDoxLFJHQl8yNEJQUDoyLFJHQkFfMzJCUFA6M307dC5Bbm5vdGF0aW9uVHlwZT17VEVYVDoxLExJTks6MixGUkVFVEVYVDozLExJTkU6NCxTUVVBUkU6NSxDSVJDTEU6NixQT0xZR09OOjcsUE9MWUxJTkU6OCxISUdITElHSFQ6OSxVTkRFUkxJTkU6MTAsU1FVSUdHTFk6MTEsU1RSSUtFT1VUOjEyLFNUQU1QOjEzLENBUkVUOjE0LElOSzoxNSxQT1BVUDoxNixGSUxFQVRUQUNITUVOVDoxNyxTT1VORDoxOCxNT1ZJRToxOSxXSURHRVQ6MjAsU0NSRUVOOjIxLFBSSU5URVJNQVJLOjIyLFRSQVBORVQ6MjMsV0FURVJNQVJLOjI0LFRIUkVFRDoyNSxSRURBQ1Q6MjZ9O3QuQW5ub3RhdGlvblJlcGx5VHlwZT17R1JPVVA6Ikdyb3VwIixSRVBMWToiUiJ9O3QuQW5ub3RhdGlvbkZsYWc9e0lOVklTSUJMRToxLEhJRERFTjoyLFBSSU5UOjQsTk9aT09NOjgsTk9ST1RBVEU6MTYsTk9WSUVXOjMyLFJFQURPTkxZOjY0LExPQ0tFRDoxMjgsVE9HR0xFTk9WSUVXOjI1NixMT0NLRURDT05URU5UUzo1MTJ9O3QuQW5ub3RhdGlvbkZpZWxkRmxhZz17UkVBRE9OTFk6MSxSRVFVSVJFRDoyLE5PRVhQT1JUOjQsTVVMVElMSU5FOjQwOTYsUEFTU1dPUkQ6ODE5MixOT1RPR0dMRVRPT0ZGOjE2Mzg0LFJBRElPOjMyNzY4LFBVU0hCVVRUT046NjU1MzYsQ09NQk86MTMxMDcyLEVESVQ6MjYyMTQ0LFNPUlQ6NTI0Mjg4LEZJTEVTRUxFQ1Q6MTA0ODU3NixNVUxUSVNFTEVDVDoyMDk3MTUyLERPTk9UU1BFTExDSEVDSzo0MTk0MzA0LERPTk9UU0NST0xMOjgzODg2MDgsQ09NQjoxNjc3NzIxNixSSUNIVEVYVDozMzU1NDQzMixSQURJT1NJTlVOSVNPTjozMzU1NDQzMixDT01NSVRPTlNFTENIQU5HRTo2NzEwODg2NH07dC5Bbm5vdGF0aW9uQm9yZGVyU3R5bGVUeXBlPXtTT0xJRDoxLERBU0hFRDoyLEJFVkVMRUQ6MyxJTlNFVDo0LFVOREVSTElORTo1fTt0LkFubm90YXRpb25BY3Rpb25FdmVudFR5cGU9e0U6Ik1vdXNlIEVudGVyIixYOiJNb3VzZSBFeGl0IixEOiJNb3VzZSBEb3duIixVOiJNb3VzZSBVcCIsRm86IkZvY3VzIixCbDoiQmx1ciIsUE86IlBhZ2VPcGVuIixQQzoiUGFnZUNsb3NlIixQVjoiUGFnZVZpc2libGUiLFBJOiJQYWdlSW52aXNpYmxlIixLOiJLZXlzdHJva2UiLEY6IkZvcm1hdCIsVjoiVmFsaWRhdGUiLEM6IkNhbGN1bGF0ZSJ9O3QuRG9jdW1lbnRBY3Rpb25FdmVudFR5cGU9e1dDOiJXaWxsQ2xvc2UiLFdTOiJXaWxsU2F2ZSIsRFM6IkRpZFNhdmUiLFdQOiJXaWxsUHJpbnQiLERQOiJEaWRQcmludCJ9O3QuUGFnZUFjdGlvbkV2ZW50VHlwZT17TzoiUGFnZU9wZW4iLEM6IlBhZ2VDbG9zZSJ9O2NvbnN0IHI9e0VSUk9SUzowLFdBUk5JTkdTOjEsSU5GT1M6NX07dC5WZXJib3NpdHlMZXZlbD1yO3QuQ01hcENvbXByZXNzaW9uVHlwZT17Tk9ORTowLEJJTkFSWToxfTt0Lk9QUz17ZGVwZW5kZW5jeToxLHNldExpbmVXaWR0aDoyLHNldExpbmVDYXA6MyxzZXRMaW5lSm9pbjo0LHNldE1pdGVyTGltaXQ6NSxzZXREYXNoOjYsc2V0UmVuZGVyaW5nSW50ZW50Ojcsc2V0RmxhdG5lc3M6OCxzZXRHU3RhdGU6OSxzYXZlOjEwLHJlc3RvcmU6MTEsdHJhbnNmb3JtOjEyLG1vdmVUbzoxMyxsaW5lVG86MTQsY3VydmVUbzoxNSxjdXJ2ZVRvMjoxNixjdXJ2ZVRvMzoxNyxjbG9zZVBhdGg6MTgscmVjdGFuZ2xlOjE5LHN0cm9rZToyMCxjbG9zZVN0cm9rZToyMSxmaWxsOjIyLGVvRmlsbDoyMyxmaWxsU3Ryb2tlOjI0LGVvRmlsbFN0cm9rZToyNSxjbG9zZUZpbGxTdHJva2U6MjYsY2xvc2VFT0ZpbGxTdHJva2U6MjcsZW5kUGF0aDoyOCxjbGlwOjI5LGVvQ2xpcDozMCxiZWdpblRleHQ6MzEsZW5kVGV4dDozMixzZXRDaGFyU3BhY2luZzozMyxzZXRXb3JkU3BhY2luZzozNCxzZXRIU2NhbGU6MzUsc2V0TGVhZGluZzozNixzZXRGb250OjM3LHNldFRleHRSZW5kZXJpbmdNb2RlOjM4LHNldFRleHRSaXNlOjM5LG1vdmVUZXh0OjQwLHNldExlYWRpbmdNb3ZlVGV4dDo0MSxzZXRUZXh0TWF0cml4OjQyLG5leHRMaW5lOjQzLHNob3dUZXh0OjQ0LHNob3dTcGFjZWRUZXh0OjQ1LG5leHRMaW5lU2hvd1RleHQ6NDYsbmV4dExpbmVTZXRTcGFjaW5nU2hvd1RleHQ6NDcsc2V0Q2hhcldpZHRoOjQ4LHNldENoYXJXaWR0aEFuZEJvdW5kczo0OSxzZXRTdHJva2VDb2xvclNwYWNlOjUwLHNldEZpbGxDb2xvclNwYWNlOjUxLHNldFN0cm9rZUNvbG9yOjUyLHNldFN0cm9rZUNvbG9yTjo1MyxzZXRGaWxsQ29sb3I6NTQsc2V0RmlsbENvbG9yTjo1NSxzZXRTdHJva2VHcmF5OjU2LHNldEZpbGxHcmF5OjU3LHNldFN0cm9rZVJHQkNvbG9yOjU4LHNldEZpbGxSR0JDb2xvcjo1OSxzZXRTdHJva2VDTVlLQ29sb3I6NjAsc2V0RmlsbENNWUtDb2xvcjo2MSxzaGFkaW5nRmlsbDo2MixiZWdpbklubGluZUltYWdlOjYzLGJlZ2luSW1hZ2VEYXRhOjY0LGVuZElubGluZUltYWdlOjY1LHBhaW50WE9iamVjdDo2NixtYXJrUG9pbnQ6NjcsbWFya1BvaW50UHJvcHM6NjgsYmVnaW5NYXJrZWRDb250ZW50OjY5LGJlZ2luTWFya2VkQ29udGVudFByb3BzOjcwLGVuZE1hcmtlZENvbnRlbnQ6NzEsYmVnaW5Db21wYXQ6NzIsZW5kQ29tcGF0OjczLHBhaW50Rm9ybVhPYmplY3RCZWdpbjo3NCxwYWludEZvcm1YT2JqZWN0RW5kOjc1LGJlZ2luR3JvdXA6NzYsZW5kR3JvdXA6NzcsYmVnaW5Bbm5vdGF0aW9uOjgwLGVuZEFubm90YXRpb246ODEscGFpbnRJbWFnZU1hc2tYT2JqZWN0OjgzLHBhaW50SW1hZ2VNYXNrWE9iamVjdEdyb3VwOjg0LHBhaW50SW1hZ2VYT2JqZWN0Ojg1LHBhaW50SW5saW5lSW1hZ2VYT2JqZWN0Ojg2LHBhaW50SW5saW5lSW1hZ2VYT2JqZWN0R3JvdXA6ODcscGFpbnRJbWFnZVhPYmplY3RSZXBlYXQ6ODgscGFpbnRJbWFnZU1hc2tYT2JqZWN0UmVwZWF0Ojg5LHBhaW50U29saWRDb2xvckltYWdlTWFzazo5MCxjb25zdHJ1Y3RQYXRoOjkxfTt0LlBhc3N3b3JkUmVzcG9uc2VzPXtORUVEX1BBU1NXT1JEOjEsSU5DT1JSRUNUX1BBU1NXT1JEOjJ9O2xldCBuPXIuV0FSTklOR1M7ZnVuY3Rpb24gd2FybihlKXtuPj1yLldBUk5JTkdTJiZjb25zb2xlLmxvZyhgV2FybmluZzogJHtlfWApfWZ1bmN0aW9uIHVucmVhY2hhYmxlKGUpe3Rocm93IG5ldyBFcnJvcihlKX1mdW5jdGlvbiBzaGFkb3coZSx0LGEscj0hMSl7T2JqZWN0LmRlZmluZVByb3BlcnR5KGUsdCx7dmFsdWU6YSxlbnVtZXJhYmxlOiFyLGNvbmZpZ3VyYWJsZTohMCx3cml0YWJsZTohMX0pO3JldHVybiBhfWNvbnN0IGk9ZnVuY3Rpb24gQmFzZUV4Y2VwdGlvbkNsb3N1cmUoKXtmdW5jdGlvbiBCYXNlRXhjZXB0aW9uKGUsdCl7dGhpcy5jb25zdHJ1Y3Rvcj09PUJhc2VFeGNlcHRpb24mJnVucmVhY2hhYmxlKCJDYW5ub3QgaW5pdGlhbGl6ZSBCYXNlRXhjZXB0aW9uLiIpO3RoaXMubWVzc2FnZT1lO3RoaXMubmFtZT10fUJhc2VFeGNlcHRpb24ucHJvdG90eXBlPW5ldyBFcnJvcjtCYXNlRXhjZXB0aW9uLmNvbnN0cnVjdG9yPUJhc2VFeGNlcHRpb247cmV0dXJuIEJhc2VFeGNlcHRpb259KCk7dC5CYXNlRXhjZXB0aW9uPWk7dC5QYXNzd29yZEV4Y2VwdGlvbj1jbGFzcyBQYXNzd29yZEV4Y2VwdGlvbiBleHRlbmRzIGl7Y29uc3RydWN0b3IoZSx0KXtzdXBlcihlLCJQYXNzd29yZEV4Y2VwdGlvbiIpO3RoaXMuY29kZT10fX07dC5Vbmtub3duRXJyb3JFeGNlcHRpb249Y2xhc3MgVW5rbm93bkVycm9yRXhjZXB0aW9uIGV4dGVuZHMgaXtjb25zdHJ1Y3RvcihlLHQpe3N1cGVyKGUsIlVua25vd25FcnJvckV4Y2VwdGlvbiIpO3RoaXMuZGV0YWlscz10fX07dC5JbnZhbGlkUERGRXhjZXB0aW9uPWNsYXNzIEludmFsaWRQREZFeGNlcHRpb24gZXh0ZW5kcyBpe2NvbnN0cnVjdG9yKGUpe3N1cGVyKGUsIkludmFsaWRQREZFeGNlcHRpb24iKX19O3QuTWlzc2luZ1BERkV4Y2VwdGlvbj1jbGFzcyBNaXNzaW5nUERGRXhjZXB0aW9uIGV4dGVuZHMgaXtjb25zdHJ1Y3RvcihlKXtzdXBlcihlLCJNaXNzaW5nUERGRXhjZXB0aW9uIil9fTt0LlVuZXhwZWN0ZWRSZXNwb25zZUV4Y2VwdGlvbj1jbGFzcyBVbmV4cGVjdGVkUmVzcG9uc2VFeGNlcHRpb24gZXh0ZW5kcyBpe2NvbnN0cnVjdG9yKGUsdCl7c3VwZXIoZSwiVW5leHBlY3RlZFJlc3BvbnNlRXhjZXB0aW9uIik7dGhpcy5zdGF0dXM9dH19O3QuRm9ybWF0RXJyb3I9Y2xhc3MgRm9ybWF0RXJyb3IgZXh0ZW5kcyBpe2NvbnN0cnVjdG9yKGUpe3N1cGVyKGUsIkZvcm1hdEVycm9yIil9fTt0LkFib3J0RXhjZXB0aW9uPWNsYXNzIEFib3J0RXhjZXB0aW9uIGV4dGVuZHMgaXtjb25zdHJ1Y3RvcihlKXtzdXBlcihlLCJBYm9ydEV4Y2VwdGlvbiIpfX07ZnVuY3Rpb24gYnl0ZXNUb1N0cmluZyhlKXsib2JqZWN0Ij09dHlwZW9mIGUmJnZvaWQgMCE9PWU/Lmxlbmd0aHx8dW5yZWFjaGFibGUoIkludmFsaWQgYXJndW1lbnQgZm9yIGJ5dGVzVG9TdHJpbmciKTtjb25zdCB0PWUubGVuZ3RoLGE9ODE5MjtpZih0PGEpcmV0dXJuIFN0cmluZy5mcm9tQ2hhckNvZGUuYXBwbHkobnVsbCxlKTtjb25zdCByPVtdO2ZvcihsZXQgbj0wO248dDtuKz1hKXtjb25zdCBpPU1hdGgubWluKG4rYSx0KSxzPWUuc3ViYXJyYXkobixpKTtyLnB1c2goU3RyaW5nLmZyb21DaGFyQ29kZS5hcHBseShudWxsLHMpKX1yZXR1cm4gci5qb2luKCIiKX1mdW5jdGlvbiBzdHJpbmdUb0J5dGVzKGUpeyJzdHJpbmciIT10eXBlb2YgZSYmdW5yZWFjaGFibGUoIkludmFsaWQgYXJndW1lbnQgZm9yIHN0cmluZ1RvQnl0ZXMiKTtjb25zdCB0PWUubGVuZ3RoLGE9bmV3IFVpbnQ4QXJyYXkodCk7Zm9yKGxldCByPTA7cjx0OysrcilhW3JdPTI1NSZlLmNoYXJDb2RlQXQocik7cmV0dXJuIGF9dC5GZWF0dXJlVGVzdD1jbGFzcyBGZWF0dXJlVGVzdHtzdGF0aWMgZ2V0IGlzTGl0dGxlRW5kaWFuKCl7cmV0dXJuIHNoYWRvdyh0aGlzLCJpc0xpdHRsZUVuZGlhbiIsZnVuY3Rpb24gaXNMaXR0bGVFbmRpYW4oKXtjb25zdCBlPW5ldyBVaW50OEFycmF5KDQpO2VbMF09MTtyZXR1cm4gMT09PW5ldyBVaW50MzJBcnJheShlLmJ1ZmZlciwwLDEpWzBdfSgpKX1zdGF0aWMgZ2V0IGlzRXZhbFN1cHBvcnRlZCgpe3JldHVybiBzaGFkb3codGhpcywiaXNFdmFsU3VwcG9ydGVkIixmdW5jdGlvbiBpc0V2YWxTdXBwb3J0ZWQoKXtyZXR1cm4hMX0oKSl9c3RhdGljIGdldCBpc09mZnNjcmVlbkNhbnZhc1N1cHBvcnRlZCgpe3JldHVybiBzaGFkb3codGhpcywiaXNPZmZzY3JlZW5DYW52YXNTdXBwb3J0ZWQiLCJ1bmRlZmluZWQiIT10eXBlb2YgT2Zmc2NyZWVuQ2FudmFzKX1zdGF0aWMgZ2V0IHBsYXRmb3JtKCl7cmV0dXJuInVuZGVmaW5lZCI9PXR5cGVvZiBuYXZpZ2F0b3I/c2hhZG93KHRoaXMsInBsYXRmb3JtIix7aXNXaW46ITEsaXNNYWM6ITF9KTpzaGFkb3codGhpcywicGxhdGZvcm0iLHtpc1dpbjpuYXZpZ2F0b3IucGxhdGZvcm0uaW5jbHVkZXMoIldpbiIpLGlzTWFjOm5hdmlnYXRvci5wbGF0Zm9ybS5pbmNsdWRlcygiTWFjIil9KX1zdGF0aWMgZ2V0IGlzQ1NTUm91bmRTdXBwb3J0ZWQoKXtyZXR1cm4gc2hhZG93KHRoaXMsImlzQ1NTUm91bmRTdXBwb3J0ZWQiLGdsb2JhbFRoaXMuQ1NTPy5zdXBwb3J0cz8uKCJ3aWR0aDogcm91bmQoMS41cHgsIDFweCkiKSl9fTtjb25zdCBzPVsuLi5BcnJheSgyNTYpLmtleXMoKV0ubWFwKChlPT5lLnRvU3RyaW5nKDE2KS5wYWRTdGFydCgyLCIwIikpKTt0LlV0aWw9Y2xhc3MgVXRpbHtzdGF0aWMgbWFrZUhleENvbG9yKGUsdCxhKXtyZXR1cm5gIyR7c1tlXX0ke3NbdF19JHtzW2FdfWB9c3RhdGljIHNjYWxlTWluTWF4KGUsdCl7bGV0IGE7aWYoZVswXSl7aWYoZVswXTwwKXthPXRbMF07dFswXT10WzFdO3RbMV09YX10WzBdKj1lWzBdO3RbMV0qPWVbMF07aWYoZVszXTwwKXthPXRbMl07dFsyXT10WzNdO3RbM109YX10WzJdKj1lWzNdO3RbM10qPWVbM119ZWxzZXthPXRbMF07dFswXT10WzJdO3RbMl09YTthPXRbMV07dFsxXT10WzNdO3RbM109YTtpZihlWzFdPDApe2E9dFsyXTt0WzJdPXRbM107dFszXT1hfXRbMl0qPWVbMV07dFszXSo9ZVsxXTtpZihlWzJdPDApe2E9dFswXTt0WzBdPXRbMV07dFsxXT1hfXRbMF0qPWVbMl07dFsxXSo9ZVsyXX10WzBdKz1lWzRdO3RbMV0rPWVbNF07dFsyXSs9ZVs1XTt0WzNdKz1lWzVdfXN0YXRpYyB0cmFuc2Zvcm0oZSx0KXtyZXR1cm5bZVswXSp0WzBdK2VbMl0qdFsxXSxlWzFdKnRbMF0rZVszXSp0WzFdLGVbMF0qdFsyXStlWzJdKnRbM10sZVsxXSp0WzJdK2VbM10qdFszXSxlWzBdKnRbNF0rZVsyXSp0WzVdK2VbNF0sZVsxXSp0WzRdK2VbM10qdFs1XStlWzVdXX1zdGF0aWMgYXBwbHlUcmFuc2Zvcm0oZSx0KXtyZXR1cm5bZVswXSp0WzBdK2VbMV0qdFsyXSt0WzRdLGVbMF0qdFsxXStlWzFdKnRbM10rdFs1XV19c3RhdGljIGFwcGx5SW52ZXJzZVRyYW5zZm9ybShlLHQpe2NvbnN0IGE9dFswXSp0WzNdLXRbMV0qdFsyXTtyZXR1cm5bKGVbMF0qdFszXS1lWzFdKnRbMl0rdFsyXSp0WzVdLXRbNF0qdFszXSkvYSwoLWVbMF0qdFsxXStlWzFdKnRbMF0rdFs0XSp0WzFdLXRbNV0qdFswXSkvYV19c3RhdGljIGdldEF4aWFsQWxpZ25lZEJvdW5kaW5nQm94KGUsdCl7Y29uc3QgYT10aGlzLmFwcGx5VHJhbnNmb3JtKGUsdCkscj10aGlzLmFwcGx5VHJhbnNmb3JtKGUuc2xpY2UoMiw0KSx0KSxuPXRoaXMuYXBwbHlUcmFuc2Zvcm0oW2VbMF0sZVszXV0sdCksaT10aGlzLmFwcGx5VHJhbnNmb3JtKFtlWzJdLGVbMV1dLHQpO3JldHVybltNYXRoLm1pbihhWzBdLHJbMF0sblswXSxpWzBdKSxNYXRoLm1pbihhWzFdLHJbMV0sblsxXSxpWzFdKSxNYXRoLm1heChhWzBdLHJbMF0sblswXSxpWzBdKSxNYXRoLm1heChhWzFdLHJbMV0sblsxXSxpWzFdKV19c3RhdGljIGludmVyc2VUcmFuc2Zvcm0oZSl7Y29uc3QgdD1lWzBdKmVbM10tZVsxXSplWzJdO3JldHVybltlWzNdL3QsLWVbMV0vdCwtZVsyXS90LGVbMF0vdCwoZVsyXSplWzVdLWVbNF0qZVszXSkvdCwoZVs0XSplWzFdLWVbNV0qZVswXSkvdF19c3RhdGljIHNpbmd1bGFyVmFsdWVEZWNvbXBvc2UyZFNjYWxlKGUpe2NvbnN0IHQ9W2VbMF0sZVsyXSxlWzFdLGVbM11dLGE9ZVswXSp0WzBdK2VbMV0qdFsyXSxyPWVbMF0qdFsxXStlWzFdKnRbM10sbj1lWzJdKnRbMF0rZVszXSp0WzJdLGk9ZVsyXSp0WzFdK2VbM10qdFszXSxzPShhK2kpLzIsbz1NYXRoLnNxcnQoKGEraSkqKjItNCooYSppLW4qcikpLzIsYz1zK298fDEsbD1zLW98fDE7cmV0dXJuW01hdGguc3FydChjKSxNYXRoLnNxcnQobCldfXN0YXRpYyBub3JtYWxpemVSZWN0KGUpe2NvbnN0IHQ9ZS5zbGljZSgwKTtpZihlWzBdPmVbMl0pe3RbMF09ZVsyXTt0WzJdPWVbMF19aWYoZVsxXT5lWzNdKXt0WzFdPWVbM107dFszXT1lWzFdfXJldHVybiB0fXN0YXRpYyBpbnRlcnNlY3QoZSx0KXtjb25zdCBhPU1hdGgubWF4KE1hdGgubWluKGVbMF0sZVsyXSksTWF0aC5taW4odFswXSx0WzJdKSkscj1NYXRoLm1pbihNYXRoLm1heChlWzBdLGVbMl0pLE1hdGgubWF4KHRbMF0sdFsyXSkpO2lmKGE+cilyZXR1cm4gbnVsbDtjb25zdCBuPU1hdGgubWF4KE1hdGgubWluKGVbMV0sZVszXSksTWF0aC5taW4odFsxXSx0WzNdKSksaT1NYXRoLm1pbihNYXRoLm1heChlWzFdLGVbM10pLE1hdGgubWF4KHRbMV0sdFszXSkpO3JldHVybiBuPmk/bnVsbDpbYSxuLHIsaV19c3RhdGljIGJlemllckJvdW5kaW5nQm94KGUsdCxhLHIsbixpLHMsbyl7Y29uc3QgYz1bXSxsPVtbXSxbXV07bGV0IGgsdSxkLGYsZyxwLG0sYjtmb3IobGV0IGw9MDtsPDI7KytsKXtpZigwPT09bCl7dT02KmUtMTIqYSs2Km47aD0tMyplKzkqYS05Km4rMypzO2Q9MyphLTMqZX1lbHNle3U9Nip0LTEyKnIrNippO2g9LTMqdCs5KnItOSppKzMqbztkPTMqci0zKnR9aWYoTWF0aC5hYnMoaCk8MWUtMTIpe2lmKE1hdGguYWJzKHUpPDFlLTEyKWNvbnRpbnVlO2Y9LWQvdTswPGYmJmY8MSYmYy5wdXNoKGYpfWVsc2V7bT11KnUtNCpkKmg7Yj1NYXRoLnNxcnQobSk7aWYoIShtPDApKXtnPSgtdStiKS8oMipoKTswPGcmJmc8MSYmYy5wdXNoKGcpO3A9KC11LWIpLygyKmgpOzA8cCYmcDwxJiZjLnB1c2gocCl9fX1sZXQgeSx3PWMubGVuZ3RoO2NvbnN0IFM9dztmb3IoO3ctLTspe2Y9Y1t3XTt5PTEtZjtsWzBdW3ddPXkqeSp5KmUrMyp5KnkqZiphKzMqeSpmKmYqbitmKmYqZipzO2xbMV1bd109eSp5KnkqdCszKnkqeSpmKnIrMyp5KmYqZippK2YqZipmKm99bFswXVtTXT1lO2xbMV1bU109dDtsWzBdW1MrMV09cztsWzFdW1MrMV09bztsWzBdLmxlbmd0aD1sWzFdLmxlbmd0aD1TKzI7cmV0dXJuW01hdGgubWluKC4uLmxbMF0pLE1hdGgubWluKC4uLmxbMV0pLE1hdGgubWF4KC4uLmxbMF0pLE1hdGgubWF4KC4uLmxbMV0pXX19O2NvbnN0IG89WzAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDcyOCw3MTEsNzEwLDcyOSw3MzMsNzMxLDczMCw3MzIsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsODIyNiw4MjI0LDgyMjUsODIzMCw4MjEyLDgyMTEsNDAyLDgyNjAsODI0OSw4MjUwLDg3MjIsODI0MCw4MjIyLDgyMjAsODIyMSw4MjE2LDgyMTcsODIxOCw4NDgyLDY0MjU3LDY0MjU4LDMyMSwzMzgsMzUyLDM3NiwzODEsMzA1LDMyMiwzMzksMzUzLDM4MiwwLDgzNjRdO2Z1bmN0aW9uIHN0cmluZ1RvVVRGOFN0cmluZyhlKXtyZXR1cm4gZGVjb2RlVVJJQ29tcG9uZW50KGVzY2FwZShlKSl9dC5Qcm9taXNlQ2FwYWJpbGl0eT1jbGFzcyBQcm9taXNlQ2FwYWJpbGl0eXsjZT0hMTtjb25zdHJ1Y3Rvcigpe3RoaXMucHJvbWlzZT1uZXcgUHJvbWlzZSgoKGUsdCk9Pnt0aGlzLnJlc29sdmU9dD0+e3RoaXMuI2U9ITA7ZSh0KX07dGhpcy5yZWplY3Q9ZT0+e3RoaXMuI2U9ITA7dChlKX19KSl9Z2V0IHNldHRsZWQoKXtyZXR1cm4gdGhpcy4jZX19O2xldCBjPW51bGwsbD1udWxsO3QuQW5ub3RhdGlvblByZWZpeD0icGRmanNfaW50ZXJuYWxfaWRfIn0sKGUsdCxhKT0+e09iamVjdC5kZWZpbmVQcm9wZXJ0eSh0LCJfX2VzTW9kdWxlIix7dmFsdWU6ITB9KTt0LlhSZWZQYXJzZUV4Y2VwdGlvbj10LlhSZWZFbnRyeUV4Y2VwdGlvbj10LlBhcnNlckVPRkV4Y2VwdGlvbj10LlBERl9WRVJTSU9OX1JFR0VYUD10Lk1pc3NpbmdEYXRhRXhjZXB0aW9uPXZvaWQgMDt0LmFycmF5QnVmZmVyc1RvQnl0ZXM9ZnVuY3Rpb24gYXJyYXlCdWZmZXJzVG9CeXRlcyhlKXtjb25zdCB0PWUubGVuZ3RoO2lmKDA9PT10KXJldHVybiBuZXcgVWludDhBcnJheSgwKTtpZigxPT09dClyZXR1cm4gbmV3IFVpbnQ4QXJyYXkoZVswXSk7bGV0IGE9MDtmb3IobGV0IHI9MDtyPHQ7cisrKWErPWVbcl0uYnl0ZUxlbmd0aDtjb25zdCByPW5ldyBVaW50OEFycmF5KGEpO2xldCBuPTA7Zm9yKGxldCBhPTA7YTx0O2ErKyl7Y29uc3QgdD1uZXcgVWludDhBcnJheShlW2FdKTtyLnNldCh0LG4pO24rPXQuYnl0ZUxlbmd0aH1yZXR1cm4gcn07dC5jb2xsZWN0QWN0aW9ucz1mdW5jdGlvbiBjb2xsZWN0QWN0aW9ucyhlLHQsYSl7Y29uc3QgaT1PYmplY3QuY3JlYXRlKG51bGwpLHM9Z2V0SW5oZXJpdGFibGVQcm9wZXJ0eSh7ZGljdDp0LGtleToiQUEiLHN0b3BXaGVuRm91bmQ6ITF9KTtpZihzKWZvcihsZXQgdD1zLmxlbmd0aC0xO3Q+PTA7dC0tKXtjb25zdCByPXNbdF07aWYociBpbnN0YW5jZW9mIG4uRGljdClmb3IoY29uc3QgdCBvZiByLmdldEtleXMoKSl7Y29uc3Qgcz1hW3RdO2lmKCFzKWNvbnRpbnVlO2NvbnN0IG89W107X2NvbGxlY3RKUyhyLmdldFJhdyh0KSxlLG8sbmV3IG4uUmVmU2V0KTtvLmxlbmd0aD4wJiYoaVtzXT1vKX19aWYodC5oYXMoIkEiKSl7Y29uc3QgYT1bXTtfY29sbGVjdEpTKHQuZ2V0KCJBIiksZSxhLG5ldyBuLlJlZlNldCk7YS5sZW5ndGg+MCYmKGkuQWN0aW9uPWEpfXJldHVybigwLHIub2JqZWN0U2l6ZSkoaSk+MD9pOm51bGx9O3QuZW5jb2RlVG9YbWxTdHJpbmc9ZnVuY3Rpb24gZW5jb2RlVG9YbWxTdHJpbmcoZSl7Y29uc3QgdD1bXTtsZXQgYT0wO2ZvcihsZXQgcj0wLG49ZS5sZW5ndGg7cjxuO3IrKyl7Y29uc3Qgbj1lLmNvZGVQb2ludEF0KHIpO2lmKDMyPD1uJiZuPD0xMjYpe2NvbnN0IGk9b1tuXTtpZihpKXthPHImJnQucHVzaChlLnN1YnN0cmluZyhhLHIpKTt0LnB1c2goaSk7YT1yKzF9fWVsc2V7YTxyJiZ0LnB1c2goZS5zdWJzdHJpbmcoYSxyKSk7dC5wdXNoKGAmI3gke2
